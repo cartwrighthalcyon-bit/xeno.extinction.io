@@ -1389,7 +1389,7 @@ Object.assign(AB, {
   run:         Object.assign({}, AB.sprint, { name: 'Run', as: 'sprint', desc: 'Runs flat out on its legs: almost double speed for 3s.' }),
   gulp:        Object.assign({}, AB.shield, { name: 'Gulp', as: 'shield', cd: 8, desc: 'Gulps a Tiny or Small creature in front of it whole; its hot body digests it fast.' }),
   thunderclap: Object.assign({}, AB.shield, { name: 'Thunderclap', as: 'shield', cd: 6, desc: 'Calls lightning down all around it: everything nearby is struck and stunned.' }),
-  stormcaller: Object.assign({}, AB.shield, { name: 'Storm Caller', as: 'shield', cd: 32, desc: 'Brings a small thunderstorm that follows it for 20s, striking anything hostile beneath it more often.' }),
+  stormcaller: Object.assign({}, AB.shield, { name: 'Storm Caller', as: 'shield', cd: 32, desc: 'Brings a huge thunderstorm that follows it for 20s, four times wider than a Storm Chaser\'s, striking anything hostile beneath it.' }),
   zoom:        Object.assign({}, AB.shield, { name: 'Zoom', as: 'shield', cd: 40, desc: 'Its eyes sharpen: it can see twice as far for 20 seconds. (Z)' }),
   flare:       Object.assign({}, AB.shield, { name: 'Flare', as: 'shield', cd: 12, desc: 'A blinding burst of light that blinds every creature and player around it.' }),
   supernova:   Object.assign({}, AB.shield, { name: 'Supernova', as: 'shield', cd: 20, desc: 'ADULT, AT MAX HEAT: explodes in a blast that scorches everything around, and is reborn as a chick in a lava pool.' }),
@@ -1404,7 +1404,7 @@ Object.assign(AB, {
   rampage:     Object.assign({}, AB.shield, { name: 'Rampage', as: 'shield', cd: 6, desc: 'Builds up as it takes damage. When full: turns black, moves faster, hits harder and takes less damage for 10s.' }),
   lwhip:       Object.assign({}, AB.shield, { name: 'Lightning Whip', as: 'shield', cd: 5, desc: 'Cracks its crystal tail like a whip of lightning at the creature in front of it; the lightning jumps to one more.' }),
   screech:     Object.assign({}, AB.shield, { name: 'Sonic Screech', as: 'shield', cd: 12, desc: 'Both heads screech at once: the sound waves crack shells and armour all around it for 10s and stun.' }),
-  stormbring:  Object.assign({}, AB.shield, { name: 'Storm Bringer', as: 'shield', cd: 30, desc: 'Brings a small thunderstorm that follows it for 12s, striking anything hostile underneath with lightning.' }),
+  stormbring:  Object.assign({}, AB.shield, { name: 'Storm Bringer', as: 'shield', cd: 30, desc: 'Brings a small thunderstorm (the size Noyclah\'s used to be) that follows it for 12s, striking anything hostile underneath with lightning.' }),
   harpoon:     Object.assign({}, AB.shield, { name: 'Harpoon Tongue', as: 'shield', cd: 6, desc: 'Shoots a venom harpoon from its tongue that hits hard, stuns, and reels the prey in.' }),
   conchgulp:   Object.assign({}, AB.shield, { name: 'Vacuum Gulp', as: 'shield', cd: 14, desc: 'Sucks in small and tiny prey in front of it and swallows them in one gulp to digest.' }),
   rollout:     Object.assign({}, AB.shield, { name: 'Rollout', as: 'shield', cd: 10, desc: 'Curls up into a rolling boulder and rolls away from danger: much faster, and blows do less than half the damage.' }),
@@ -4096,6 +4096,10 @@ function* chunkJob(ch, cx, cy) {
   }
   ch.cv = cv;
 }
+function chunkPreview(ch, cx, cy) { // 17x17 samples on the chunk's corners, so neighbouring previews meet without a seam
+  const N = 17, cv = document.createElement('canvas'); cv.width = cv.height = N; const c = cv.getContext('2d'), im = c.createImageData(N, N), D = im.data, o = [0, 0, 0]; GC_NEAR = null;
+  for (let py = 0; py < N; py++) for (let px = 0; px < N; px++) { groundColor(cx * CHUNK + px / (N - 1) * CHUNK, cy * CHUNK + py / (N - 1) * CHUNK, o); const i = (py * N + px) * 4; D[i] = o[0]; D[i + 1] = o[1]; D[i + 2] = o[2]; D[i + 3] = 255; }
+  c.putImageData(im, 0, 0); ch.pre = cv; return true; }
 let GRAIN = null;
 function grainPattern() { // a neutral grain texture laid over all the ground: individual sand grains and specks
   if (GRAIN) return GRAIN; const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), im = c.createImageData(S, S), D = im.data, r = mulberry32(991);
@@ -4105,10 +4109,10 @@ function grainPattern() { // a neutral grain texture laid over all the ground: i
 function drawSolTerrain(vx0, vy0, vx1, vy1) {
   const g = G.sol; if (!g.tf) buildTerrainFields(); const C = g.chunks; G.view = { x0: vx0, y0: vy0, x1: vx1, y1: vy1 };
   const x0 = Math.max(0, Math.floor(vx0 / CHUNK)), x1 = Math.min(Math.ceil(WORLD / CHUNK) - 1, Math.floor(vx1 / CHUNK)), y0 = Math.max(0, Math.floor(vy0 / CHUNK)), y1 = Math.min(Math.ceil(WORLD / CHUNK) - 1, Math.floor(vy1 / CHUNK));
-  const pcx = (vx0 + vx1) / 2, pcy = (vy0 + vy1) / 2; ctx.imageSmoothingEnabled = true;
+  const pcx = (vx0 + vx1) / 2, pcy = (vy0 + vy1) / 2; ctx.imageSmoothingEnabled = true; g.preN = 8; g.missing = false;
   for (let cx = x0 - 1; cx <= x1 + 1; cx++) for (let cy = y0 - 1; cy <= y1 + 1; cy++) { if (cx < 0 || cy < 0 || cx * CHUNK >= WORLD || cy * CHUNK >= WORLD) continue; const k = cx + cy * 1000; let ch = C.get(k);
     if (!ch) { ch = { cv: null }; C.set(k, ch); TJOBS.jobs.push({ g, it: chunkJob(ch, cx, cy), d: Math.hypot((cx + 0.5) * CHUNK - pcx, (cy + 0.5) * CHUNK - pcy) }); TJOBS.jobs.sort((a, b) => a.d - b.d); }
-    ch.used = G.t; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) { if (ch.cv) ctx.drawImage(ch.cv, cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); else { if (!ch.avg) { const o = [0, 0, 0], t = [0, 0, 0]; for (const [u, v] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]]) { groundColor((cx + u) * CHUNK, (cy + v) * CHUNK, o); t[0] += o[0] / 5; t[1] += o[1] / 5; t[2] += o[2] / 5; } ch.avg = `rgb(${t[0] | 0},${t[1] | 0},${t[2] | 0})`; } ctx.fillStyle = ch.avg; ctx.fillRect(cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); } } }
+    ch.used = G.t; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) { if (ch.cv) ctx.drawImage(ch.cv, cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); else if (ch.pre || (g.preN-- > 0 && chunkPreview(ch, cx, cy))) { g.missing = true; ctx.drawImage(ch.pre, 0.5, 0.5, 16, 16, cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); } else { g.missing = true; if (!ch.avg) { const o = [0, 0, 0], t = [0, 0, 0]; for (const [u, v] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]]) { groundColor((cx + u) * CHUNK, (cy + v) * CHUNK, o); t[0] += o[0] / 5; t[1] += o[1] / 5; t[2] += o[2] / 5; } ch.avg = `rgb(${t[0] | 0},${t[1] | 0},${t[2] | 0})`; } ctx.fillStyle = ch.avg; ctx.fillRect(cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); } } }
   // grain over everything
   ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.32; ctx.fillStyle = grainPattern(); const gx0 = Math.max(0, vx0), gy0 = Math.max(0, vy0); ctx.fillRect(gx0, gy0, Math.min(WORLD, vx1) - gx0, Math.min(WORLD, vy1) - gy0); ctx.restore();
   if ((g.relT = (g.relT || 0) + 1) % 120 === 0) { const imgs = G.obstacles.filter(o => o._img); if (imgs.length > 60) for (const o of imgs.sort((a, b) => a._used - b._used).slice(0, imgs.length - 45)) { o._img = null; o._job = false; } }
@@ -4238,9 +4242,9 @@ function buildSolkar(wr) {
   G.rivers = G.rivers || [];
   g.volcanoes.forEach((v, k) => { const inward = k < 2; let a = Math.atan2(v.y - C, v.x - C) + (inward ? Math.PI : 0) + (wr() - 0.5) * 0.4, x = v.x, y = v.y; const riv = []; G.rivers.push(riv);
     const len = inward ? 14 : 30 + (wr() * 12 | 0);
-    const LS = Math.max(1, S * 0.75); for (let i = 0; i < len; i++) { if (i > 2) G.lava.push({ x, y, r: (46 + wr() * 18) * Math.sqrt(LS), river: true }); riv.push({ x, y }); a += (wr() - 0.5) * 0.45; x += Math.cos(a) * 80 * LS; y += Math.sin(a) * 80 * LS; if (i > 2 && LS > 1.2) G.lava.push({ x: x - Math.cos(a) * 40 * LS, y: y - Math.sin(a) * 40 * LS, r: (46 + wr() * 18) * Math.sqrt(LS), river: true }); if (x < 120 || y < 120 || x > WORLD - 120 || y > WORLD - 120) break; }
+    const LS = Math.max(1, S * 0.75); for (let i = 0; i < len; i++) { if (i > 2) G.lava.push({ x, y, r: (46 + wr() * 18) * Math.sqrt(LS), river: true }); riv.push({ x, y }); a += (wr() - 0.5) * 0.45; x += Math.cos(a) * 80 * LS; y += Math.sin(a) * 80 * LS; if (i > 2 && LS > 1.2) G.lava.push({ x: x - Math.cos(a) * 40 * LS, y: y - Math.sin(a) * 40 * LS, r: (46 + wr() * 18) * Math.sqrt(LS), river: true }); if (x < 1700 || y < 1700 || x > WORLD - 1700 || y > WORLD - 1700) break; }
     if (inward) { const e = riv[riv.length - 1]; G.lava.push({ x: e.x, y: e.y, r: 120 }); cave(e.x + Math.cos(a) * 260, e.y + Math.sin(a) * 260, 150, false); }
-    else { const e = riv[riv.length - 1], lr = (320 + wr() * 220) * Math.max(1, S * 0.5); G.lava.push({ x: e.x + Math.cos(a) * lr * 0.6, y: e.y + Math.sin(a) * lr * 0.6, r: lr, big: true, sh: Array.from({ length: 20 }, (_, k) => 1 + 0.12 * Math.sin(k * 0.9 + lr) + (wr() - 0.5) * 0.12), seed: (wr() * 1e6) | 0 }); }
+    else { const e = riv[riv.length - 1], lr = (320 + wr() * 220) * Math.max(1, S * 0.5); G.lava.push({ x: clamp(e.x + Math.cos(a) * lr * 0.6, lr * 1.3 + 500, WORLD - lr * 1.3 - 500), y: clamp(e.y + Math.sin(a) * lr * 0.6, lr * 1.3 + 500, WORLD - lr * 1.3 - 500), r: lr, big: true, sh: Array.from({ length: 20 }, (_, k) => 1 + 0.12 * Math.sin(k * 0.9 + lr) + (wr() - 0.5) * 0.12), seed: (wr() * 1e6) | 0 }); }
   });
   // ---- THE OUTSKIRTS
   const o0 = g.ringOut + 200, o1 = WORLD * 0.72;
@@ -4464,13 +4468,26 @@ function drawLavaLake(L) { // a big lava lake: a scorched rim, molten lava and d
   const n = L.sh.length, P = (i, k) => { const a = i / n * 6.283, rr = L.r * k * L.sh[(i + n) % n]; return [L.x + Math.cos(a) * rr, L.y + Math.sin(a) * rr]; }, path = k => { ctx.beginPath(); let [x0, y0] = P(0, k), [x1, y1] = P(1, k); ctx.moveTo((x0 + x1) / 2, (y0 + y1) / 2); for (let i = 1; i <= n; i++) { const [cx, cy] = P(i, k), [nx, ny] = P(i + 1, k); ctx.quadraticCurveTo(cx, cy, (cx + nx) / 2, (cy + ny) / 2); } ctx.closePath(); };
   ctx.fillStyle = '#2a1410'; path(1.12); ctx.fill(); ctx.fillStyle = '#5a1a0a'; path(1.04); ctx.fill();
   const g = ctx.createRadialGradient(L.x, L.y, L.r * 0.1, L.x, L.y, L.r); g.addColorStop(0, '#ffe070'); g.addColorStop(0.45, '#ff8a20'); g.addColorStop(1, '#c02a08'); ctx.fillStyle = g; path(1); ctx.fill();
+  if (!L._tex && !L._job && G.sol) { L._job = true; const p = G.player; TJOBS.jobs.push({ g: G.sol, it: lavaJob(L), d: p ? Math.max(0, Math.hypot(L.x - p.x, L.y - p.y) - L.r) : 0 }); TJOBS.jobs.sort((a, b) => a.d - b.d); }
   ctx.save(); path(0.98); ctx.clip(); const R = solRng(L.seed), t = G.t;
-  for (let i = 0; i < 16; i++) { const a0 = R() * 6.283, d = Math.sqrt(R()) * L.r * 0.9, w = L.r * (0.06 + R() * 0.12), drift = t * (0.02 + R() * 0.03), x = L.x + Math.cos(a0 + drift) * d, y = L.y + Math.sin(a0 + drift) * d;
+  if (L._tex) { const T = L._tex; ctx.save(); ctx.translate(L.x, L.y); ctx.rotate(t * 0.004); ctx.imageSmoothingEnabled = true; ctx.drawImage(T.cv, -T.w / 2, -T.w / 2, T.w, T.w); ctx.restore();
+    ctx.globalCompositeOperation = 'lighter'; const pg = ctx.createRadialGradient(L.x, L.y, 0, L.x, L.y, L.r); pg.addColorStop(0, `rgba(255,170,60,${0.16 + 0.08 * Math.sin(t * 1.3 + L.seed)})`); pg.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = pg; ctx.fillRect(L.x - L.r, L.y - L.r, L.r * 2, L.r * 2); ctx.globalCompositeOperation = 'source-over'; } // the lake's glow breathes
+  else for (let i = 0; i < 16; i++) { const a0 = R() * 6.283, d = Math.sqrt(R()) * L.r * 0.9, w = L.r * (0.06 + R() * 0.12), drift = t * (0.02 + R() * 0.03), x = L.x + Math.cos(a0 + drift) * d, y = L.y + Math.sin(a0 + drift) * d;
     ctx.fillStyle = 'rgba(40,16,10,.8)'; ctx.beginPath(); for (let k = 0; k < 6; k++) { const b = k / 6 * 6.283 + i, rr = w * (0.7 + 0.3 * Math.sin(k * 2.3 + i)); ctx.lineTo(x + Math.cos(b) * rr, y + Math.sin(b) * rr); } ctx.closePath(); ctx.fill();
     ctx.strokeStyle = `rgba(255,${150 + 60 * Math.sin(t * 2 + i) | 0},60,.7)`; ctx.lineWidth = 2; ctx.stroke(); }
   for (let i = 0; i < 6; i++) { const k = (t * 0.5 + i / 6) % 1, a0 = R() * 6.283, d = R() * L.r * 0.8; ctx.strokeStyle = `rgba(255,240,180,${0.5 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(L.x + Math.cos(a0) * d, L.y + Math.sin(a0) * d, 6 + k * 30, 0, 7); ctx.stroke(); } // bubbles
   ctx.restore();
 }
+function* lavaJob(L) { // paints a lava lake once: a cracked skin of cooling black crust over glowing molten rock, hotter and more open towards the middle
+  const S = 0.2, W = Math.ceil(L.r * 2.3 * S), cv = document.createElement('canvas'); cv.width = cv.height = W; const c = cv.getContext('2d'), im = c.createImageData(W, W), D = im.data, o = (L.seed || 1) % 997;
+  for (let py = 0; py < W; py++) { for (let px = 0; px < W; px++) { const X = (px + 0.5) / S - W / S / 2, Y = (py + 0.5) / S - W / S / 2, d = Math.hypot(X, Y) / L.r, i = (py * W + px) * 4; if (d > 1.16) { D[i + 3] = 0; continue; }
+      const h = clamp(1 - d * 1.05, 0, 1), w = TN.fbm(X * 0.0042 + o, Y * 0.0042 - o, 4), ridge = Math.abs(w - 0.5) * 2, fine = Math.abs(TN.n2(X * 0.018 + o, Y * 0.018) - 0.5) * 2, rough = TN.n2(X * 0.05, Y * 0.05);
+      const crack = Math.max(SS(0.07 + 0.16 * h, 0.0, ridge), SS(0.06, 0.0, fine) * (0.4 + 0.6 * h) * SS(0.3, 0.6, ridge)), open = SS(0.55, 0.9, h + (TN.n2(X * 0.006 - o, Y * 0.006) - 0.5) * 0.4), mol = Math.max(crack, open);
+      const glow = SS(0.45, 0.0, ridge) * 0.35; let r = 38 + rough * 22 + glow * 120, g = 20 + rough * 12 + glow * 30, b = 16 + rough * 8; // cooling crust, warm near the cracks
+      const tm = clamp(mol * (0.7 + 0.5 * h), 0, 1), mr = 190 + 65 * Math.min(1, tm * 1.6), mg = 40 + 150 * tm * tm + 40 * h, mb = 10 + 90 * Math.max(0, tm - 0.7) * h;
+      r += (mr - r) * mol; g += (mg - g) * mol; b += (mb - b) * mol; D[i] = r; D[i + 1] = g; D[i + 2] = b; D[i + 3] = 255; }
+    if (py % 3 === 2) yield; }
+  c.putImageData(im, 0, 0); L._tex = { cv, w: W / S }; }
 function drawTarRim(z) { // sticky brown edge, stuck pebbles and bubbles that swell and pop
   const R = solRng(z.seed || 7); ctx.fillStyle = 'rgba(50,34,22,.75)'; ctx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, rr = z.r * (1.1 + 0.05 * Math.sin(i * 2.3 + (z.seed || 0))); i ? ctx.lineTo(z.x + Math.cos(a) * rr, z.y + Math.sin(a) * rr) : ctx.moveTo(z.x + Math.cos(a) * rr, z.y + Math.sin(a) * rr); } ctx.fill();
   for (let i = 0; i < 10; i++) { const a = R() * 6.283, d = z.r * (1.02 + R() * 0.08), q = 2 + R() * 4; ctx.fillStyle = '#8a7a66'; ctx.beginPath(); ctx.arc(z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, q, 0, 7); ctx.fill(); }
@@ -4744,7 +4761,7 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
     if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing small in reach', '#ffcf8a'); return; } best.swallowed = true; kill(best, e); e.digest = 3; e.cdAb = AB.gulp.cd; if (e.food != null) e.food = Math.min(100, e.food + (best.def.id === e.def.favPrey ? 50 : 30)); if (e === G.player) banner('🔥 You gulped a ' + best.def.name + ' whole!', '#ff9a50'); return; }
   if ((a === 'flyup' || a === 'soar') && G.sol && moves(stageDef(e)).fly && !e.def.floater) { if (e.flyT > 0) { e.flyT = 0.01; } else if (startFlight(e)) e.cdAb = AB[a].cd; return; } // flight is a skill: take off, or land early
   if (a === 'thunderclap') { e.cast = { a, t: 0, d: 0.5 }; thunderclap(e); e.cdAb = AB.thunderclap.cd; return; }
-  if (a === 'stormcaller') { if (e.cdUlt > 0) return; e.stormT = 20; e.stormR = 200 + e.r; e.stormK = 0.3; e.cdUlt = AB.stormcaller.cd; if (e === G.player) banner('⛈️ Storm Caller: a small thunderstorm follows you!', '#9fb8ff'); return; }
+  if (a === 'stormcaller') { if (e.cdUlt > 0) return; e.stormT = 20; e.stormR = 4 * (200 + e.r); e.stormK = 0.3; e.cdUlt = AB.stormcaller.cd; if (e === G.player) banner('⛈️ Storm Caller: a huge thunderstorm follows you!', '#9fb8ff'); return; }
   if (a === 'flare') { e.cast = { a, t: 0, d: 0.5 }; flare(e); e.cdAb = AB.flare.cd; return; }
   if (a === 'supernova') { if (e.cdUlt > 0) return; if (supernova(e)) e.cdUlt = AB.supernova.cd; return; }
   if (a === 'pounce') { lunge(e); e.cdAb = AB.pounce.cd; return; }
@@ -4758,7 +4775,7 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   if (a === 'rampage') { if (e.cdUlt > 0) return; if ((e.rage || 0) < 100) { if (e === G.player) floatText(e.x, e.y - e.r, 'rage ' + Math.floor(e.rage || 0) + '% — take damage to build it', '#ffb36a'); return; } e.rage = 0; e.rampT = 10; e.blackT = 30; e.cdUlt = AB.rampage.cd; if (e === G.player) banner('😡 RAMPAGE!', '#ff4a2a'); tyrantRoar(e); return; }
   if (a === 'lwhip') { e.cast = { a, t: 0, d: 0.5 }; lightningWhip(e); e.cdAb = AB.lwhip.cd; return; }
   if (a === 'screech') { e.cast = { a, t: 0, d: 0.5 }; sonicScreech(e); e.cdAb = AB.screech.cd; return; }
-  if (a === 'stormbring') { if (e.cdUlt > 0) return; e.stormT = 12; e.stormK = 0.3; e.cdUlt = AB.stormbring.cd; if (e === G.player) banner('⛈️ Storm Bringer: a thunderstorm follows you!', '#9fb8ff'); return; }
+  if (a === 'stormbring') { if (e.cdUlt > 0) return; e.stormT = 12; e.stormR = 200 + e.r; e.stormK = 0.3; e.cdUlt = AB.stormbring.cd; if (e === G.player) banner('⛈️ Storm Bringer: a small thunderstorm follows you!', '#9fb8ff'); return; }
   if (a === 'harpoon') { e.cast = { a, t: 0, d: 0.5 }; harpoon(e); e.cdAb = AB.harpoon.cd; return; }
   if (a === 'conchgulp') { if (e.cdUlt > 0) return; e.vacT = 1.8; e.cdUlt = AB.conchgulp.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'VACUUM GULP!', '#e0c890'); return; }
   if (a === 'rollout') { e.rollT = 4; e.cdAb = AB.rollout.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'ROLLOUT!', '#e0c890'); return; }
@@ -4873,7 +4890,7 @@ function treeCrown(o, h) { // paints the crown into its own canvas: branches, th
 }
 function drawRebirthTree(o) { // seen from above: a huge crown that is lush and fruiting, or bare and grey, depending on the grove's health
   const h = o.grove ? o.grove.health : 1, hb = Math.round(h * 10) / 10;
-  ctx.fillStyle = 'rgba(30,18,8,.35)'; ctx.beginPath(); ctx.ellipse(o.x + o.r * 0.25, o.y + o.r * 0.32, o.r * 1.2, o.r * 1.05, 0, 0, 7); ctx.fill();
+  { const sx = o.x + o.r * 0.22, sy = o.y + o.r * 0.28, R = o.r * 1.15, g = ctx.createRadialGradient(sx, sy, R * 0.25, sx, sy, R); g.addColorStop(0, `rgba(30,22,8,${0.3 * (0.4 + 0.6 * h)})`); g.addColorStop(0.65, `rgba(30,22,8,${0.18 * (0.4 + 0.6 * h)})`); g.addColorStop(1, 'rgba(30,22,8,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, R, 0, 7); ctx.fill(); }
   if (!o._crown || o._crownH !== hb) { o._crown = treeCrown(o, hb); o._crownH = hb; }
   const sway = Math.sin(G.t * 0.7 + o.seed) * o.r * 0.008, I = o._crown; ctx.drawImage(I.cv, o.x - I.w / 2 + sway, o.y - I.w / 2, I.w, I.w);
 }
@@ -4888,10 +4905,14 @@ function drawBigMap(p) {
   for (const c of G.caves) if (!c.inner) { ctx.fillStyle = '#000'; ctx.strokeStyle = '#ffcf8a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx + c.x * sc, my + c.y * sc, Math.max(2.5, c.R * sc), 0, 7); ctx.fill(); ctx.stroke(); }
   if (!G.noHazard) { drawMigrationMinimap(p, mx, my, sc); if (p.def.followWind) { const M = migOf(ALIEN.sailrunner); if (M) { ctx.strokeStyle = 'rgba(255,140,140,.8)'; ctx.setLineDash([4, 4]); ctx.beginPath(); M.pts.forEach((s, i) => i ? ctx.lineTo(mx + s.x * sc, my + s.y * sc) : ctx.moveTo(mx + s.x * sc, my + s.y * sc)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); } } }
   ctx.fillStyle = '#7dffb2'; ctx.beginPath(); ctx.arc(mx + p.x * sc, my + p.y * sc, 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; const lab = (t, x, y, c) => { ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 4; ctx.strokeText(t, x, y); ctx.fillStyle = c; ctx.fillText(t, x, y); };
-  lab('THE HEART', mx + g.c * sc, my + (g.c - g.heart) * sc - 6, '#7affd8'); lab('THE SAND PIT', mx + g.c * sc, my + (g.c + g.ringIn * 0.55) * sc, '#ffd27a'); lab('THE RING', mx + g.c * sc, my + (g.c - g.ringOut) * sc + 16, '#ffb08a'); lab('THE OUTSKIRTS', mx + S / 2, my + 22, '#e0b080');
-  for (const f of g.forests) lab('SHARD FOREST', mx + f.x * sc, my + f.y * sc, '#bfe8ff'); for (const v of g.grass || []) lab('DEAD GRASS', mx + v.x * sc, my + v.y * sc, '#f0d890'); if (g.greatOasis) lab('GREAT OASIS', mx + g.greatOasis.x * sc, my + (g.greatOasis.y - g.greatOasis.r) * sc - 6, '#9fe3ff'); for (const v of g.tars || []) lab('BONES & TAR', mx + v.x * sc, my + v.y * sc - 8, '#d8c8a8'); for (const v of g.groves || []) lab('REBIRTH TREES', mx + v.x * sc, my + v.y * sc - 8, '#9be36a');
-  ctx.font = '13px system-ui'; lab('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26, '#ddd'); ctx.restore();
+  ctx.textAlign = 'center'; const used = [], lab = (t, x, y, c, big) => { ctx.font = big ? 'bold 14px system-ui' : 'bold 11px system-ui'; const w = ctx.measureText(t).width + 6, h = big ? 16 : 13;
+    for (const dy of big ? [0] : [0, -h - 2, h + 2, -2 * h - 4, 2 * h + 4]) { const bx = x - w / 2, by = y + dy - h + 3; if (!big && (bx < mx || bx + w > mx + S || by < my || by + h > my + S || used.some(u => bx < u[0] + u[2] && bx + w > u[0] && by < u[1] + u[3] && by + h > u[1]))) continue; used.push([bx, by, w, h]); ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 4; ctx.strokeText(t, x, y + dy); ctx.fillStyle = c; ctx.fillText(t, x, y + dy); return; } };
+  lab('THE HEART', mx + g.c * sc, my + (g.c - g.heart) * sc - 6, '#7affd8', 1); lab('THE SAND PIT', mx + g.c * sc, my + (g.c + g.ringIn * 0.55) * sc, '#ffd27a', 1); lab('THE RING', mx + g.c * sc, my + (g.c - g.ringOut) * sc + 16, '#ffb08a', 1); lab('THE OUTSKIRTS', mx + S / 2, my + 22, '#e0b080', 1);
+  if (g.greatOasis) lab('GREAT OASIS', mx + g.greatOasis.x * sc, my + (g.greatOasis.y - g.greatOasis.r) * sc - 6, '#9fe3ff', 1);
+  for (const f of g.forests) lab('SHARD FOREST', mx + f.x * sc, my + f.y * sc + 4, '#bfe8ff'); for (const v of g.grass || []) lab('DEAD GRASS', mx + v.x * sc, my + v.y * sc + 4, '#f0d890'); for (const v of g.groves || []) lab('REBIRTH TREES', mx + v.x * sc, my + v.y * sc + 4, '#9be36a'); for (const v of g.tars || []) lab('BONES & TAR', mx + v.x * sc, my + v.y * sc + 4, '#d8c8a8');
+  { const items = [['#7ac050', 'Rebirth Trees'], ['#c8a860', 'Dead Grass'], ['#3a302a', 'Bones & Tar'], ['#bfe8ff', 'Shard Forest'], ['#5fd0ff', 'Water'], ['#ff5a2a', 'Lava'], ['#000', 'Cave']]; ctx.font = '11px system-ui'; ctx.textAlign = 'left'; let lx = mx + 8; const ly = my + S - 12, W2 = items.reduce((s2, [, n]) => s2 + ctx.measureText(n).width + 24, 0);
+    ctx.fillStyle = 'rgba(6,4,12,.75)'; ctx.fillRect(lx - 4, ly - 11, W2 + 4, 17); for (const [cl, n] of items) { ctx.fillStyle = cl; ctx.beginPath(); ctx.arc(lx + 5, ly - 3, 5, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = '#ddd'; ctx.fillText(n, lx + 13, ly + 1); lx += ctx.measureText(n).width + 24; } ctx.textAlign = 'center'; }
+  ctx.font = '13px system-ui'; ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 4; ctx.strokeText('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26); ctx.fillStyle = '#ddd'; ctx.fillText('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26); ctx.restore();
 }
 // =====================================================================
 //  NOYCLAH, THE THUNDER BIRD, AND THE PHOENIX
@@ -4916,33 +4937,7 @@ function auraStep(e, dt) { if ((e.lvl || 1) < 3 || !(e.def.thunderAura || e.def.
 function zoomStep(e, dt) { if (e.zoomT > 0) e.zoomT -= dt; if (e.cdX > 0) e.cdX -= dt; }
 function castExtra(e) { const a = e.def.extra4; if (!a || (e.cdX || 0) > 0) return; if (a === 'zoom') { e.zoomT = 20; e.cdX = AB.zoom.cd; if (e === G.player) floatText(e.x, e.y - e.r, '👁 ZOOM: double sight for 20s', '#cfe8ff'); } }
 function updateXBtn() { const bt = $('xBtn'), p = G && G.player; if (!bt) return; const a = p && p.def.extra4; if (!a || G.over) { bt.style.display = 'none'; return; } bt.style.display = 'block'; const cd = p.cdX || 0, h = cd > 0 ? `${AB[a].name}<br>${Math.ceil(cd)}` : `${AB[a].name}<br><small>Z</small>`; if (bt._h !== h) { bt._h = h; bt.innerHTML = h; } bt.classList.toggle('cd', cd > 0); }
-function drawNoyclah(e) {
-  const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, fly = (e.alt || 0) > 0.3, flap = fly ? Math.sin(t * 9) : 0, lvl = e.lvl || 1;
-  const L = stageDef(e).look, H = L.hue, S = L.sat, Li = L.lig, c = (dl, al = 1) => `hsla(${H},${S}%,${Math.max(4, Li + dl)}%,${al})`;
-  ctx.fillStyle = 'rgba(10,15,30,.25)'; const so = fly ? 1.4 : 0.2; ctx.beginPath(); ctx.ellipse(e.x + r * so * 0.6, e.y + r * so, r * (fly ? 1.8 : 0.8), r * (fly ? 0.9 : 0.45), a, 0, 7); ctx.fill();
-  if (e.stormT > 0 && !e.preview) { const R = e.stormR || 380 + e.r * 2, g = ctx.createRadialGradient(e.x, e.y, R * 0.2, e.x, e.y, R); g.addColorStop(0, 'rgba(25,35,70,.45)'); g.addColorStop(1, 'rgba(25,35,70,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(180,200,240,.4)'; ctx.lineWidth = 1.2; for (let i = 0; i < 30; i++) { const q = (i * 2.4 + t * 0.2) % 6.283, d = ((i * 37) % 100) / 100 * R, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, k = (t * 3 + i * 0.13) % 1; ctx.beginPath(); ctx.moveTo(x, y - 30 + k * 30); ctx.lineTo(x - 4, y + k * 30); ctx.stroke(); } }
-  { const g = ctx.createRadialGradient(e.x, e.y, r * 0.3, e.x, e.y, r * 2.2); g.addColorStop(0, 'rgba(140,210,255,.22)'); g.addColorStop(1, 'rgba(140,210,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 2.2, 0, 7); ctx.fill(); } // a glow of static
-  // the tail: a fan of long feathers
-  for (let i = -2; i <= 2; i++) { const q = a + Math.PI + i * (fly ? 0.16 : 0.08), [bx, by] = at(-0.45, 0), L2 = r * (0.95 - Math.abs(i) * 0.06); ctx.fillStyle = i % 2 ? c(-14) : c(-6); ctx.beginPath(); ctx.ellipse(bx + Math.cos(q) * L2 * 0.55, by + Math.sin(q) * L2 * 0.55, L2 * 0.55, r * 0.1, q, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(190,240,255,.6)'; ctx.lineWidth = 1; ctx.stroke(); }
-  // the wings: long, pointed falcon wings in flight, folded along the body on the ground
-  for (const sd of [-1, 1]) { ctx.save();
-    if (fly) { const span = 2.1 * (1 - 0.12 * flap), sw = 0.25 + 0.15 * flap, sh = at(0.2, sd * 0.25), elbow = at(0.35, sd * span * 0.45), tip = at(-0.15 - sw, sd * span), tr = at(-0.35, sd * 0.3);
-      ctx.fillStyle = c(0); ctx.beginPath(); ctx.moveTo(...sh); ctx.quadraticCurveTo(...elbow, ...tip); ctx.quadraticCurveTo(...at(-0.3 - sw * 0.5, sd * span * 0.55), ...tr); ctx.closePath(); ctx.fill();
-      for (let k = 0; k < 6; k++) { const u = 0.45 + k * 0.1, [px, py] = at(-0.1 - sw * u - 0.1, sd * span * u), q = a + Math.PI + sd * (0.3 - k * 0.05); ctx.fillStyle = k % 2 ? c(-12) : c(-4); ctx.beginPath(); ctx.ellipse(px + Math.cos(q) * r * 0.18, py + Math.sin(q) * r * 0.18, r * 0.24, r * 0.06, q, 0, 7); ctx.fill(); } // primary feathers
-      ctx.strokeStyle = 'rgba(200,245,255,.85)'; ctx.lineWidth = Math.max(1.5, r * 0.035); ctx.beginPath(); ctx.moveTo(...sh); ctx.quadraticCurveTo(...elbow, ...tip); ctx.stroke(); } // the glowing leading edge
-    else { ctx.fillStyle = c(-6); ctx.beginPath(); ctx.moveTo(...at(0.3, sd * 0.28)); ctx.quadraticCurveTo(...at(-0.2, sd * 0.5), ...at(-0.95, sd * 0.18)); ctx.lineTo(...at(-0.5, sd * 0.12)); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(200,245,255,.6)'; ctx.lineWidth = 1.2; ctx.stroke(); }
-    ctx.restore(); }
-  // body and head
-  const bg = ctx.createLinearGradient(...at(0, -0.4), ...at(0, 0.4)); bg.addColorStop(0, c(10)); bg.addColorStop(1, c(-14));
-  ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(...at(0.75, 0)); ctx.bezierCurveTo(...at(0.6, 0.36), ...at(-0.35, 0.32), ...at(-0.6, 0)); ctx.bezierCurveTo(...at(-0.35, -0.32), ...at(0.6, -0.36), ...at(0.75, 0)); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(220,250,255,.35)'; ctx.lineWidth = 1; for (let i = 0; i < 6; i++) { const [x, y] = at(0.35 - i * 0.14, 0); ctx.beginPath(); ctx.arc(x, y, r * 0.16, a + 2.2, a + 4.1); ctx.stroke(); } // chevron barring on the back
-  const [hx, hy] = at(0.85, 0); ctx.fillStyle = c(4); ctx.beginPath(); ctx.arc(hx, hy, r * 0.24, 0, 7); ctx.fill(); ctx.fillStyle = c(-25); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(...at(0.82, sd * 0.15), r * 0.05, r * 0.12, a, 0, 7); ctx.fill(); } // dark falcon cheek stripes
-  ctx.fillStyle = '#e8eef8'; ctx.beginPath(); ctx.moveTo(...at(1.22, 0)); ctx.quadraticCurveTo(...at(1.12, 0.1), ...at(1.02, 0.08)); ctx.lineTo(...at(1.02, -0.08)); ctx.quadraticCurveTo(...at(1.12, -0.1), ...at(1.22, 0)); ctx.fill(); ctx.fillStyle = '#1a2030'; ctx.beginPath(); ctx.arc(...at(1.21, 0.015), r * 0.025, 0, 7); ctx.fill(); // hooked beak
-  for (const sd of [-1, 1]) { const [ex, ey] = at(0.95, sd * 0.12), g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * 0.12); g.addColorStop(0, 'rgba(180,250,255,.9)'); g.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, r * 0.12, 0, 7); ctx.fill(); ctx.fillStyle = '#eaffff'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.035, 0, 7); ctx.fill(); } // glowing eyes
-  // covered in lightning: arcs crackle over its body and out to the wingtips
-  const n = 3 + lvl * 2, R = Math.random; ctx.lineCap = 'round'; for (let i = 0; i < n; i++) { let [x, y] = at((R() - 0.5) * 1.4, (R() - 0.5) * (fly ? 3.6 : 0.9)); ctx.strokeStyle = R() < 0.5 ? 'rgba(220,250,255,.9)' : 'rgba(120,210,255,.8)'; ctx.lineWidth = 1 + R() * 1.5; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (R() - 0.5) * r * 0.5; y += (R() - 0.5) * r * 0.5; ctx.lineTo(x, y); } ctx.stroke(); }
-  if (e.screechT > 0) { const k = 1 - e.screechT / 0.5; ctx.strokeStyle = `rgba(200,240,255,${0.7 * (1 - k)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, r + (260 + r * 1.5) * k, 0, 7); ctx.stroke(); }
-  return true; }
+// (Noyclah is drawn further down, with the other birds)
 // ---- the Phoenix: a bird of fire born from the lava pools; its heat builds until, as an adult, it can go supernova and be reborn
 function heatStep(e, dt) { if (!e.def.heatMeter) return; e.heat = e.heat || 0; let k = -1.5; if (G.lava.some(l => (l.x - e.x) ** 2 + (l.y - e.y) ** 2 < (l.r + 220) ** 2)) k = 9; else if (!isNight() && sunK() > 0.6) k = 0.4; if (e.lvl >= 3) k += 0.8; e.heat = clamp(e.heat + k * dt, 0, 100);
   if (e.heat >= 100 && e.lvl >= 3 && !e.heatTold && e === G.player) { e.heatTold = true; banner('☀️ Your heat is at its peak! Press Q for SUPERNOVA.', '#ffd040'); } if (e.heat < 90) e.heatTold = false; }
@@ -4955,29 +4950,106 @@ function supernova(e) { if (e.lvl < 3) { if (e === G.player) banner('Supernova u
   if (e === G.player) banner('☀️ SUPERNOVA!', '#fff2a0'); if (!solRebirth(e, true)) { e.hp = 0; kill(e, e); } return true; }
 function drawNovas() { if (!G.novas) return; for (let i = G.novas.length - 1; i >= 0; i--) { const n = G.novas[i]; n.t += 1 / 60; if (n.t > 1.6) { G.novas.splice(i, 1); continue; } const k = n.t / 1.6, R = n.R * Math.min(1, k * 2.2), g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, R); g.addColorStop(0, `rgba(255,255,230,${1 - k})`); g.addColorStop(0.4, `rgba(255,200,80,${0.8 * (1 - k)})`); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(255,240,200,${0.8 * (1 - k)})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(n.x, n.y, R, 0, 7); ctx.stroke(); } }
 function drawFlashOverlay(dt) { if (!(G.flashT > 0)) return; G.flashT -= 1 / 60; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(255,250,225,${Math.min(0.92, G.flashT)})`; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+// ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
+function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
+  len *= at.r; wid *= at.r; const m = Math.hypot(df, ds) || 1, q = a + Math.atan2(ds / m, df / m), [x, y] = at(f, s), c = Math.cos(q), n = Math.sin(q), tx = x + c * len, ty = y + n * len, px = -n * wid, py = c * wid;
+  ctx.beginPath(); ctx.moveTo(x + px * 0.35, y + py * 0.35); ctx.quadraticCurveTo(x + c * len * 0.6 + px * 1.15, y + n * len * 0.6 + py * 1.15, tx, ty); ctx.quadraticCurveTo(x + c * len * 0.6 - px * 1.15, y + n * len * 0.6 - py * 1.15, x - px * 0.35, y - py * 0.35); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill(); if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = ew || 1; ctx.stroke(); } return [tx, ty, q]; }
+function birdShaft(x, y, q, len, col) { ctx.strokeStyle = col; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(q) * len, y + Math.sin(q) * len); ctx.stroke(); }
+// a spread wing: o = { k: how open (0..1), span, tipF, nP, nS, fingers, col: { sec, prim, primTip, cov, cov2, edge, shaft } }; returns the primary tips
+function birdWing(at, a, sd, o) {
+  const k = o.k, span = o.span * (0.55 + 0.45 * k), C = o.col, W = [0.3 + 0.12 * (1 - k), sd * span * 0.56], T = [o.tipF - 0.5 * (1 - k), sd * span], tips = [];
+  // secondaries along the trailing edge of the arm
+  for (let i = 0; i < o.nS; i++) { const u = i / (o.nS - 1), f = 0.02 - 0.04 * u, s = sd * (0.24 + (span * 0.52 - 0.24) * u); birdFeather(at, a, f, s, -1, sd * (0.05 + 0.12 * u), o.secL || 0.46, 0.085 * (o.wid || 1), C.sec, C.edge, 0.8); }
+  // primaries fan from the hand out to the wingtip
+  for (let i = 0; i < o.nP; i++) { const u = i / (o.nP - 1), f = 0.06 + (W[0] - 0.06) * u, s = sd * (span * 0.5 + (W[1] * sd - span * 0.5) * u), tdf = T[0] - f, tds = T[1] - s, w = o.fingers ? u : u * u;
+    const df = -1 * (1 - w) + (tdf / Math.hypot(tdf, tds)) * w, ds = sd * 0.35 * (1 - w) + (tds / Math.hypot(tdf, tds)) * w + (o.fingers ? sd * 0.25 * Math.sin(u * 3.1) : 0), len = (0.5 + (Math.hypot(tdf, tds) * 1.02 - 0.5) * u) * (o.primL || 1), wid = 0.085 * (o.fingers ? 0.8 : 1) * (o.wid || 1);
+    const [tx, ty, q] = birdFeather(at, a, f, s, df, ds, len, wid, i % 2 ? C.prim : C.prim2 || C.prim, C.edge, 0.8); if (C.primTip) { const [bx, by] = at(f, s), R = at.r; ctx.fillStyle = C.primTip; ctx.beginPath(); ctx.ellipse(bx + Math.cos(q) * len * R * 0.8, by + Math.sin(q) * len * R * 0.8, len * R * 0.2, wid * R * 0.75, q, 0, 7); ctx.fill(); }
+    birdShaft(...at(f, s), q, len * at.r * 0.85, C.shaft); tips.push([tx, ty, q]); }
+  // coverts: the smooth shoulder of the wing, then rows of small overlapping feathers
+  ctx.fillStyle = C.cov; ctx.beginPath(); ctx.moveTo(...at(0.36, sd * 0.2)); ctx.quadraticCurveTo(...at(0.5, sd * span * 0.3), ...at(W[0], W[1])); ctx.quadraticCurveTo(...at(W[0] - 0.1, W[1] * 1.04), ...at(0.05, sd * span * 0.6)); ctx.lineTo(...at(-0.05, sd * span * 0.48)); ctx.lineTo(...at(-0.08, sd * 0.24)); ctx.closePath(); ctx.fill();
+  for (const [row, f0, L] of [[0, 0.06, 0.22], [1, 0.2, 0.15]]) for (let i = 0; i < 9; i++) { const u = i / 8, f = f0 + (W[0] - 0.1 - f0) * u * (row ? 0.9 : 1), s = sd * (0.24 + (span * (row ? 0.5 : 0.56) - 0.24) * u); birdFeather(at, a, f, s, -1, sd * 0.1, L * (o.covL || 1), 0.06 * (o.wid || 1), row ? C.cov : C.cov2, C.edge, 0.6); }
+  ctx.strokeStyle = C.lead || C.edge; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...at(0.36, sd * 0.2)); ctx.quadraticCurveTo(...at(0.5, sd * span * 0.3), ...at(W[0], W[1])); ctx.stroke(); // the leading edge
+  return tips; }
+// a folded wing lying along the back
+function birdFolded(at, a, sd, o) { const C = o.col;
+  for (let i = 0; i < 6; i++) { const u = i / 5; birdFeather(at, a, 0.05 - u * 0.12, sd * (0.32 - u * 0.06), -1, -sd * (0.08 + u * 0.05), (o.foldL || 1.05) - u * 0.1, 0.12, i % 2 ? C.prim : C.prim2 || C.prim, C.edge, 0.8); }
+  ctx.fillStyle = C.cov; ctx.beginPath(); ctx.moveTo(...at(0.45, sd * 0.14)); ctx.quadraticCurveTo(...at(0.32, sd * 0.46), ...at(-0.1, sd * 0.42)); ctx.quadraticCurveTo(...at(-0.45, sd * 0.36), ...at(-0.55, sd * 0.14)); ctx.quadraticCurveTo(...at(-0.1, sd * 0.1), ...at(0.45, sd * 0.14)); ctx.fill();
+  for (let i = 0; i < 6; i++) { const u = i / 5; birdFeather(at, a, 0.3 - u * 0.5, sd * (0.36 - u * 0.05), -1, -sd * 0.05, 0.24, 0.08, i % 2 ? C.cov2 : C.cov, C.edge, 0.6); }
+  ctx.strokeStyle = C.lead || C.edge; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(...at(0.45, sd * 0.14)); ctx.quadraticCurveTo(...at(0.32, sd * 0.46), ...at(-0.1, sd * 0.42)); ctx.stroke(); }
+// a tail of n feathers fanned by `spread`, with dark bands
+function birdTail(at, a, o) { const C = o.col, n = o.n, out = [];
+  for (let j = 0; j < n; j++) { const i = [0, n - 1, 1, n - 2, 2, n - 3, 3, n - 4, 4][j]; if (i == null || i < 0 || i >= n) continue; const u = n > 1 ? i / (n - 1) - 0.5 : 0, len = o.len * (1 - Math.abs(u) * 0.12), [tx, ty, q] = birdFeather(at, a, -0.45, u * 0.18, -1, u * o.spread * 2, len, o.wid, C.tail, C.edge, 0.8);
+    const [bx, by] = at(-0.45, u * 0.18); if (C.band) { ctx.strokeStyle = C.band; ctx.lineWidth = Math.max(1, o.wid * (o.r || 20) * 0.35); for (let b = 1; b <= o.bands; b++) { const v = b / (o.bands + 1), cx = bx + Math.cos(q) * len * v, cy = by + Math.sin(q) * len * v, hw = o.wid * (o.r || 20) * 1.0 * (1 - Math.abs(v - 0.55)); ctx.beginPath(); ctx.moveTo(cx - Math.sin(q) * hw, cy + Math.cos(q) * hw); ctx.lineTo(cx + Math.sin(q) * hw, cy - Math.cos(q) * hw); ctx.stroke(); } }
+    if (C.tip) { ctx.fillStyle = C.tip; ctx.beginPath(); ctx.arc(tx - Math.cos(q) * 2, ty - Math.sin(q) * 2, Math.max(1.2, o.wid * (o.r || 20) * 0.45), 0, 7); ctx.fill(); }
+    birdShaft(bx, by, q, len * at.r * 0.9, C.shaft); out.push([tx, ty, q]); } return out; }
+// a fluffy chick: down all over, a big head, stubby wings
+function birdChick(e, at, a, o) { const r = e.r, t = (e.animT || G.t) + e.id, flap = Math.sin(t * 14) * ((e.alt || 0) > 0.3 ? 1 : 0.15);
+  const fuzz = (cx, cy, R, col, col2, n) => { ctx.fillStyle = col2; for (let i = 0; i < n; i++) { const q = i / n * 6.283 + e.id; ctx.beginPath(); ctx.arc(cx + Math.cos(q) * R * 0.92, cy + Math.sin(q) * R * 0.92, R * 0.2, 0, 7); ctx.fill(); } const g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R); g.addColorStop(0, o.light); g.addColorStop(1, col); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill(); };
+  for (const sd of [-1, 1]) birdFeather(at, a, -0.05, sd * 0.45, -0.6, sd * (1 + 0.6 * flap), 0.5, 0.16, o.wing, o.edge, 0.8); // stubby wings
+  fuzz(e.x - Math.cos(a) * r * 0.1, e.y - Math.sin(a) * r * 0.1, r * 0.62, o.down, o.down2, 14);
+  const [hx, hy] = at(0.48, 0); fuzz(hx, hy, r * 0.42, o.down, o.down2, 11);
+  ctx.strokeStyle = o.down2; ctx.lineWidth = 1; for (let i = 0; i < 3; i++) { const [x, y] = at(0.62, (i - 1) * 0.08); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...at(0.5 - (i === 1 ? 0.25 : 0.18), (i - 1) * 0.14)); ctx.stroke(); } // a little tuft on the head
+  ctx.fillStyle = o.beak; ctx.beginPath(); ctx.moveTo(...at(0.98, 0)); ctx.lineTo(...at(0.82, 0.09)); ctx.lineTo(...at(0.82, -0.09)); ctx.closePath(); ctx.fill();
+  for (const sd of [-1, 1]) { const [x, y] = at(0.66, sd * 0.2); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x, y, r * 0.075, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x - r * 0.02, y - r * 0.025, r * 0.025, 0, 7); ctx.fill(); } }
+// ---- Noyclah, the Thunder Bird: a large peregrine-like falcon, slate blue with cyan-lit feather edges, crackling with lightning
+function drawNoyclah(e) {
+  const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, fly = (e.alt || 0) > 0.3, lvl = e.lvl || 1, mv = Math.min(1, Math.hypot(e.vx || 0, e.vy || 0) / 60);
+  at.r = r; const L = stageDef(e).look || {}, H = L.hue != null ? L.hue : 212, S = L.sat != null ? Math.min(30, L.sat) : 26, Li = L.lig != null ? L.lig : 42, c = (dl, al = 1) => `hsla(${H},${S}%,${clamp(Li + dl, 4, 96)}%,${al})`;
+  ctx.fillStyle = 'rgba(10,15,30,.22)'; const so = fly ? 1.5 : 0.18; ctx.beginPath(); ctx.ellipse(e.x + r * so * 0.6, e.y + r * so, r * (fly ? 1.9 : 0.75), r * (fly ? 0.75 : 0.4), a, 0, 7); ctx.fill(); // shadow (far below while flying)
+  if (e.stormT > 0 && !e.preview) drawStormCloud(e, t);
+  { const g = ctx.createRadialGradient(e.x, e.y, r * 0.3, e.x, e.y, r * 2.3); g.addColorStop(0, 'rgba(140,210,255,.18)'); g.addColorStop(1, 'rgba(140,210,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 2.3, 0, 7); ctx.fill(); } // a halo of static
+  if (lvl === 1) { birdChick(e, at, a, { down: c(18), down2: c(28, 0.9), light: c(38), wing: c(4), edge: 'rgba(170,235,255,.6)', beak: '#3a4250' }); noyclahSparks(e, at, t, 3, 0.7); return true; }
+  const col = { sec: c(-6), prim: c(-16), prim2: c(-20), cov: c(2), cov2: c(-4), edge: 'rgba(150,225,255,.55)', lead: 'rgba(200,245,255,.85)', shaft: c(-30, 0.6), tail: c(-8), band: c(-28, 0.85), tip: 'rgba(220,245,255,.9)' };
+  // the tail: narrow and barred, fanned a little while flying
+  birdTail(at, a, { n: 7, len: 0.9, wid: 0.1, spread: fly ? 0.22 : 0.06, bands: 4, col, r });
+  // the wings: long, pointed falcon wings, beating fast, or folded along the back on the ground
+  if (fly) { const beat = mv > 0.4 && !(e.glideT > 0) ? Math.cos(t * 11) : Math.cos(t * 2) * 0.2, k = 0.82 + 0.18 * beat; for (const sd of [-1, 1]) { const tips = birdWing(at, a, sd, { k, span: 2.05, tipF: -0.55, nP: 9, nS: 9, col, primL: 1.05 }); for (const [x, y] of tips.slice(-3)) if (Math.random() < 0.35) { ctx.strokeStyle = 'rgba(200,245,255,.8)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (Math.random() - 0.5) * r * 0.4, y + (Math.random() - 0.5) * r * 0.4); ctx.stroke(); } } }
+  else for (const sd of [-1, 1]) birdFolded(at, a, sd, { col, foldL: 1.15 });
+  // body: a deep chest tapering to the tail, with dark arrowhead barring on the back
+  const bg = ctx.createLinearGradient(...at(0.5, 0), ...at(-0.6, 0)); bg.addColorStop(0, c(4)); bg.addColorStop(1, c(-12));
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(...at(0.62, 0)); ctx.bezierCurveTo(...at(0.55, 0.3), ...at(-0.2, 0.3), ...at(-0.6, 0.08)); ctx.lineTo(...at(-0.6, -0.08)); ctx.bezierCurveTo(...at(-0.2, -0.3), ...at(0.55, -0.3), ...at(0.62, 0)); ctx.fill();
+  ctx.fillStyle = c(-24, 0.7); for (let i = 0; i < 7; i++) { const [x, y] = at(0.3 - i * 0.12, ((i % 2) - 0.5) * 0.12); ctx.beginPath(); ctx.moveTo(...at(0.3 - i * 0.12 + 0.04, ((i % 2) - 0.5) * 0.12)); ctx.lineTo(x - ca * r * 0.05 - sa * r * 0.04, y - sa * r * 0.05 + ca * r * 0.04); ctx.lineTo(x - ca * r * 0.05 + sa * r * 0.04, y - sa * r * 0.05 - ca * r * 0.04); ctx.fill(); }
+  // head: dark helmet, the falcon's moustache stripe, a yellow cere and a hooked blue-grey beak
+  const [hx, hy] = at(0.74, 0); ctx.fillStyle = c(-2); ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.21, r * 0.19, a, 0, 7); ctx.fill();
+  ctx.fillStyle = c(-30); ctx.beginPath(); ctx.ellipse(...at(0.7, 0), r * 0.17, r * 0.15, a, 0, 7); ctx.fill(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(...at(0.76, sd * 0.15), r * 0.06, r * 0.035, a + sd * 0.5, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#e8c840'; ctx.beginPath(); ctx.ellipse(...at(0.9, 0), r * 0.05, r * 0.07, a, 0, 7); ctx.fill(); // cere
+  ctx.fillStyle = '#5a6a80'; ctx.beginPath(); ctx.moveTo(...at(1.08, 0)); ctx.quadraticCurveTo(...at(1.0, 0.07), ...at(0.92, 0.06)); ctx.lineTo(...at(0.92, -0.06)); ctx.quadraticCurveTo(...at(1.0, -0.07), ...at(1.08, 0)); ctx.fill(); ctx.fillStyle = '#1a2230'; ctx.beginPath(); ctx.arc(...at(1.06, 0), r * 0.018, 0, 7); ctx.fill(); // hooked beak
+  for (const sd of [-1, 1]) { const [ex, ey] = at(0.84, sd * 0.12), g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * 0.1); g.addColorStop(0, 'rgba(170,240,255,.7)'); g.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, r * 0.1, 0, 7); ctx.fill(); ctx.fillStyle = '#f0d040'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.042, 0, 7); ctx.fill(); ctx.fillStyle = '#0a0e18'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.03, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(220,250,255,.9)'; ctx.beginPath(); ctx.arc(ex - r * 0.008, ey - r * 0.01, r * 0.01, 0, 7); ctx.fill(); } // eyes ringed in yellow, with an electric glint
+  noyclahSparks(e, at, t, 2 + lvl, fly ? 2.2 : 0.7); // covered in lightning
+  if (e.screechT > 0) { const k = 1 - e.screechT / 0.5; ctx.strokeStyle = `rgba(200,240,255,${0.7 * (1 - k)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, r + (260 + r * 1.5) * k, 0, 7); ctx.stroke(); }
+  return true; }
+function noyclahSparks(e, at, t, n, wide) { const R = mulberry32(((t * 14) | 0) * 131 + e.id * 7), r = e.r; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0; i < n; i++) { let [x, y] = at((R() - 0.5) * 1.4, (R() - 0.5) * wide * 2); const pts = [[x, y]]; for (let k = 0; k < 5; k++) { x += (R() - 0.5) * r * 0.42; y += (R() - 0.5) * r * 0.42; pts.push([x, y]); }
+    for (const [w, col] of [[4, 'rgba(110,200,255,.28)'], [1.4, 'rgba(235,252,255,.95)']]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach((p, j) => j ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); } } }
+function drawStormCloud(e, t) { const R = e.stormR || 380 + e.r * 2, g = ctx.createRadialGradient(e.x, e.y, R * 0.2, e.x, e.y, R); g.addColorStop(0, 'rgba(25,35,70,.45)'); g.addColorStop(1, 'rgba(25,35,70,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(180,200,240,.4)'; ctx.lineWidth = 1.2; const n = Math.min(180, 30 * R / 400 | 0); for (let i = 0; i < n; i++) { const q = (i * 2.4 + t * 0.2) % 6.283, d = ((i * 37) % 100) / 100 * R, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, k = (t * 3 + i * 0.13) % 1; ctx.beginPath(); ctx.moveTo(x, y - 30 + k * 30); ctx.lineTo(x - 4, y + k * 30); ctx.stroke(); } }
+// ---- the Phoenix: a great bird like an eagle crossed with a pheasant, scarlet and gold, its feathers tipped with flame and long eyed tail plumes
 function drawPhoenix(e) {
-  const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, lvl = e.lvl || 1, hk = (e.heat || 0) / 100, flap = Math.sin(t * 6);
-  { const g = ctx.createRadialGradient(e.x, e.y, r * 0.2, e.x, e.y, r * (2.4 + hk)); g.addColorStop(0, `rgba(255,${200 + 55 * hk | 0},${80 + 150 * hk | 0},.35)`); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * (2.4 + hk), 0, 7); ctx.fill(); } // its heat glows around it, whiter as it builds
-  if (lvl === 1) { // a chick: a round, fluffy ember with stubby wings
-    const g = ctx.createRadialGradient(e.x - r * 0.2, e.y - r * 0.2, r * 0.1, e.x, e.y, r); g.addColorStop(0, '#fff2a0'); g.addColorStop(0.5, '#ffb030'); g.addColorStop(1, '#e0501a'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 0.85, 0, 7); ctx.fill();
-    for (const sd of [-1, 1]) { ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.ellipse(...at(-0.1, sd * 0.8), r * 0.35, r * 0.18, a + sd * (0.3 + 0.2 * flap), 0, 7); ctx.fill(); }
-    ctx.fillStyle = '#ffd040'; ctx.beginPath(); ctx.moveTo(...at(1.05, 0)); ctx.lineTo(...at(0.75, 0.12)); ctx.lineTo(...at(0.75, -0.12)); ctx.fill(); for (const sd of [-1, 1]) { ctx.fillStyle = '#2a0a00'; ctx.beginPath(); ctx.arc(...at(0.5, sd * 0.25), r * 0.08, 0, 7); ctx.fill(); }
+  const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, lvl = e.lvl || 1, hk = (e.heat || 0) / 100;
+  at.r = r; ctx.fillStyle = 'rgba(30,10,0,.2)'; ctx.beginPath(); ctx.ellipse(e.x + r * 0.9, e.y + r * 1.4, r * 1.8, r * 0.8, a, 0, 7); ctx.fill(); // its shadow far below
+  { const R = r * (2.6 + hk), g = ctx.createRadialGradient(e.x, e.y, r * 0.2, e.x, e.y, R); g.addColorStop(0, `rgba(255,${190 + 65 * hk | 0},${70 + 160 * hk | 0},.32)`); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, 7); ctx.fill(); } // its heat, whiter as it builds
+  const flame = (x, y, q, s) => { const fl = s * (0.8 + 0.35 * Math.sin(t * 13 + x * 0.05 + y * 0.03)), c = Math.cos(q), n = Math.sin(q); ctx.fillStyle = 'rgba(255,120,30,.7)'; ctx.beginPath(); ctx.moveTo(x - n * s * 0.35, y + c * s * 0.35); ctx.quadraticCurveTo(x + c * fl * 0.6 - n * s * 0.3, y + n * fl * 0.6 + c * s * 0.3, x + c * fl, y + n * fl); ctx.quadraticCurveTo(x + c * fl * 0.6 + n * s * 0.3, y + n * fl * 0.6 - c * s * 0.3, x + n * s * 0.35, y - c * s * 0.35); ctx.fill(); ctx.fillStyle = 'rgba(255,230,120,.85)'; ctx.beginPath(); ctx.ellipse(x + c * fl * 0.3, y + n * fl * 0.3, fl * 0.3, s * 0.18, q, 0, 7); ctx.fill(); };
+  if (lvl === 1) { birdChick(e, at, a, { down: '#ff8a26', down2: 'rgba(255,190,70,.9)', light: '#fff0a0', wing: '#e0501a', edge: 'rgba(255,220,120,.6)', beak: '#ffd040' }); const [x, y] = at(0.55, 0); flame(x, y, a + Math.PI, r * 0.35);
     if (Math.random() < 0.3 && !e.preview) G.parts.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.8, c: '#ffb030', s: 2 + Math.random() * 2 }); return true; }
-  // long tail streamers of flame
-  for (let i = -2; i <= 2; i++) { const pts = []; for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push(at(-0.5 - u * (1.8 + 0.3 * (2 - Math.abs(i))), i * 0.12 * (1 + u * 2) + Math.sin(u * 5 - t * 4 + i) * 0.15 * u)); }
-    for (let k = 0; k < 10; k++) { const u = k / 10; ctx.strokeStyle = `rgba(255,${220 - u * 160 | 0},${80 - u * 60 | 0},${0.9 - u * 0.8})`; ctx.lineWidth = r * 0.16 * (1 - u * 0.7); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...pts[k]); ctx.lineTo(...pts[k + 1]); ctx.stroke(); } }
-  // broad fiery wings, feathered, flames licking off the trailing edge
-  for (const sd of [-1, 1]) { const span = 1.9 * (1 - 0.1 * flap), sh = at(0.2, sd * 0.25), tip = at(-0.25 - 0.1 * flap, sd * span), tr = at(-0.4, sd * 0.3);
-    const g = ctx.createLinearGradient(...sh, ...tip); g.addColorStop(0, '#ffe080'); g.addColorStop(0.5, '#ff8a20'); g.addColorStop(1, '#d0280a');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...sh); ctx.quadraticCurveTo(...at(0.45, sd * span * 0.6), ...tip); ctx.quadraticCurveTo(...at(-0.45, sd * span * 0.55), ...tr); ctx.closePath(); ctx.fill();
-    for (let k = 0; k < 7; k++) { const u = 0.25 + k * 0.11, [px, py] = at(-0.32 - 0.1 * u, sd * span * u), fl = r * (0.25 + 0.12 * Math.sin(t * 12 + k * 1.7)); ctx.fillStyle = k % 2 ? 'rgba(255,200,60,.85)' : 'rgba(255,90,20,.8)'; ctx.beginPath(); ctx.moveTo(px - ca * r * 0.05 + sa * r * 0.06 * sd, py - sa * r * 0.05); ctx.lineTo(px - ca * fl, py - sa * fl); ctx.lineTo(px + ca * r * 0.05, py + sa * r * 0.05); ctx.closePath(); ctx.fill(); } // flames
-    ctx.strokeStyle = 'rgba(255,240,180,.7)'; ctx.lineWidth = 1.2; for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(...sh); ctx.lineTo(...at(-0.25 - k * 0.05, sd * span * (0.3 + k * 0.17))); ctx.stroke(); } } // feather shafts
-  // body, head and crest
-  const bg = ctx.createRadialGradient(...at(0.2, -0.1), r * 0.05, e.x, e.y, r * 0.8); bg.addColorStop(0, `rgb(255,${240 + 15 * hk | 0},${170 + 80 * hk | 0})`); bg.addColorStop(0.6, '#ffb030'); bg.addColorStop(1, '#e0501a');
-  ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(...at(0.8, 0)); ctx.bezierCurveTo(...at(0.6, 0.34), ...at(-0.35, 0.3), ...at(-0.6, 0)); ctx.bezierCurveTo(...at(-0.35, -0.3), ...at(0.6, -0.34), ...at(0.8, 0)); ctx.closePath(); ctx.fill();
-  const [hx, hy] = at(0.9, 0); ctx.fillStyle = '#ffc040'; ctx.beginPath(); ctx.arc(hx, hy, r * 0.22, 0, 7); ctx.fill();
-  for (let k = -2; k <= 2; k++) { const fl = r * (0.35 + 0.1 * Math.sin(t * 10 + k)); ctx.fillStyle = k % 2 ? '#ff5a1e' : '#ffd040'; ctx.beginPath(); ctx.moveTo(...at(0.85, k * 0.06)); ctx.lineTo(...at(0.75 - fl / r, k * 0.14)); ctx.lineTo(...at(0.95, k * 0.06)); ctx.closePath(); ctx.fill(); } // a crest of flame
-  ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.moveTo(...at(1.25, 0)); ctx.lineTo(...at(1.05, 0.08)); ctx.lineTo(...at(1.05, -0.08)); ctx.closePath(); ctx.fill(); for (const sd of [-1, 1]) { ctx.fillStyle = '#3a0800'; ctx.beginPath(); ctx.arc(...at(1.0, sd * 0.11), r * 0.035, 0, 7); ctx.fill(); }
+  const col = { sec: '#b8241a', prim: '#d84a18', prim2: '#c83a16', primTip: 'rgba(255,214,90,.9)', cov: '#ff8a26', cov2: '#f06a1e', edge: 'rgba(255,220,130,.5)', lead: 'rgba(255,240,180,.9)', shaft: 'rgba(255,230,150,.55)', tail: '#c8301a' };
+  // tail: a fan of scarlet feathers and three long streamers, each ending in a golden eye
+  for (let i = -1; i <= 1; i++) { const pts = []; for (let k = 0; k <= 12; k++) { const u = k / 12; pts.push(at(-0.5 - u * (2.3 - Math.abs(i) * 0.35), i * 0.1 * (1 + u * 3) + Math.sin(u * 4 - t * 3 + i) * 0.12 * u)); }
+    for (let k = 0; k < 12; k++) { const u = k / 12; ctx.strokeStyle = `rgb(${200 + 40 * u | 0},${50 + 120 * u | 0},${26 + 20 * u | 0})`; ctx.lineWidth = r * 0.07 * (1 - u * 0.4); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...pts[k]); ctx.lineTo(...pts[k + 1]); ctx.stroke(); }
+    const [ex, ey] = pts[11], q = Math.atan2(pts[12][1] - pts[10][1], pts[12][0] - pts[10][0]); ctx.fillStyle = '#ffb02a'; ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.22, r * 0.14, q, 0, 7); ctx.fill(); ctx.fillStyle = '#ffe680'; ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.15, r * 0.095, q, 0, 7); ctx.fill(); ctx.fillStyle = '#a8200e'; ctx.beginPath(); ctx.ellipse(ex, ey, r * 0.08, r * 0.055, q, 0, 7); ctx.fill(); flame(pts[12][0], pts[12][1], q, r * 0.3); }
+  for (const [x, y, q] of birdTail(at, a, { n: 9, len: 1.0, wid: 0.13, spread: 0.32, bands: 0, col, r })) flame(x, y, q, r * 0.22);
+  // wings: broad, fingered eagle wings with flames licking off the feather tips
+  const beat = Math.cos(t * 4.5), k = 0.84 + 0.16 * beat;
+  for (const sd of [-1, 1]) for (const [x, y, q] of birdWing(at, a, sd, { k, span: 1.95, tipF: -0.2, nP: 8, nS: 10, fingers: true, col, secL: 0.52, wid: 1.25 })) flame(x, y, q, r * 0.26);
+  // body: gold breast fading to scarlet, glowing whiter with heat
+  const bg = ctx.createRadialGradient(...at(0.25, 0), r * 0.05, e.x, e.y, r * 0.75); bg.addColorStop(0, `rgb(255,${226 + 29 * hk | 0},${120 + 120 * hk | 0})`); bg.addColorStop(0.55, '#ff9a2a'); bg.addColorStop(1, '#c8301a');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(...at(0.66, 0)); ctx.bezierCurveTo(...at(0.58, 0.32), ...at(-0.2, 0.3), ...at(-0.62, 0.1)); ctx.lineTo(...at(-0.62, -0.1)); ctx.bezierCurveTo(...at(-0.2, -0.3), ...at(0.58, -0.32), ...at(0.66, 0)); ctx.fill();
+  for (let i = 0; i < 8; i++) birdFeather(at, a, 0.4 - i * 0.12, ((i % 2) - 0.5) * 0.16, -1, 0, 0.22, 0.09, i % 2 ? 'rgba(255,170,50,.7)' : 'rgba(230,90,30,.7)', null); // scale-like back feathers
+  // head: a crest of plumes with flaming tips, a golden hooked beak and dark eyes
+  for (let k2 = -2; k2 <= 2; k2++) { const [x, y, q] = birdFeather(at, a, 0.82, k2 * 0.05, -1, k2 * 0.28, 0.5 - Math.abs(k2) * 0.06, 0.045, '#ffb030', null); ctx.fillStyle = '#ff5a1e'; ctx.beginPath(); ctx.arc(x, y, r * 0.05, 0, 7); ctx.fill(); flame(x, y, q, r * 0.15); }
+  const [hx, hy] = at(0.78, 0), hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.22); hg.addColorStop(0, '#ffd060'); hg.addColorStop(1, '#e0601a'); ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.22, r * 0.19, a, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffe48a'; ctx.beginPath(); ctx.moveTo(...at(1.16, 0)); ctx.quadraticCurveTo(...at(1.05, 0.08), ...at(0.95, 0.07)); ctx.lineTo(...at(0.95, -0.07)); ctx.quadraticCurveTo(...at(1.05, -0.08), ...at(1.16, 0)); ctx.fill(); ctx.fillStyle = '#6a2a08'; ctx.beginPath(); ctx.arc(...at(1.13, 0), r * 0.02, 0, 7); ctx.fill();
+  for (const sd of [-1, 1]) { const [ex, ey] = at(0.86, sd * 0.13); ctx.fillStyle = '#fff2b0'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.045, 0, 7); ctx.fill(); ctx.fillStyle = '#2a0800'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.03, 0, 7); ctx.fill(); }
   if (e.flareT > 0 && !e.preview) { e.flareT -= 1 / 60; const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, r * 6); g.addColorStop(0, `rgba(255,255,230,${e.flareT})`); g.addColorStop(1, 'rgba(255,255,230,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 6, 0, 7); ctx.fill(); }
   if (!e.preview && Math.random() < 0.7) G.parts.push({ x: e.x + (Math.random() - 0.5) * r * 2, y: e.y + (Math.random() - 0.5) * r * 2, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 60, life: 0.9, c: Math.random() < 0.5 ? '#ffd040' : '#ff6a1e', s: 2 + Math.random() * 3 }); // embers
   if (e === G.player && !e.preview && lvl >= 2) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(e.x - r, e.y + r * 1.2, r * 2, 6); ctx.fillStyle = hk >= 1 ? '#fff6c0' : '#ff9a30'; ctx.fillRect(e.x - r, e.y + r * 1.2, r * 2 * hk, 6); } // the heat meter
@@ -5210,14 +5282,14 @@ function sonicScreech(e) { const R = 330 + e.r * 1.5; e.screechT = 0.5;
     o.armorBroken = G.t + 10; hurt(o, e.dmg * 0.5 * chargeK(e), e); o.fx.stun = Math.max(o.fx.stun || 0, 0.6); if (broke) { floatText(o.x, o.y - o.r, 'SHELL CRACKED!', '#ffd0a0'); for (let i = 0; i < 10; i++) G.parts.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.5) * 300, life: 0.6, c: '#c8b090', s: 3 + Math.random() * 4 }); } }
   if (e === G.player) floatText(e.x, e.y - e.r, 'SONIC SCREECH!', '#e0f0ff'); }
 function stormStep(e, dt) { // Storm Bringer: a small thunderstorm follows it, striking anything hostile underneath
-  if (e.screechT > 0) e.screechT -= dt; if (e.charge > 0) e.charge = Math.max(0, e.charge - dt); if (!(e.stormT > 0)) return; e.stormT -= dt; e.stormK = (e.stormK || 0) - dt; if (e.stormK > 0) return; e.stormK = e.stormR ? 0.45 : 0.65; const R = e.stormR || 380 + e.r * 2;
+  if (e.screechT > 0) e.screechT -= dt; if (e.charge > 0) e.charge = Math.max(0, e.charge - dt); if (!(e.stormT > 0)) return; e.stormT -= dt; e.stormK = (e.stormK || 0) - dt; if (e.stormK > 0) return; e.stormK = e.stormR > 600 ? 0.22 : 0.45; const R = e.stormR || 200 + e.r;
   const foes = G.creatures.filter(o => o !== e && o.alive && !allied(o, e) && !!o.ug === !!e.ug && d2(o, e) < R * R); const t = foes.length && Math.random() < 0.75 ? pick(foes) : null, a = Math.random() * 6.283, d = Math.random() * R, x = t ? t.x : e.x + Math.cos(a) * d, y = t ? t.y : e.y + Math.sin(a) * d;
   addBolt(x + (Math.random() - 0.5) * 120, y - 700, x, y, 5, '#cfe0ff'); if (t) zap(t, e.dmg * 0.8, e); else burst(x, y, '#cfe0ff', 6); }
 function glideStep(e, dt) { if (!e.def.glider) return 1; if (e.glideT > 0) { e.glideT -= dt; if (e.glideT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'wings rested', '#bfe8ff'); return 0.7; } e.flapT = (e.flapT || 0) + dt * (Math.hypot(e.vx, e.vy) > 20 ? 1 : 0.3); if (e.flapT > 60) { e.flapT = 0; e.glideT = 20; if (e === G.player) banner('🪽 After a minute of flying your wings need a rest: you glide for a while.', '#bfe8ff'); } return 1; }
 function drawStormChaser(e) {
   const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = G.t + e.id, glide = e.glideT > 0, flap = glide ? 0 : Math.sin(t * 3.2), charged = (e.charge || 0) > 5 || e.stormT > 0;
   ctx.fillStyle = 'rgba(10,15,30,.22)'; ctx.beginPath(); ctx.ellipse(e.x + r * 1.1, e.y + r * 1.5, r * 1.5, r * 0.9, a, 0, 7); ctx.fill(); // its shadow far below
-  if (e.stormT > 0 && !e.preview) { const R = 380 + e.r * 2, g = ctx.createRadialGradient(e.x, e.y, R * 0.2, e.x, e.y, R); g.addColorStop(0, 'rgba(30,40,70,.35)'); g.addColorStop(1, 'rgba(30,40,70,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(180,200,240,.35)'; ctx.lineWidth = 1.2; for (let i = 0; i < 40; i++) { const q = (i * 2.4 + t * 0.2) % 6.283, d = ((i * 37) % 100) / 100 * R, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, k = (t * 3 + i * 0.13) % 1; ctx.beginPath(); ctx.moveTo(x, y - 30 + k * 30); ctx.lineTo(x - 4, y + k * 30); ctx.stroke(); } } // the little storm and its rain
+  if (e.stormT > 0 && !e.preview) { const R = e.stormR || 200 + e.r, g = ctx.createRadialGradient(e.x, e.y, R * 0.2, e.x, e.y, R); g.addColorStop(0, 'rgba(30,40,70,.35)'); g.addColorStop(1, 'rgba(30,40,70,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(180,200,240,.35)'; ctx.lineWidth = 1.2; for (let i = 0; i < Math.min(180, 40 * R / 400 | 0); i++) { const q = (i * 2.4 + t * 0.2) % 6.283, d = ((i * 37) % 100) / 100 * R, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, k = (t * 3 + i * 0.13) % 1; ctx.beginPath(); ctx.moveTo(x, y - 30 + k * 30); ctx.lineTo(x - 4, y + k * 30); ctx.stroke(); } } // the little storm and its rain
   // the crystal tail: a long whip lined with glowing crystal shards
   const tp = []; for (let i = 0; i <= 12; i++) { const u = i / 12; tp.push(at(-0.7 - u * 2.0, Math.sin(u * 3 - t * 2.2) * 0.25 * u)); }
   ctx.strokeStyle = '#3a4a68'; ctx.lineCap = 'round'; for (let i = 0; i < 12; i++) { ctx.lineWidth = r * 0.12 * (1 - i / 14); ctx.beginPath(); ctx.moveTo(...tp[i]); ctx.lineTo(...tp[i + 1]); ctx.stroke(); }
@@ -8984,7 +9056,7 @@ function drawWorldEdge(vx0, vy0, vx1, vy1) { // rocky cliffs and an energy barri
   ctx.setLineDash([]); ctx.globalAlpha = a * 0.35; ctx.lineWidth = 22; ctx.shadowBlur = 0; ctx.strokeRect(0, 0, W2, W2); ctx.restore();
 }
 function render() {
-  const p = G.player; if (G.sol) runGenJobs(G.sol.chunks && [...G.sol.chunks.values()].filter(c => c.cv).length < 6 ? 140 : 9);
+  const p = G.player; if (G.sol) runGenJobs(G.sol.chunks && [...G.sol.chunks.values()].filter(c => c.cv).length < 6 ? 140 : G.sol.missing ? 15 : 9);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const zoom = clamp(Math.min(VW, VH) / 480, 0.8, 1.6) * (1.12 - 0.07 * p.lvl) * (p.def.keenSight ? 0.85 : 1) * (p.zoomT > 0 ? 0.5 : 1); // keen sight and Zoom let you see further
   const EDGE = 90, vw = VW / zoom, vh = VH / zoom;
@@ -9563,6 +9635,15 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '2.4', date: '2026-11-14', title: 'Realistic Noyclah and Phoenix, smoother maps', items: [
+    'Noyclah and the Phoenix redrawn as real birds: layered flight feathers, coverts, barred tails and proper heads. Noyclah is a slate-blue falcon crackling with lightning; the Phoenix is a scarlet-and-gold eagle with flaming feather tips and eyed tail plumes',
+    'Baby Noyclah and Phoenix chicks are now fluffy, downy chicks',
+    'Noyclah\'s Storm Caller is now four times bigger; the Storm Chaser\'s Storm Bringer is now the smaller size',
+    'Ground no longer shows flat squares while it loads: a smooth preview appears instantly',
+    'Lava rivers and their pools no longer run off the edge of the world',
+    'Rebirth trees cast soft shade instead of hard dark circles',
+    'Full map (M): labels no longer pile on top of each other, plus a colour legend',
+  ] },
   { v: '2.3', date: '2026-11-14', title: 'The Thunder Bird and the Phoenix', items: [
     'New code creature: Noyclah, the Thunder Bird, the opposite of Halcyon. A large electric falcon covered in lightning that turns calm places stormy. Reborn by lightning far away when defeated as an Adult; electric body; jet speed in the air; keen sight. Skills: Thunderclap, Fly, Storm Caller and Zoom (Z), and a thunder aura as an Adult',
     'New legendary creature: the Phoenix, a large bird of fire born from the lava pools and the Thunder Bird\'s old enemy. Fire only makes it hotter; at peak heat as an Adult it can go Supernova and be reborn in a lava pool. Skills: Fire Blast, Flare and Supernova, and a flame aura as an Adult',
