@@ -57,6 +57,7 @@ input[type=text]{background:#140f22;border:2px solid #5a46a0;color:#fff;border-r
 #abBtn{position:absolute;right:22px;bottom:26px;width:96px;height:96px;border-radius:50%;border:3px solid #9fe3ff;background:radial-gradient(circle,#2d5a7a,#13283a);color:#fff;font-weight:900;font-size:13px;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:6px}
 #abBtn.cd,#ultBtn.cd,#formBtn.cd{filter:grayscale(1) brightness(.6)}
 #chatBox{position:absolute;left:10px;bottom:120px;width:min(380px,70vw);pointer-events:auto;font-size:13px;color:#fff;text-shadow:0 1px 2px #000}#chatLog div{background:rgba(10,6,20,.55);border-radius:6px;padding:2px 6px;margin-top:2px;word-wrap:break-word}#chatForm{gap:4px;margin-top:4px}#chatIn{flex:1;background:#140f22;border:2px solid #5a46a0;color:#fff;border-radius:8px;padding:6px 8px;font-size:14px}#chatQuick{display:none;flex-wrap:wrap;gap:4px;margin-top:4px}#chatForm[style*=flex]+#chatQuick{display:flex}#chatQuick .btn{font-size:11px;padding:4px 7px}#chatBtn{margin-top:4px;font-size:16px;padding:4px 9px}
+#xBtn{position:absolute;right:205px;bottom:70px;width:64px;height:64px;border-radius:50%;border:3px solid #9fe3ff;background:radial-gradient(circle,#18304a,#0a1420);color:#fff;font-weight:800;font-size:10px;line-height:1.15;pointer-events:auto;display:none}#xBtn.cd{filter:grayscale(1) brightness(.7)}
 #bodyBtn{position:absolute;right:120px;bottom:132px;width:74px;height:74px;border-radius:50%;border:3px solid #ffcf8a;background:radial-gradient(circle,#4a3010,#1c1206);color:#fff;font-weight:800;font-size:10px;line-height:1.15;pointer-events:auto;display:none}#bodyBtn.cd{filter:grayscale(1) brightness(.6)}@media(max-width:700px){#bodyBtn{right:96px;bottom:118px;width:60px;height:60px;font-size:9px}}
 #elderBar{position:absolute;right:130px;bottom:24px;display:none;gap:6px;pointer-events:auto}#elderBar .eab{width:64px;height:64px;border-radius:50%;border:3px solid #ff4fd8;background:radial-gradient(circle,#3a1a4a,#140a1c);color:#fff;font-weight:800;font-size:9.5px;line-height:1.1;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}#elderBar .eab small{font-size:12px;color:#ffd25a}#elderBar .eab.cd{filter:grayscale(1) brightness(.55)}@media(max-width:700px){#elderBar{right:8px;bottom:128px}#elderBar .eab{width:50px;height:50px;font-size:8px}}
 #formBtn{position:absolute;right:30px;bottom:132px;width:70px;height:70px;border-radius:50%;border:3px solid #7dffb2;background:radial-gradient(circle,#1f6a4a,#0c2a1e);color:#fff;font-weight:900;font-size:11px;pointer-events:auto;display:none;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:4px}
@@ -87,6 +88,7 @@ input[type=text]{background:#140f22;border:2px solid #5a46a0;color:#fff;border-r
   <button id="formBtn">FORM</button>
   <div id="elderBar"></div>
   <button id="bodyBtn">BODY</button>
+  <button id="xBtn">ZOOM</button>
   <div id="tut"></div>
 </div>
 
@@ -1351,6 +1353,8 @@ const ELDER_TRIALS = {
 //  EXCLUSIVE CREATURES: unlocked only by redeem codes (Settings → Redeem a code, or the menu's Codes button)
 // =====================================================================
 const CODE_HASHES = {
+  '8c73d78f23846b520acbddf79a17feac91130fd84c52b76d818a903549da2950': 'noyclah', // NOYCLAH
+  '42d2f9fa77169b554d0afa999bf5c84b26e031e3624dbe2c59349f451aff1efb': 'noyclah', // THUNDERBIRD
   '97d68024f4404e2c7914a489ce7d09c61ca1c2e015c63294c595872dbbb6b0a5': 'halcyon',
   '2de7ae808a236dddf04b32718c76fd913376e413659516af6f79345dcd231bdc': 'founderxenarch',
   'ddf17cb3d3ab606cec216470d74082fe1dc9ef05555097fd28a28f6d4a98cbd6': 'firstcontact',
@@ -1384,6 +1388,11 @@ Object.assign(AB, {
   wallscurry:  Object.assign({}, AB.scurry, { name: 'Wall Scurry', as: 'scurry' }),
   run:         Object.assign({}, AB.sprint, { name: 'Run', as: 'sprint', desc: 'Runs flat out on its legs: almost double speed for 3s.' }),
   gulp:        Object.assign({}, AB.shield, { name: 'Gulp', as: 'shield', cd: 8, desc: 'Gulps a Tiny or Small creature in front of it whole; its hot body digests it fast.' }),
+  thunderclap: Object.assign({}, AB.shield, { name: 'Thunderclap', as: 'shield', cd: 6, desc: 'Calls lightning down all around it: everything nearby is struck and stunned.' }),
+  stormcaller: Object.assign({}, AB.shield, { name: 'Storm Caller', as: 'shield', cd: 32, desc: 'Brings a small thunderstorm that follows it for 20s, striking anything hostile beneath it more often.' }),
+  zoom:        Object.assign({}, AB.shield, { name: 'Zoom', as: 'shield', cd: 40, desc: 'Its eyes sharpen: it can see twice as far for 20 seconds. (Z)' }),
+  flare:       Object.assign({}, AB.shield, { name: 'Flare', as: 'shield', cd: 12, desc: 'A blinding burst of light that blinds every creature and player around it.' }),
+  supernova:   Object.assign({}, AB.shield, { name: 'Supernova', as: 'shield', cd: 20, desc: 'ADULT, AT MAX HEAT: explodes in a blast that scorches everything around, and is reborn as a chick in a lava pool.' }),
   pounce:      Object.assign({}, AB.shield, { name: 'Pounce', as: 'shield', cd: 4, desc: 'Jumps forward at prey: the first creature it lands on takes a heavy blow and is stunned.' }),
   latch:       Object.assign({}, AB.shield, { name: 'Latch', as: 'shield', cd: 9, desc: 'Hooks its claws in: small and tiny prey is pinned down; bigger creatures can still move but drag it along. Makes them bleed.' }),
   legstrike:   Object.assign({}, AB.shield, { name: 'Leg Strike', as: 'shield', cd: 5, desc: 'Stabs all around with its crystal legs, making everything nearby bleed.' }),
@@ -1428,7 +1437,7 @@ Object.assign(AB, {
   dive:        Object.assign({}, AB.burrow, { name: 'Dive', as: 'burrow', desc: 'Dives under the lava (or the sand): unseen and untouchable for 2s.' }),
   sparkspit:   Object.assign({}, AB.acid, { name: 'Spark Spit', as: 'acid', desc: 'Spits a short burst of sparks. Several sparks spitting together look like one big predator and scare hunters off.' }),
 });
-Object.assign(DIETS, { blood: { name: 'Blood-drinker', eats: [] }, scavomni: { name: 'Scavenger (meat & plants)', eats: ['meat', 'plant'] }, carrion: { name: 'Carrion-eater', eats: ['meat'] }, lavaeater: { name: 'Lava pebbles & meat', eats: ['rock', 'meat'] }, insectivore: { name: 'Insect-eater', eats: ['meat'] }, herbinsect: { name: 'Herbivore & insect-eater', eats: ['plant', 'meat'] }, bonescav: { name: 'Scavenger (bones & carrion)', eats: ['meat'] }, lithovore: { name: 'Rock-eater', eats: ['rock'] }, bugplant: { name: 'Bugs & plants', eats: ['meat', 'plant'] }, crystalmeat: { name: 'Crystals & meat', eats: ['rock', 'meat'] }, shardeater: { name: 'Shards, rocks & meat', eats: ['rock', 'meat'] } });
+Object.assign(DIETS, { blood: { name: 'Blood-drinker', eats: [] }, scavomni: { name: 'Scavenger (meat & plants)', eats: ['meat', 'plant'] }, carrion: { name: 'Carrion-eater', eats: ['meat'] }, lavaeater: { name: 'Lava pebbles & meat', eats: ['rock', 'meat'] }, insectivore: { name: 'Insect-eater', eats: ['meat'] }, herbinsect: { name: 'Herbivore & insect-eater', eats: ['plant', 'meat'] }, bonescav: { name: 'Scavenger (bones & carrion)', eats: ['meat'] }, lithovore: { name: 'Rock-eater', eats: ['rock'] }, bugplant: { name: 'Bugs & plants', eats: ['meat', 'plant'] }, flamemeat: { name: 'Flames, embers & meat', eats: ['rock', 'meat'] }, crystalmeat: { name: 'Crystals & meat', eats: ['rock', 'meat'] }, shardeater: { name: 'Shards, rocks & meat', eats: ['rock', 'meat'] } });
 const CUSTOM_CREATURES = {
   duneskink: { name: 'Dune Gecko', size: 13, ability: 'echoloc', body: ['wallscurry', 'Wall Scurry', 'its sticky toes', 2], diet: 'insectivore', behavior: 'grazer', home: 'Rock walls and dunes (climbs walls)',
     lore: 'A small dune-adapted gecko that runs up rock walls. Its ears pop out when it echolocates, like all its dune relatives, and rock scales cover it from head to tail.',
@@ -1621,7 +1630,7 @@ const SOL_PRICE = {
   dunemouse: { dna: 80 }, skitter: { dna: 150 }, nightjackal: { dna: 250 },
   gurgleguru: { dna: 450 }, skullceble: { dna: 500 }, teraspix: { dna: 650 }, sailrunner: { dna: 650 }, bloodtongue: { dna: 700 }, sailhunter: { dna: 800 }, krongero: { dna: 900 },
   tumblestone: { dna: 1500 }, nightcrawler: { dna: 1600 }, cavelurker: { dna: 1800 }, magmaw: { dna: 2000, adna: 2 }, bouldron: { dna: 2000, adna: 2 }, archelidite: { dna: 2200, adna: 3 },
-  sandraptor: { dna: 750 }, shardspider: { dna: 6000, adna: 9 },
+  sandraptor: { dna: 750 }, phoenix: { dna: 15000, adna: 25, mdna: 5 }, shardspider: { dna: 6000, adna: 9 },
   duskreaper: { dna: 4500, adna: 6 }, sandwyvern: { dna: 5500, adna: 8 }, spirewalker: { dna: 6500, adna: 10 }, spireconch: { dna: 6500, adna: 10 }, sandtyrant: { dna: 7500, adna: 12 }, stormchaser: { dna: 9000, adna: 15, mdna: 3 },
 };
 const SOL_REQ = {
@@ -1630,7 +1639,7 @@ const SOL_REQ = {
   tumblestone: [{ t: 'stage', n: 3 }], nightcrawler: [{ t: 'own', id: 'skitter' }, { t: 'stage', n: 3 }], cavelurker: [{ t: 'own', id: 'nightjackal' }, { t: 'stage', n: 3 }], magmaw: [{ t: 'stageOf', id: 'spark', n: 3 }],
   bouldron: [{ t: 'stage', n: 3 }, { t: 'kills', n: 15 }], archelidite: [{ t: 'stage', n: 3 }, { t: 'kills', n: 25 }],
   duskreaper: [{ t: 'stage', n: 4 }], sandwyvern: [{ t: 'own', id: 'teraspix' }, { t: 'stage', n: 4 }], spirewalker: [{ t: 'own', id: 'bouldron' }, { t: 'stage', n: 4 }], spireconch: [{ t: 'own', id: 'archelidite' }, { t: 'stage', n: 4 }],
-  sandtyrant: [{ t: 'stage', n: 4 }, { t: 'kills', n: 60 }], sandraptor: [{ t: 'stage', n: 2 }, { t: 'kills', n: 10 }], shardspider: [{ t: 'own', id: 'gurgleguru' }, { t: 'stage', n: 4 }], stormchaser: [{ t: 'thunder', n: 1 }, { t: 'stage', n: 4 }],
+  sandtyrant: [{ t: 'stage', n: 4 }, { t: 'kills', n: 60 }], sandraptor: [{ t: 'stage', n: 2 }, { t: 'kills', n: 10 }], phoenix: [{ t: 'own', id: 'magmaw' }, { t: 'stage', n: 4 }, { t: 'kills', n: 80 }], shardspider: [{ t: 'own', id: 'gurgleguru' }, { t: 'stage', n: 4 }], stormchaser: [{ t: 'thunder', n: 1 }, { t: 'stage', n: 4 }],
 };
 function solProg() { return save.prog || (save.prog = { stage: {}, thunder: 0 }); }
 function reqProgress(q) { const P = solProg(), S = save.stats || {}, best = Math.max(0, ...Object.values(P.stage || {}));
@@ -1641,6 +1650,12 @@ function reqText(q) { const stg = n => STAGE_NAME[n - 1] || 'Elder'; switch (q.t
 function reqsMet(a) { return (SOL_REQ[a.id] || []).every(q => { const [x, y] = reqProgress(q); return x >= y; }); }
 function reqsHTML(a) { const R = SOL_REQ[a.id]; if (!R) return ''; return R.map(q => { const [x, y] = reqProgress(q), ok = x >= y; return `<div style="color:${ok ? '#7dffb2' : '#ffb36a'};font-size:12px">${ok ? '✔' : '🔒'} ${reqText(q)}${y > 1 ? ` (${x}/${y})` : ''}</div>`; }).join(''); }
 const DESERT_ROSTER = [
+  ['noyclah', 'Noyclah, the Thunder Bird', 'legendary', 44, 'thunderclap', ['soar', 'Fly', 'its storm wings', 1], 'carnivore', 'predator', ['night'], 'The Rebirth Trees of the Outskirts', false,
+    { sp: 'europeanrabbit', hue: 226, sat: 45, lig: 32, hue2: 200, noyclah: true },
+    'The opposite of Halcyon: where Halcyon brings calm, Noyclah turns calm places wild with storms. Legends call it the Thunder Bird. It is a large falcon of the storm, covered in lightning and extremely fast, and it nests in the Rebirth Trees. Its old enemy is the Phoenix. As an Adult or Elder it cannot truly die: when it is defeated, lightning strikes somewhere far away and it is born again there as a chick, though it only gets that rebirth back once it grows into an Elder again. Anything that touches its electric body may be stunned, and it flies like a jet. Its keen eyes see further than any other creature, and Zoom doubles its sight for 20 seconds. It calls down a Thunderclap, flies, and its Storm Caller brings a small, long-lasting thunderstorm. As an Adult its thunder aura stuns anything that comes close.'],
+  ['phoenix', 'Phoenix', 'legendary', 44, 'fireblast', ['flare', 'Flare', 'its blazing feathers', 2], 'flamemeat', 'predator', ['lava', 'heat'], 'Born from the lava pools of the Devil\'s Halo', false,
+    { sp: 'europeanrabbit', hue: 24, sat: 90, lig: 55, hue2: 10, phoenix: true },
+    'A large bird of fire, born from the lava pools, and the old enemy of Noyclah the Thunder Bird. It eats flames, and fire attacks do not hurt it: they only make its temperature rise. Its heat builds near lava, in the sun and from every flame that touches it. As an Adult, when its heat is at its peak, it can go Supernova: it explodes in a blast that scorches everything around, and is reborn as a chick in a random lava pool, though it only gets that rebirth back once it grows into an Elder again. It shoots Fire Blasts and blinds everything around with a Flare, and as an Adult its flame aura sets alight anything that comes close.'],
   ['sandraptor', 'Sand Raptor', 'uncommon', 18, 'pounce', ['latch', 'Latch', 'its hooked claws', 1], 'carnivore', 'predator', [], 'The Dead Grass Fields of the Outskirts', false,
     { sp: 'europeanrabbit', hue: 40, sat: 46, lig: 62, hue2: 32, raptor: true },
     'A small, swift raptor covered in wheat-coloured feathers streaked with brown, so it looks just like the dead grass it lives in. It hunts in packs, hidden in the grass: other small creatures vanish there only while they stay slow, but a Sand Raptor never looks out of place, even when it runs. Its hooked claws latch on longer than any other. It pounces at prey, then latches on: small and tiny prey is pinned down, while bigger creatures can still move, dragging the raptor along as it rips at them.'],
@@ -1778,6 +1793,8 @@ const DESERT_EXTRA = {
   magmaw: { env: 'halo', growAdapts: { 3: 'armor' }, tempMax: 120, tempMin: 30, lavaDweller: true, crystalWeak: true, bigLungs: true, lavaSwimmer: true, landSlow: true, favPrey: 'spark', glow: 'rgba(255,110,30,A)', deco: 'magmaw', hpK: 1.3, mv: { climb: false, swim: true, fly: false } },
   skullceble: { env: 'tar', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, smell: true, shellUser: true, skullShell: true, mimic: 'skull', hp: 62, mv: { climb: false, swim: false, fly: false },
     stages: { 1: { look: { crab: true, hue: 30, sat: 8, lig: 86, hue2: 30 } }, 2: { look: { crab: true, hue: 26, sat: 22, lig: 26, hue2: 26 } } } },
+  noyclah: { env: 'rebirth', rebirth: true, electricBody: true, jet: true, keenSight: true, thunderAura: true, conduct: true, longFlight: true, extra4: 'zoom', ult: 'stormcaller', enemy: 'phoenix', spdK: 1.45, hpK: 1.5, tempMax: 60, tempMin: -5, growAdapts: { 3: 'heat' }, mv: { climb: true, swim: false, fly: true } },
+  phoenix: { env: 'halo', lavaBorn: true, rebirth: true, heatMeter: true, flameAura: true, fireproof: true, floater: true, ult: 'supernova', enemy: 'noyclah', spdK: 1.2, hpK: 1.4, tempMax: 150, tempMin: 5, growAdapts: { 3: 'night' }, mv: { climb: false, swim: false, fly: true } },
   sandraptor: { env: 'grass', packSize: 4, hookClaw: true, grassStealth: true, growAdapts: { 3: 'heat' }, tempMax: 50, tempMin: 2, spdK: 1.2, mv: { climb: false, swim: false, fly: false } },
   shardspider: { env: 'forest', fireproof: true, shardImmune: true, tempMax: 99, tempMin: -5, hpK: 1.3, spdK: 0.9, growAdapts: { 3: 'night' }, mv: { climb: true, swim: false, fly: false } },
   cavelurker: { env: 'out', nocturnal: true, smell: true, shadowLover: true, deco: 'lurker', growAdapts: { 3: 'ears' }, tempMax: 44, tempMin: -2, spdK: 1.1, mv: { climb: true, swim: false, fly: false } },
@@ -1807,13 +1824,13 @@ const DESERT_EXTRA = {
     stages: { 1: { look: { sp: 'greatwhiteshark', hue: 52, sat: 100, lig: 60, hue2: 48 } }, 2: { look: { sp: 'greatwhiteshark', hue: 36, sat: 100, lig: 55, hue2: 28 } } } },
 }; // environment, body temperature limits (°C), traits and life stages // environment, body temperature limits (°C) and traits
 const STARTER_IDS = ['sandskink', 'ceble', 'sandfly', 'spark'];
-const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern', 'tumblestone', 'spireconch', 'dunemouse', 'stormchaser', 'cavelurker', 'sandtyrant', 'sandraptor', 'shardspider']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
+const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern', 'tumblestone', 'spireconch', 'dunemouse', 'stormchaser', 'cavelurker', 'sandtyrant', 'sandraptor', 'shardspider', 'noyclah', 'phoenix']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
 const DEFAULT_ID = STARTER_IDS[0];
 function applyDesign(d, m) { // give a creature a hand-made look (used by the desert roster)
   const L = d.look, k = m.look; delete L.mut; delete L.sig; delete L.an; L.rainbow = false;
   if (k.sp) { const S = SPECIES[k.sp]; L.sp = k.sp; L.feats = S.feats.concat(k.extraFeats || []); L.spf = Object.assign({}, S.f); L.theme = { k: 'animal', s: S.tpl }; L.humanoid = S.arch === 'humanoid'; L.body = 7; L.wings = 0; L.heads = S.f.heads || 1; L.noMark = S.pat < 0; if (S.pat >= 0) { L.pattern = S.pat; L.markCol = S.mark || 'dark'; } }
   else { delete L.sp; delete L.feats; delete L.spf; L.theme = null; L.humanoid = false; if (k.arch === 'lizard') L.body = 1; }
-  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody', 'wyvern', 'conch', 'rodent', 'storm', 'tyrant', 'raptor', 'sspider']) if (k[f] !== undefined) L[f] = k[f];
+  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody', 'wyvern', 'conch', 'rodent', 'storm', 'tyrant', 'raptor', 'sspider', 'noyclah', 'phoenix']) if (k[f] !== undefined) L[f] = k[f];
   if (k.hue2 === undefined) L.hue2 = L.hue; L.trait = null; L.myth = null; d._mv = null;
 }
 (function buildDesert() {
@@ -1824,6 +1841,7 @@ function applyDesign(d, m) { // give a creature a hand-made look (used by the de
     const d = JSON.parse(JSON.stringify(tmpl[rarity])); delete REMOVED_CUSTOM[id];
     Object.assign(d, { id, name, planet: 'dune', kind: STARTER_IDS.includes(id) ? 'basic' : 'wild', rarity, ability: AB[ability] ? ability : 'dash', lore, idx: i, res: ['dune'], forms: null, size, diet, behavior, home, ugHome: ug, adapts: adapts.slice(), custom: true, desert: true, seed: hashStr(id), myth: false, adapt: false });
     if (STARTER_IDS.includes(id)) { d.cost = { dna: 0 }; d.starter = true; } else if (SOL_PRICE[id]) d.cost = Object.assign({}, SOL_PRICE[id]);
+    if (id === 'noyclah') { d.kind = 'exclusive'; d.cost = { code: true }; } // a code creature
     d.look.seed2 = hashStr(id + 'look'); d.look.habitat = 'dune'; d.look.habitats = ['dune'];
     if (body && AB[body[0]]) d.body2 = { ab: body[0], name: body[1], from: body[2], need: body[3], cd: AB[body[0]].cd };
     Object.assign(d, DESERT_EXTRA[id] || {}); if (d.hpK) d.hp = Math.round(d.hp * d.hpK); if (d.spdK) d.spd = Math.round(d.spd * d.spdK); d.sizeClass = sizeClassOf(size); applyDesign(d, { look });
@@ -1931,8 +1949,8 @@ const AB_COL = { mutagen: '#9dff3a', splice: '#9dff3a', regrow: '#9dff3a', blood
 Object.assign(CAST_KIND, { hide: 'vanish', mothercall: 'roar', zigzag: 'dash', sprint: 'dash', pounce: 'dash', stalk: 'vanish', maul: 'chomp', venombite: 'chomp', constrict: 'spin', deathroll: 'spin', snap: 'chomp', kick: 'slam', talondive: 'dash', swoop: 'vanish', howl: 'roar', sting: 'lash', curl: 'glow', stampede: 'dash', chestbeat: 'roar', trumpet: 'roar', spray: 'breath', ink: 'vanish', shock: 'spin', camo: 'vanish', tailshed: 'vanish', toxin: 'glow', breach: 'dash', leap: 'dash', spit: 'breath', dig: 'vanish' });
 Object.assign(AB_COL, { hide: '#9aae6a', mothercall: '#ffe7a8', zigzag: '#ffffff', sprint: '#fff2c8', pounce: '#ffd27a', stalk: '#5a6a3a', maul: '#ff5a4a', venombite: '#b6ff4a', constrict: '#c8a85a', deathroll: '#5ab0e0', snap: '#ff4a5a', kick: '#e8d6b0', talondive: '#ffe08a', swoop: '#d8d0ff', howl: '#cfd8ff', sting: '#e8ff7a', curl: '#c8b090', stampede: '#d8b07a', chestbeat: '#ffb05a', trumpet: '#ffd77a', spray: '#c8d86a', ink: '#3a2a4a', shock: '#9fe3ff', camo: '#7ab05a', tailshed: '#c8b88a', toxin: '#b6ff4a', breach: '#9fe3ff', leap: '#e8d6b0', spit: '#e8e8c8', dig: '#9a7a5a' });
 // the new creature skills borrow their colour and cast style from the skill they're built on
-Object.assign(AB_COL, { pounce: '#e0c070', latch: '#c8a050', legstrike: '#bfe8ff', shardshot: '#9fe3ff', lunge: '#9dff6a', clamp: '#7ac050', deathlock: '#c83a2a', troar: '#ffcf8a', rampage: '#ff4a2a', lwhip: '#9fe3ff', screech: '#e0f0ff', stormbring: '#7f9fff', harpoon: '#e07ab8', conchgulp: '#e0c890', rollout: '#a08a6a', stinkbomb: '#a8d040', fireblast: '#ff7a2a', soar: '#e0c890', vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
-Object.assign(CAST_KIND, { pounce: CAST_KIND.dash, latch: 'chomp', legstrike: 'roar', shardshot: 'breath', lunge: CAST_KIND.dash, clamp: 'chomp', deathlock: 'chomp', troar: 'roar', rampage: 'roar', lwhip: 'breath', screech: 'roar', stormbring: 'roar', harpoon: 'chomp', conchgulp: 'roar', rollout: CAST_KIND.dash, stinkbomb: 'roar', fireblast: 'breath', soar: CAST_KIND.dash, vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
+Object.assign(AB_COL, { thunderclap: '#cfe8ff', stormcaller: '#7f9fff', zoom: '#9fe3ff', flare: '#fff6c0', supernova: '#ffd040', pounce: '#e0c070', latch: '#c8a050', legstrike: '#bfe8ff', shardshot: '#9fe3ff', lunge: '#9dff6a', clamp: '#7ac050', deathlock: '#c83a2a', troar: '#ffcf8a', rampage: '#ff4a2a', lwhip: '#9fe3ff', screech: '#e0f0ff', stormbring: '#7f9fff', harpoon: '#e07ab8', conchgulp: '#e0c890', rollout: '#a08a6a', stinkbomb: '#a8d040', fireblast: '#ff7a2a', soar: '#e0c890', vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
+Object.assign(CAST_KIND, { thunderclap: 'roar', stormcaller: 'roar', zoom: 'glow', flare: 'glow', supernova: 'roar', pounce: CAST_KIND.dash, latch: 'chomp', legstrike: 'roar', shardshot: 'breath', lunge: CAST_KIND.dash, clamp: 'chomp', deathlock: 'chomp', troar: 'roar', rampage: 'roar', lwhip: 'breath', screech: 'roar', stormbring: 'roar', harpoon: 'chomp', conchgulp: 'roar', rollout: CAST_KIND.dash, stinkbomb: 'roar', fireblast: 'breath', soar: CAST_KIND.dash, vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
 function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${clamp(a, 0, 1)})`; }
 function drawFormInner(c, form, L, r, t) { // inside body clip
   if (form === 'eclipse') { c.fillStyle = 'rgba(12,0,24,.72)'; c.fillRect(-r * 2.5, -r * 2, r * 5, r * 4); }
@@ -3810,6 +3828,7 @@ function addXP(e, n) {
     e.lvl++; e.stageT = 0; recalc(e); e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.3);
     if (e === G.player && e.lvl === 5 && G.mode !== 'tutorial') { const S = tstat(); const pl = G.planet || e.def.planet; if (!S.alpha[pl]) { S.alpha[pl] = 1; persist(); setTimeout(trialCheck, 1500); } }
     if (e.lvl >= 2 && G.sol && G.mode !== 'tutorial') grantGrowthAdapt(e);
+    rebirthStep(e);
     if (e === G.player && G.sol && G.mode !== 'tutorial') { const P = solProg(); if ((P.stage[e.def.id] || 0) < e.lvl) { P.stage[e.def.id] = e.lvl; persist(); } }
     if (false) { if (e === G.player) { e.adQ = (e.adQ || 0) + 1; if (e.adQ === 1) setTimeout(() => G && e.alive && offerAdaptation(e), 900); } else offerAdaptation(e); }
     if (e === G.player) { banner('Grew into ' + LEVELS[e.lvl - 1].n + '!', '#7dffb2'); sfx(660, 0.15); if (e.lvl === 5 && (save.titan || {})[e.def.id]) setTimeout(() => G && becomeTitan(e, 'Your awakened hidden evolution surges!'), 1200); }
@@ -3901,7 +3920,7 @@ function spawnFood(r = Math.random) {
   G.food.push({ x, y, r: ev ? 11 : 7 + r() * 4, type, kind, v: (r() * 1000) | 0, xp: ev ? 6 : foodKindXp(type, kind), token: ev, ph: r() * 6, pid: fpid });
 }
 function spawnWild(natives, fixedLvl = 0) {
-  if (natives) natives = natives.filter(n => !n.stormOnly); // storm creatures only come with the storm
+  if (natives) natives = natives.filter(n => !n.stormOnly && n.kind !== 'exclusive'); // storm creatures only come with the storm
   if (!natives || !natives.length) return; // this planet has no creatures right now
   const weights = natives.map(n => (n.behavior === 'grazer' ? 3 : n.behavior === 'territorial' ? 1.5 : 1.2) * RARITY[n.rarity || 'common'].w);
   let tot = weights.reduce((a, b) => a + b, 0), r = Math.random() * tot, def = natives[0];
@@ -3911,6 +3930,7 @@ function spawnWild(natives, fixedLvl = 0) {
   const lvl = fixedLvl || (Math.random() < 0.5 ? 1 : Math.random() < 0.6 ? 2 : Math.random() < 0.7 ? 3 : 4);
   const ent = newEntity(def, x, y, lvl); if (!ent) return;
   if (G.sol && def.ringWall) { const g = G.sol, a = Math.random() * 6.283, d = g.ringIn - 150 - Math.random() * 300; ent.x = g.c + Math.cos(a) * d; ent.y = g.c + Math.sin(a) * d; }
+  if (G.sol && def.lavaBorn && G.lava.length) { const big = G.lava.filter(l => l.big), l = pick(big.length ? big : G.lava); ent.x = l.x; ent.y = l.y; } // born from a lava pool
   if (G.sol && def.lavaDweller && G.lava.length) { const l = pick(G.lava); ent.x = l.x; ent.y = l.y; G.creatures.push(ent); return; }
   if (G.sol && def.packSize && !fixedLvl && G.creatures.filter(c => c.alive && c.def === def).length < 24) { const n = 2 + (Math.random() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) { const m = newEntity(def, ent.x + rand(-140, 140), ent.y + rand(-140, 140), Math.max(1, lvl - (Math.random() < 0.5 ? 1 : 0))); if (m) G.creatures.push(m); } } // packs of three or four
   if (G.under && ugNative(def) && Math.random() < 0.7 && G.creatures.reduce((n, o) => n + (o.ug && o.alive ? 1 : 0), 0) < G.creatures.length * 0.3) { const s = ugRandomSpot(); ent.x = s.x; ent.y = s.y; ent.ug = true; } // cave and burrow natives live underground
@@ -4334,7 +4354,7 @@ function solWeather(dt) {
     if (W.t <= 0) { banner('The ' + SOL_WX[W.id].name.toLowerCase() + ' is over.', '#9fe3ff'); g.wx = null; g.nextWx = 80 + Math.random() * 90; }
     return; }
   g.nextWx -= dt; if (g.nextWx > 0) return;
-  if (Math.random() < 0.04) { solStartWx('thunder', 150); spawnStormChasers(); return; } // extremely rare
+  if (Math.random() < (G.creatures.some(c => c.alive && c.def.id === 'noyclah') ? 0.3 : 0.04)) { solStartWx('thunder', 150); spawnStormChasers(); return; } // extremely rare
   if (g.nextMeteor <= 0) { g.nextMeteor = 1500 + Math.random() * 1500; return solStartWx('meteors', 40); }
   if (g.nextHurr <= 0) { g.nextHurr = 700 + Math.random() * 500; return solStartWx('hurricane', 150, { spin: Math.random() < 0.5 ? 1 : -1 }); }
   if (Math.random() < 0.55) solStartWx('heatwave', 70); else solStartWx('shardrain', 40);
@@ -4686,6 +4706,8 @@ function drawMimic(e) {
   if (e.def.look.turtleBody && !(e.def.mimic && e.stillT > 1.2)) { drawArchelidite(e, e.def.look); return true; }
   if (e.rollT > 0) { drawRollBall(e); return true; }
   if (stageDef(e).look.tyrant) { drawTyrant(e); return true; }
+  if (e.def.look.noyclah) return drawNoyclah(e);
+  if (e.def.look.phoenix) return drawPhoenix(e);
   if (e.def.look.raptor) return drawRaptor(e);
   if (e.def.look.sspider) return drawShardSpider(e);
   if (e.def.look.storm) { drawStormChaser(e); return true; }
@@ -4721,6 +4743,10 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   if (a === 'gulp') { let best = null, bd = (e.r * 1.9) ** 2; const fx = Math.cos(e.ang), fy = Math.sin(e.ang); for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy; if (d < bd && dx * fx + dy * fy > 0) { bd = d; best = o; } }
     if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing small in reach', '#ffcf8a'); return; } best.swallowed = true; kill(best, e); e.digest = 3; e.cdAb = AB.gulp.cd; if (e.food != null) e.food = Math.min(100, e.food + (best.def.id === e.def.favPrey ? 50 : 30)); if (e === G.player) banner('🔥 You gulped a ' + best.def.name + ' whole!', '#ff9a50'); return; }
   if ((a === 'flyup' || a === 'soar') && G.sol && moves(stageDef(e)).fly && !e.def.floater) { if (e.flyT > 0) { e.flyT = 0.01; } else if (startFlight(e)) e.cdAb = AB[a].cd; return; } // flight is a skill: take off, or land early
+  if (a === 'thunderclap') { e.cast = { a, t: 0, d: 0.5 }; thunderclap(e); e.cdAb = AB.thunderclap.cd; return; }
+  if (a === 'stormcaller') { if (e.cdUlt > 0) return; e.stormT = 20; e.stormR = 200 + e.r; e.stormK = 0.3; e.cdUlt = AB.stormcaller.cd; if (e === G.player) banner('⛈️ Storm Caller: a small thunderstorm follows you!', '#9fb8ff'); return; }
+  if (a === 'flare') { e.cast = { a, t: 0, d: 0.5 }; flare(e); e.cdAb = AB.flare.cd; return; }
+  if (a === 'supernova') { if (e.cdUlt > 0) return; if (supernova(e)) e.cdUlt = AB.supernova.cd; return; }
   if (a === 'pounce') { lunge(e); e.cdAb = AB.pounce.cd; return; }
   if (a === 'latch') { e.cast = { a, t: 0, d: 0.5 }; if (latch(e)) e.cdAb = AB.latch.cd; return; }
   if (a === 'legstrike') { e.cast = { a, t: 0, d: 0.5 }; legStrike(e); e.cdAb = AB.legstrike.cd; return; }
@@ -4786,6 +4812,7 @@ function drawCaveInterior(c, ug) { // stalagmites, crystals, glowing fungus, bon
 // =====================================================================
 // ---- AI extras: oasis guards, Sail Runner hunters
 function solThink(e, others) {
+  if (e.def.enemy && !e.target) { const o = G.creatures.find(o => o.alive && o.def.id === e.def.enemy && !!o.ug === !!e.ug && d2(o, e) < 2500 * 2500); if (o) e.target = o; } // the Thunder Bird and the Phoenix are old enemies
   scentThink(e); // predators smell wounded prey from far away
   if (e.def.oasisGuard) { const z = G.zones.find(z => z.k === 'oasis' && (e.x - z.x) ** 2 + (e.y - z.y) ** 2 < (z.r + 120) ** 2); if (z) { const intr = others.find(o => o.def.id !== e.def.id && (o.x - z.x) ** 2 + (o.y - z.y) ** 2 < (z.r + 60) ** 2); if (intr) e.target = intr; } }
   if (e.def.favPrey && !e.target) { const r = others.filter(o => o.def.id === e.def.favPrey).sort((a, b) => d2(a, e) - d2(b, e))[0]; if (r) e.target = r; }
@@ -4866,6 +4893,95 @@ function drawBigMap(p) {
   for (const f of g.forests) lab('SHARD FOREST', mx + f.x * sc, my + f.y * sc, '#bfe8ff'); for (const v of g.grass || []) lab('DEAD GRASS', mx + v.x * sc, my + v.y * sc, '#f0d890'); if (g.greatOasis) lab('GREAT OASIS', mx + g.greatOasis.x * sc, my + (g.greatOasis.y - g.greatOasis.r) * sc - 6, '#9fe3ff'); for (const v of g.tars || []) lab('BONES & TAR', mx + v.x * sc, my + v.y * sc - 8, '#d8c8a8'); for (const v of g.groves || []) lab('REBIRTH TREES', mx + v.x * sc, my + v.y * sc - 8, '#9be36a');
   ctx.font = '13px system-ui'; lab('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26, '#ddd'); ctx.restore();
 }
+// =====================================================================
+//  NOYCLAH, THE THUNDER BIRD, AND THE PHOENIX
+// =====================================================================
+// ---- rebirth: an Adult or Elder is reborn as a baby instead of dying, once; reaching Elder again restores it
+function rebirthSpot(t) { const g = G.sol; if (t.def.lavaBorn && G.lava.length) { const big = G.lava.filter(l => l.big); const l = pick(big.length ? big : G.lava); return [l.x, l.y]; }
+  for (let k = 0; k < 60; k++) { const x = 600 + Math.random() * (WORLD - 1200), y = 600 + Math.random() * (WORLD - 1200); if (Math.hypot(x - t.x, y - t.y) > Math.min(WORLD * 0.3, 9000) && !inObstacle(x, y, 60) && !G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + 100)) return [x, y]; } return [g.c + g.ringOut + 800, g.c]; }
+function solRebirth(t, force) { if (!G.sol || !t.def.rebirth || t.remote || t.rebirthLost || (!force && t.lvl < 3)) return false;
+  const [x, y] = rebirthSpot(t), wasP = t === G.player; t.alive = true; t.lvl = 1; t.xp = 0; t.stageT = 0; recalc(t); t.hp = t.maxhp; t.fx = {}; t.bleed = 0; t.heat = 0; t.rage = 0; t.flyT = 0; t.lock = t.latch = t.clamp = null; t.rebirthLost = true; if (t.food != null) { t.food = 100; t.water = 100; }
+  if (t.def.lavaBorn) { for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, sp = 100 + Math.random() * 300; G.parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.2, c: Math.random() < 0.5 ? '#ffd040' : '#ff6a1e', s: 4 + Math.random() * 6 }); } }
+  else { addBolt(x + (Math.random() - 0.5) * 200, y - 1200, x, y, 9, '#dff0ff'); burst(x, y, '#cfe8ff', 20); } // born again from a lightning strike, far away
+  t.x = x; t.y = y; t.vx = t.vy = 0; if (wasP) banner(t.def.lavaBorn ? '🔥 You burst back to life as a chick in a lava pool! Grow into an Elder to regain your rebirth.' : '⚡ Lightning strikes far away: you are born again as a chick! Grow into an Elder to regain your rebirth.', t.def.lavaBorn ? '#ffb36a' : '#9fe3ff');
+  return true; }
+function rebirthStep(e) { if (e.def.rebirth && e.rebirthLost && e.lvl >= 4) { e.rebirthLost = false; if (e === G.player) banner('✨ As an Elder your rebirth has returned.', '#ffe6a0'); } }
+// ---- Noyclah: the Thunder Bird, an electric falcon of the storms
+function thunderclap(e) { const R = 260 + e.r * 1.5; let n = 0; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || d2(o, e) > (R + o.r) ** 2) continue; addBolt(o.x + (Math.random() - 0.5) * 100, o.y - 800, o.x, o.y, 6, '#cfe8ff'); zap(o, e.dmg * 1.3, e); o.fx.stun = Math.max(o.fx.stun || 0, 0.7); n++; }
+  for (let i = 0; i < 4; i++) { const a = Math.random() * 6.283, d = Math.random() * R; addBolt(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d - 800, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 4, '#cfe8ff'); } e.screechT = 0.5; if (e === G.player) floatText(e.x, e.y - e.r, 'THUNDERCLAP!', '#cfe8ff'); }
+function auraStep(e, dt) { if ((e.lvl || 1) < 3 || !(e.def.thunderAura || e.def.flameAura)) return; e.auraK = (e.auraK || 0) - dt; if (e.auraK > 0) return; e.auraK = e.def.thunderAura ? 1.4 : 1; const R = e.r + 80;
+  for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || d2(o, e) > (R + o.r) ** 2) continue;
+    if (e.def.thunderAura) { addBolt(e.x, e.y, o.x, o.y, 2, '#9fe3ff'); zap(o, e.dmg * 0.25, e); o.fx.stun = Math.max(o.fx.stun || 0, 0.4); } // the thunder aura stuns whatever comes close
+    else if (!o.def.fireproof) { o.fx.burn = Math.max(o.fx.burn || 0, 2); hurt(o, e.dmg * 0.2, e); } } } // the flame aura sets anything close alight
+function zoomStep(e, dt) { if (e.zoomT > 0) e.zoomT -= dt; if (e.cdX > 0) e.cdX -= dt; }
+function castExtra(e) { const a = e.def.extra4; if (!a || (e.cdX || 0) > 0) return; if (a === 'zoom') { e.zoomT = 20; e.cdX = AB.zoom.cd; if (e === G.player) floatText(e.x, e.y - e.r, '👁 ZOOM: double sight for 20s', '#cfe8ff'); } }
+function updateXBtn() { const bt = $('xBtn'), p = G && G.player; if (!bt) return; const a = p && p.def.extra4; if (!a || G.over) { bt.style.display = 'none'; return; } bt.style.display = 'block'; const cd = p.cdX || 0, h = cd > 0 ? `${AB[a].name}<br>${Math.ceil(cd)}` : `${AB[a].name}<br><small>Z</small>`; if (bt._h !== h) { bt._h = h; bt.innerHTML = h; } bt.classList.toggle('cd', cd > 0); }
+function drawNoyclah(e) {
+  const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, fly = (e.alt || 0) > 0.3, flap = fly ? Math.sin(t * 9) : 0, lvl = e.lvl || 1;
+  const L = stageDef(e).look, H = L.hue, S = L.sat, Li = L.lig, c = (dl, al = 1) => `hsla(${H},${S}%,${Math.max(4, Li + dl)}%,${al})`;
+  ctx.fillStyle = 'rgba(10,15,30,.25)'; const so = fly ? 1.4 : 0.2; ctx.beginPath(); ctx.ellipse(e.x + r * so * 0.6, e.y + r * so, r * (fly ? 1.8 : 0.8), r * (fly ? 0.9 : 0.45), a, 0, 7); ctx.fill();
+  if (e.stormT > 0 && !e.preview) { const R = e.stormR || 380 + e.r * 2, g = ctx.createRadialGradient(e.x, e.y, R * 0.2, e.x, e.y, R); g.addColorStop(0, 'rgba(25,35,70,.45)'); g.addColorStop(1, 'rgba(25,35,70,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, R, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(180,200,240,.4)'; ctx.lineWidth = 1.2; for (let i = 0; i < 30; i++) { const q = (i * 2.4 + t * 0.2) % 6.283, d = ((i * 37) % 100) / 100 * R, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, k = (t * 3 + i * 0.13) % 1; ctx.beginPath(); ctx.moveTo(x, y - 30 + k * 30); ctx.lineTo(x - 4, y + k * 30); ctx.stroke(); } }
+  { const g = ctx.createRadialGradient(e.x, e.y, r * 0.3, e.x, e.y, r * 2.2); g.addColorStop(0, 'rgba(140,210,255,.22)'); g.addColorStop(1, 'rgba(140,210,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 2.2, 0, 7); ctx.fill(); } // a glow of static
+  // the tail: a fan of long feathers
+  for (let i = -2; i <= 2; i++) { const q = a + Math.PI + i * (fly ? 0.16 : 0.08), [bx, by] = at(-0.45, 0), L2 = r * (0.95 - Math.abs(i) * 0.06); ctx.fillStyle = i % 2 ? c(-14) : c(-6); ctx.beginPath(); ctx.ellipse(bx + Math.cos(q) * L2 * 0.55, by + Math.sin(q) * L2 * 0.55, L2 * 0.55, r * 0.1, q, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(190,240,255,.6)'; ctx.lineWidth = 1; ctx.stroke(); }
+  // the wings: long, pointed falcon wings in flight, folded along the body on the ground
+  for (const sd of [-1, 1]) { ctx.save();
+    if (fly) { const span = 2.1 * (1 - 0.12 * flap), sw = 0.25 + 0.15 * flap, sh = at(0.2, sd * 0.25), elbow = at(0.35, sd * span * 0.45), tip = at(-0.15 - sw, sd * span), tr = at(-0.35, sd * 0.3);
+      ctx.fillStyle = c(0); ctx.beginPath(); ctx.moveTo(...sh); ctx.quadraticCurveTo(...elbow, ...tip); ctx.quadraticCurveTo(...at(-0.3 - sw * 0.5, sd * span * 0.55), ...tr); ctx.closePath(); ctx.fill();
+      for (let k = 0; k < 6; k++) { const u = 0.45 + k * 0.1, [px, py] = at(-0.1 - sw * u - 0.1, sd * span * u), q = a + Math.PI + sd * (0.3 - k * 0.05); ctx.fillStyle = k % 2 ? c(-12) : c(-4); ctx.beginPath(); ctx.ellipse(px + Math.cos(q) * r * 0.18, py + Math.sin(q) * r * 0.18, r * 0.24, r * 0.06, q, 0, 7); ctx.fill(); } // primary feathers
+      ctx.strokeStyle = 'rgba(200,245,255,.85)'; ctx.lineWidth = Math.max(1.5, r * 0.035); ctx.beginPath(); ctx.moveTo(...sh); ctx.quadraticCurveTo(...elbow, ...tip); ctx.stroke(); } // the glowing leading edge
+    else { ctx.fillStyle = c(-6); ctx.beginPath(); ctx.moveTo(...at(0.3, sd * 0.28)); ctx.quadraticCurveTo(...at(-0.2, sd * 0.5), ...at(-0.95, sd * 0.18)); ctx.lineTo(...at(-0.5, sd * 0.12)); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(200,245,255,.6)'; ctx.lineWidth = 1.2; ctx.stroke(); }
+    ctx.restore(); }
+  // body and head
+  const bg = ctx.createLinearGradient(...at(0, -0.4), ...at(0, 0.4)); bg.addColorStop(0, c(10)); bg.addColorStop(1, c(-14));
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(...at(0.75, 0)); ctx.bezierCurveTo(...at(0.6, 0.36), ...at(-0.35, 0.32), ...at(-0.6, 0)); ctx.bezierCurveTo(...at(-0.35, -0.32), ...at(0.6, -0.36), ...at(0.75, 0)); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(220,250,255,.35)'; ctx.lineWidth = 1; for (let i = 0; i < 6; i++) { const [x, y] = at(0.35 - i * 0.14, 0); ctx.beginPath(); ctx.arc(x, y, r * 0.16, a + 2.2, a + 4.1); ctx.stroke(); } // chevron barring on the back
+  const [hx, hy] = at(0.85, 0); ctx.fillStyle = c(4); ctx.beginPath(); ctx.arc(hx, hy, r * 0.24, 0, 7); ctx.fill(); ctx.fillStyle = c(-25); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(...at(0.82, sd * 0.15), r * 0.05, r * 0.12, a, 0, 7); ctx.fill(); } // dark falcon cheek stripes
+  ctx.fillStyle = '#e8eef8'; ctx.beginPath(); ctx.moveTo(...at(1.22, 0)); ctx.quadraticCurveTo(...at(1.12, 0.1), ...at(1.02, 0.08)); ctx.lineTo(...at(1.02, -0.08)); ctx.quadraticCurveTo(...at(1.12, -0.1), ...at(1.22, 0)); ctx.fill(); ctx.fillStyle = '#1a2030'; ctx.beginPath(); ctx.arc(...at(1.21, 0.015), r * 0.025, 0, 7); ctx.fill(); // hooked beak
+  for (const sd of [-1, 1]) { const [ex, ey] = at(0.95, sd * 0.12), g = ctx.createRadialGradient(ex, ey, 0, ex, ey, r * 0.12); g.addColorStop(0, 'rgba(180,250,255,.9)'); g.addColorStop(1, 'rgba(120,220,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(ex, ey, r * 0.12, 0, 7); ctx.fill(); ctx.fillStyle = '#eaffff'; ctx.beginPath(); ctx.arc(ex, ey, r * 0.035, 0, 7); ctx.fill(); } // glowing eyes
+  // covered in lightning: arcs crackle over its body and out to the wingtips
+  const n = 3 + lvl * 2, R = Math.random; ctx.lineCap = 'round'; for (let i = 0; i < n; i++) { let [x, y] = at((R() - 0.5) * 1.4, (R() - 0.5) * (fly ? 3.6 : 0.9)); ctx.strokeStyle = R() < 0.5 ? 'rgba(220,250,255,.9)' : 'rgba(120,210,255,.8)'; ctx.lineWidth = 1 + R() * 1.5; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (R() - 0.5) * r * 0.5; y += (R() - 0.5) * r * 0.5; ctx.lineTo(x, y); } ctx.stroke(); }
+  if (e.screechT > 0) { const k = 1 - e.screechT / 0.5; ctx.strokeStyle = `rgba(200,240,255,${0.7 * (1 - k)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, r + (260 + r * 1.5) * k, 0, 7); ctx.stroke(); }
+  return true; }
+// ---- the Phoenix: a bird of fire born from the lava pools; its heat builds until, as an adult, it can go supernova and be reborn
+function heatStep(e, dt) { if (!e.def.heatMeter) return; e.heat = e.heat || 0; let k = -1.5; if (G.lava.some(l => (l.x - e.x) ** 2 + (l.y - e.y) ** 2 < (l.r + 220) ** 2)) k = 9; else if (!isNight() && sunK() > 0.6) k = 0.4; if (e.lvl >= 3) k += 0.8; e.heat = clamp(e.heat + k * dt, 0, 100);
+  if (e.heat >= 100 && e.lvl >= 3 && !e.heatTold && e === G.player) { e.heatTold = true; banner('☀️ Your heat is at its peak! Press Q for SUPERNOVA.', '#ffd040'); } if (e.heat < 90) e.heatTold = false; }
+function feedHeat(t, amt) { if (t.def.heatMeter) { t.heat = Math.min(100, (t.heat || 0) + amt); if (t === G.player) floatText(t.x, t.y - t.r, '🔥 +heat', '#ffb36a'); } }
+function flare(e) { const R = 380 + e.r * 2; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || d2(o, e) > R * R) continue; o.fx.blind = Math.max(o.fx.blind || 0, 3.5); if (o === G.player) G.flashT = 1.2; }
+  e.flareT = 0.6; if (e === G.player) floatText(e.x, e.y - e.r, 'FLARE!', '#fff6c0'); }
+function supernova(e) { if (e.lvl < 3) { if (e === G.player) banner('Supernova unlocks when you grow into an Adult.', '#ffcf8a'); return false; } if ((e.heat || 0) < 100) { if (e === G.player) floatText(e.x, e.y - e.r, 'heat ' + Math.floor(e.heat || 0) + '% — get hotter', '#ffb36a'); return false; }
+  const R = 700 + e.r * 3; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || d2(o, e) > R * R) continue; const k = 1 - Math.sqrt(d2(o, e)) / R; hurt(o, e.dmg * (2 + 4 * k), e); o.fx.burn = Math.max(o.fx.burn || 0, 4); o.fx.blind = Math.max(o.fx.blind || 0, 2); }
+  G.novas = G.novas || []; G.novas.push({ x: e.x, y: e.y, R, t: 0 }); if (G.player && d2(G.player, e) < (R * 2) ** 2) G.flashT = 1.5; e.heat = 0;
+  if (e === G.player) banner('☀️ SUPERNOVA!', '#fff2a0'); if (!solRebirth(e, true)) { e.hp = 0; kill(e, e); } return true; }
+function drawNovas() { if (!G.novas) return; for (let i = G.novas.length - 1; i >= 0; i--) { const n = G.novas[i]; n.t += 1 / 60; if (n.t > 1.6) { G.novas.splice(i, 1); continue; } const k = n.t / 1.6, R = n.R * Math.min(1, k * 2.2), g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, R); g.addColorStop(0, `rgba(255,255,230,${1 - k})`); g.addColorStop(0.4, `rgba(255,200,80,${0.8 * (1 - k)})`); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n.x, n.y, R, 0, 7); ctx.fill(); ctx.strokeStyle = `rgba(255,240,200,${0.8 * (1 - k)})`; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(n.x, n.y, R, 0, 7); ctx.stroke(); } }
+function drawFlashOverlay(dt) { if (!(G.flashT > 0)) return; G.flashT -= 1 / 60; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = `rgba(255,250,225,${Math.min(0.92, G.flashT)})`; ctx.fillRect(0, 0, VW, VH); ctx.restore(); }
+function drawPhoenix(e) {
+  const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, lvl = e.lvl || 1, hk = (e.heat || 0) / 100, flap = Math.sin(t * 6);
+  { const g = ctx.createRadialGradient(e.x, e.y, r * 0.2, e.x, e.y, r * (2.4 + hk)); g.addColorStop(0, `rgba(255,${200 + 55 * hk | 0},${80 + 150 * hk | 0},.35)`); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * (2.4 + hk), 0, 7); ctx.fill(); } // its heat glows around it, whiter as it builds
+  if (lvl === 1) { // a chick: a round, fluffy ember with stubby wings
+    const g = ctx.createRadialGradient(e.x - r * 0.2, e.y - r * 0.2, r * 0.1, e.x, e.y, r); g.addColorStop(0, '#fff2a0'); g.addColorStop(0.5, '#ffb030'); g.addColorStop(1, '#e0501a'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 0.85, 0, 7); ctx.fill();
+    for (const sd of [-1, 1]) { ctx.fillStyle = '#ff7a2a'; ctx.beginPath(); ctx.ellipse(...at(-0.1, sd * 0.8), r * 0.35, r * 0.18, a + sd * (0.3 + 0.2 * flap), 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#ffd040'; ctx.beginPath(); ctx.moveTo(...at(1.05, 0)); ctx.lineTo(...at(0.75, 0.12)); ctx.lineTo(...at(0.75, -0.12)); ctx.fill(); for (const sd of [-1, 1]) { ctx.fillStyle = '#2a0a00'; ctx.beginPath(); ctx.arc(...at(0.5, sd * 0.25), r * 0.08, 0, 7); ctx.fill(); }
+    if (Math.random() < 0.3 && !e.preview) G.parts.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 40, life: 0.8, c: '#ffb030', s: 2 + Math.random() * 2 }); return true; }
+  // long tail streamers of flame
+  for (let i = -2; i <= 2; i++) { const pts = []; for (let k = 0; k <= 10; k++) { const u = k / 10; pts.push(at(-0.5 - u * (1.8 + 0.3 * (2 - Math.abs(i))), i * 0.12 * (1 + u * 2) + Math.sin(u * 5 - t * 4 + i) * 0.15 * u)); }
+    for (let k = 0; k < 10; k++) { const u = k / 10; ctx.strokeStyle = `rgba(255,${220 - u * 160 | 0},${80 - u * 60 | 0},${0.9 - u * 0.8})`; ctx.lineWidth = r * 0.16 * (1 - u * 0.7); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...pts[k]); ctx.lineTo(...pts[k + 1]); ctx.stroke(); } }
+  // broad fiery wings, feathered, flames licking off the trailing edge
+  for (const sd of [-1, 1]) { const span = 1.9 * (1 - 0.1 * flap), sh = at(0.2, sd * 0.25), tip = at(-0.25 - 0.1 * flap, sd * span), tr = at(-0.4, sd * 0.3);
+    const g = ctx.createLinearGradient(...sh, ...tip); g.addColorStop(0, '#ffe080'); g.addColorStop(0.5, '#ff8a20'); g.addColorStop(1, '#d0280a');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(...sh); ctx.quadraticCurveTo(...at(0.45, sd * span * 0.6), ...tip); ctx.quadraticCurveTo(...at(-0.45, sd * span * 0.55), ...tr); ctx.closePath(); ctx.fill();
+    for (let k = 0; k < 7; k++) { const u = 0.25 + k * 0.11, [px, py] = at(-0.32 - 0.1 * u, sd * span * u), fl = r * (0.25 + 0.12 * Math.sin(t * 12 + k * 1.7)); ctx.fillStyle = k % 2 ? 'rgba(255,200,60,.85)' : 'rgba(255,90,20,.8)'; ctx.beginPath(); ctx.moveTo(px - ca * r * 0.05 + sa * r * 0.06 * sd, py - sa * r * 0.05); ctx.lineTo(px - ca * fl, py - sa * fl); ctx.lineTo(px + ca * r * 0.05, py + sa * r * 0.05); ctx.closePath(); ctx.fill(); } // flames
+    ctx.strokeStyle = 'rgba(255,240,180,.7)'; ctx.lineWidth = 1.2; for (let k = 1; k < 5; k++) { ctx.beginPath(); ctx.moveTo(...sh); ctx.lineTo(...at(-0.25 - k * 0.05, sd * span * (0.3 + k * 0.17))); ctx.stroke(); } } // feather shafts
+  // body, head and crest
+  const bg = ctx.createRadialGradient(...at(0.2, -0.1), r * 0.05, e.x, e.y, r * 0.8); bg.addColorStop(0, `rgb(255,${240 + 15 * hk | 0},${170 + 80 * hk | 0})`); bg.addColorStop(0.6, '#ffb030'); bg.addColorStop(1, '#e0501a');
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.moveTo(...at(0.8, 0)); ctx.bezierCurveTo(...at(0.6, 0.34), ...at(-0.35, 0.3), ...at(-0.6, 0)); ctx.bezierCurveTo(...at(-0.35, -0.3), ...at(0.6, -0.34), ...at(0.8, 0)); ctx.closePath(); ctx.fill();
+  const [hx, hy] = at(0.9, 0); ctx.fillStyle = '#ffc040'; ctx.beginPath(); ctx.arc(hx, hy, r * 0.22, 0, 7); ctx.fill();
+  for (let k = -2; k <= 2; k++) { const fl = r * (0.35 + 0.1 * Math.sin(t * 10 + k)); ctx.fillStyle = k % 2 ? '#ff5a1e' : '#ffd040'; ctx.beginPath(); ctx.moveTo(...at(0.85, k * 0.06)); ctx.lineTo(...at(0.75 - fl / r, k * 0.14)); ctx.lineTo(...at(0.95, k * 0.06)); ctx.closePath(); ctx.fill(); } // a crest of flame
+  ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.moveTo(...at(1.25, 0)); ctx.lineTo(...at(1.05, 0.08)); ctx.lineTo(...at(1.05, -0.08)); ctx.closePath(); ctx.fill(); for (const sd of [-1, 1]) { ctx.fillStyle = '#3a0800'; ctx.beginPath(); ctx.arc(...at(1.0, sd * 0.11), r * 0.035, 0, 7); ctx.fill(); }
+  if (e.flareT > 0 && !e.preview) { e.flareT -= 1 / 60; const g = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, r * 6); g.addColorStop(0, `rgba(255,255,230,${e.flareT})`); g.addColorStop(1, 'rgba(255,255,230,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 6, 0, 7); ctx.fill(); }
+  if (!e.preview && Math.random() < 0.7) G.parts.push({ x: e.x + (Math.random() - 0.5) * r * 2, y: e.y + (Math.random() - 0.5) * r * 2, vx: (Math.random() - 0.5) * 50, vy: -40 - Math.random() * 60, life: 0.9, c: Math.random() < 0.5 ? '#ffd040' : '#ff6a1e', s: 2 + Math.random() * 3 }); // embers
+  if (e === G.player && !e.preview && lvl >= 2) { ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillRect(e.x - r, e.y + r * 1.2, r * 2, 6); ctx.fillStyle = hk >= 1 ? '#fff6c0' : '#ff9a30'; ctx.fillRect(e.x - r, e.y + r * 1.2, r * 2 * hk, 6); } // the heat meter
+  return true; }
 // =====================================================================
 //  DEAD GRASS FIELDS, SAND RAPTORS AND SHARD SPIDERS
 // =====================================================================
@@ -5060,7 +5176,7 @@ function drawMouse(e) { if (e.inBurrow && !e.preview) return true; const r = e.r
 //  THE LAB MATCHES THE GAME, SPIRE CONCH DISGUISE AND REELING, STORM CHASERS AND THUNDERSTORMS
 // =====================================================================
 // ---- draw any creature exactly as the game does (custom bodies, decorations), on any canvas: used by the lab, the collection and the workshop
-const VIEW_K = { shardspider: 0.48, sandraptor: 0.7, sandtyrant: 0.62, stormchaser: 0.5, spireconch: 0.62, spirewalker: 0.62, sandwyvern: 0.7, dunemouse: 0.75, archelidite: 0.9 }; // bodies that reach far beyond their radius are shown a little smaller in the lab
+const VIEW_K = { noyclah: 0.5, phoenix: 0.5, shardspider: 0.48, sandraptor: 0.7, sandtyrant: 0.62, stormchaser: 0.5, spireconch: 0.62, spirewalker: 0.62, sandwyvern: 0.7, dunemouse: 0.75, archelidite: 0.9 }; // bodies that reach far beyond their radius are shown a little smaller in the lab
 function drawCreatureAt(c, def, x, y, r, ang, t, opt = {}) {
   r *= VIEW_K[def.id] || 1;
   const old = ctx, oldG = G, fake = !G; if (fake) G = { t, parts: [], creatures: [], player: null, corpses: [] };
@@ -5094,7 +5210,7 @@ function sonicScreech(e) { const R = 330 + e.r * 1.5; e.screechT = 0.5;
     o.armorBroken = G.t + 10; hurt(o, e.dmg * 0.5 * chargeK(e), e); o.fx.stun = Math.max(o.fx.stun || 0, 0.6); if (broke) { floatText(o.x, o.y - o.r, 'SHELL CRACKED!', '#ffd0a0'); for (let i = 0; i < 10; i++) G.parts.push({ x: o.x, y: o.y, vx: (Math.random() - 0.5) * 300, vy: (Math.random() - 0.5) * 300, life: 0.6, c: '#c8b090', s: 3 + Math.random() * 4 }); } }
   if (e === G.player) floatText(e.x, e.y - e.r, 'SONIC SCREECH!', '#e0f0ff'); }
 function stormStep(e, dt) { // Storm Bringer: a small thunderstorm follows it, striking anything hostile underneath
-  if (e.screechT > 0) e.screechT -= dt; if (e.charge > 0) e.charge = Math.max(0, e.charge - dt); if (!(e.stormT > 0)) return; e.stormT -= dt; e.stormK = (e.stormK || 0) - dt; if (e.stormK > 0) return; e.stormK = 0.65; const R = 380 + e.r * 2;
+  if (e.screechT > 0) e.screechT -= dt; if (e.charge > 0) e.charge = Math.max(0, e.charge - dt); if (!(e.stormT > 0)) return; e.stormT -= dt; e.stormK = (e.stormK || 0) - dt; if (e.stormK > 0) return; e.stormK = e.stormR ? 0.45 : 0.65; const R = e.stormR || 380 + e.r * 2;
   const foes = G.creatures.filter(o => o !== e && o.alive && !allied(o, e) && !!o.ug === !!e.ug && d2(o, e) < R * R); const t = foes.length && Math.random() < 0.75 ? pick(foes) : null, a = Math.random() * 6.283, d = Math.random() * R, x = t ? t.x : e.x + Math.cos(a) * d, y = t ? t.y : e.y + Math.sin(a) * d;
   addBolt(x + (Math.random() - 0.5) * 120, y - 700, x, y, 5, '#cfe0ff'); if (t) zap(t, e.dmg * 0.8, e); else burst(x, y, '#cfe0ff', 6); }
 function glideStep(e, dt) { if (!e.def.glider) return 1; if (e.glideT > 0) { e.glideT -= dt; if (e.glideT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'wings rested', '#bfe8ff'); return 0.7; } e.flapT = (e.flapT || 0) + dt * (Math.hypot(e.vx, e.vy) > 20 ? 1 : 0.3); if (e.flapT > 60) { e.flapT = 0; e.glideT = 20; if (e === G.player) banner('🪽 After a minute of flying your wings need a rest: you glide for a while.', '#bfe8ff'); } return 1; }
@@ -5371,7 +5487,7 @@ function drawWyvern(e, L) { // a true wyvern seen from above: two hind legs, win
   ctx.restore();
 }
 function fireBlast(e) { const fx = Math.cos(e.ang), fy = Math.sin(e.ang), range = 150 + e.r * 1.5;
-  for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.fireproof) continue; const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < range + o.r && (dx * fx + dy * fy) / d > 0.78) { hurt(o, e.dmg * 1.15, e); o.fx.burn = Math.max(o.fx.burn || 0, 2.5); } }
+  for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug) continue; if (o.def.fireproof) { if (o.def.heatMeter && d2(o, e) < (range + o.r) ** 2) feedHeat(o, 20); continue; } const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < range + o.r && (dx * fx + dy * fy) / d > 0.78) { hurt(o, e.dmg * 1.15, e); o.fx.burn = Math.max(o.fx.burn || 0, 2.5); } }
   for (let i = 0; i < 34; i++) { const q = e.ang + (Math.random() - 0.5) * 0.6, sp = 260 + Math.random() * 260; G.parts.push({ x: e.x + fx * e.r, y: e.y + fy * e.r, vx: Math.cos(q) * sp, vy: Math.sin(q) * sp, life: range / sp, c: Math.random() < 0.5 ? '#ff7a1e' : Math.random() < 0.5 ? '#ffd040' : '#ff3a10', s: 4 + Math.random() * 7 }); }
   if (e === G.player) floatText(e.x, e.y - e.r, 'FIRE BLAST!', '#ff9a4a'); }
 // ---- the Archelidite's body: a huge domed turtle with vents in its shell
@@ -6185,6 +6301,8 @@ const endJoy = e => { if (joy && joy.id === e.pointerId) joy = null; };
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 $('formBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) cycleForm(G.player); });
 $('bodyBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) castBody(G.player); });
+$('xBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) castExtra(G.player); });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'z' && !e.repeat && G && !G.over && G.player && G.player.def.extra4 && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) castExtra(G.player); });
 $('abBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) useAbility(G.player); });
 $('ultBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) useAbility(G.player, true); });
 $('bReport').addEventListener('click', () => openReport());
@@ -6669,6 +6787,7 @@ function hurtPlayerNet(t, amt, src) { // in online-server games remote players h
 }
 function kill(t, src) {
   if (t.worldBoss && G.net) { t.hp = 1; return; }
+  if (t.def && t.def.rebirth && solRebirth(t, false)) return; // reborn instead of dying
   t.alive = false; t.hp = 0;
   if (t.worldBoss) worldBossDefeated(t, src);
   if (t.titan && !t.worldBoss && src && src !== t) { if (src.remote) { if (t === G.player && G.net) G.net.send({ t: 'titanPass', to: src.remoteId }); } else if (src.alive) becomeTitan(src, 'You slew a Titan and took its power!'); }
@@ -6708,7 +6827,7 @@ function thinkAI(e) {
   if (e.ai === 'minion') { const o = e.owner; e.fleeTarget = null; const ot = o && o.alive && (o.target || o.lastHit); e.target = (ot && ot.alive && !allied(ot, e)) ? ot : G.creatures.filter(c => c.alive && !allied(c, e) && !c.decoy && visibleTo(c) && d2(c, e) < 420 * 420).sort((p, q) => d2(p, e) - d2(q, e))[0] || null; return; }
   if (e.fx.fear > 0 && e.fearFrom && e.fearFrom.alive) { e.fleeTarget = e.fearFrom; e.target = null; return; }
   if (e.fx.blind > 0) { e.target = null; e.fleeTarget = null; return; }
-  const sense = (380 + e.r * 2 + (has(e, 'keensense') ? 150 : 0)) * (G.wev && G.wev.id === 'bloodmoon' && e.ai === 'predator' ? 1.6 : 1);
+  const sense = (380 + e.r * 2 + (has(e, 'keensense') ? 150 : 0)) * (e.def.keenSight ? 1.6 : 1) * (G.wev && G.wev.id === 'bloodmoon' && e.ai === 'predator' ? 1.6 : 1);
   const others = G.creatures.filter(o => !allied(o, e) && o.alive && visibleTo(o) && d2(o, e) < sense * sense && !(o.inMist && d2(o, e) > 150 * 150) && seesThrough(e, o));
   // flee from big threats
   const threat = others.filter(o => (o.lvl > e.lvl + 0 || o.r > e.r * 1.25 || (has(o, 'apex') && o.lvl >= e.lvl && !has(e, 'apex'))) && (o.ai === 'predator' || o.isPlayer || o.isBot || o.remote || o.ai === 'bot')).sort((a, b) => d2(a, e) - d2(b, e))[0];
@@ -6912,7 +7031,7 @@ function update(dt) {
     if (e.fx.slow > 0) sp *= 0.45;
     if (e.fx.stun > 0) sp = 0;
     if (e.fx.burrow > 0) sp *= 0.7;
-    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.harp) e.harp.t -= dt; reelStep(e, dt); stormStep(e, dt); sp *= glideStep(e, dt); sp *= lurkerStep(e, dt); sp *= tyrantStep(e, dt); burrowStep(e, dt); scentStep(e, dt); grassStep(e, dt); latchStep(e, dt); if (e.legT > 0) e.legT -= dt; if (e.def.fireproof) e.fx.burn = 0; if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
+    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.harp) e.harp.t -= dt; reelStep(e, dt); stormStep(e, dt); sp *= glideStep(e, dt); sp *= lurkerStep(e, dt); sp *= tyrantStep(e, dt); burrowStep(e, dt); scentStep(e, dt); grassStep(e, dt); latchStep(e, dt); if (e.legT > 0) e.legT -= dt; if (e.def.fireproof) { if (e.fx.burn > 0 && e.def.heatMeter) e.heat = Math.min(100, (e.heat || 0) + 4); e.fx.burn = 0; } auraStep(e, dt); zoomStep(e, dt); heatStep(e, dt); if (e.def.jet && (e.air || 0) > 0.5) sp *= 1.6; if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
     if (e.fx.invis > 0) sp *= 1.15;
     if (e.fx.dash > 0) sp *= 3;
     // planet hazards
@@ -7073,6 +7192,7 @@ function tryBite(a, b) {
   if (b.isPlayer && G.net) { hurtPlayerNet(b, dmg, a); return; }
   if (a.charge > 0) dmg *= chargeK(a); // conducted lightning fuels its attacks
   hurt(b, dmg, a);
+  if (b.def.electricBody && a.alive && Math.random() < 0.35) { a.fx.stun = Math.max(a.fx.stun || 0, 0.8); addBolt(b.x, b.y, a.x, a.y, 2, '#9fe3ff'); if (a === G.player) floatText(a.x, a.y - a.r, 'ZAPPED!', '#9fe3ff'); } // touching its electric body
   if (a.def.doubleBite && b.alive) { hurt(b, dmg * 0.7, a); G.parts.push({ x: b.x + 6, y: b.y + 6, life: 0.15, bite: true, r: b.r }); } // the second head bites too
   a.fx.power = 0;
   if (has(a, 'venom')) b.fx.dot = 3;
@@ -7289,7 +7409,7 @@ function sfx(f, d) { // legacy beeps now map onto the new sounds
 addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.btn,.tab,button'); if (b && !(G && !G.over && (b.id === 'abBtn' || b.id === 'ultBtn'))) SND('click', null, null, 0.7); }, true);
 function updateAbBtn() { if (!G) return; const d = G.player.def; { const fb = $('formBtn'); fb.style.display = d.forms ? 'flex' : 'none'; if (d.forms) { const cur = G.player.form || d.planet, nx = d.forms[(d.forms.indexOf(cur) + 1) % d.forms.length]; fb.innerHTML = 'SHIFT<br>' + HAB_NAME[nx] + ' [F]'; } } $('abBtn').innerHTML = AB[curAbility(G.player)].name; const u = $('ultBtn'); u.style.display = d.ult ? 'flex' : 'none'; if (d.ult) u.innerHTML = 'ULT<br>' + AB[d.ult].name; }
 function updateAbBtnCd() {
-  const p = G.player, b = $('abBtn'), u = $('ultBtn'); updateElderBar(); updateBodyBtn();
+  const p = G.player, b = $('abBtn'), u = $('ultBtn'); updateElderBar(); updateBodyBtn(); updateXBtn();
   if (p.elder) { const i = p.cds.findIndex(c => c <= 0), h = i >= 0 ? AB[p.def.elderAbs[i]].name : 'RECHARGING<br>' + Math.ceil(Math.min(...p.cds)); if (b._h !== h) { b._h = h; b.innerHTML = h; } b.classList.toggle('cd', i < 0); return; } $('formBtn').classList.toggle('cd', (p.shiftCd || 0) > 0);
   const ca = curAbility(p);
   if (ca !== p.lastAb) { const old = p.lastAb; p.lastAb = ca; if (old) { if (G.dis && inForm(p)) banner(`Disaster skill unlocked: ${AB[ca].name}!`, '#ffb35a'); else if (old === 'scurry') banner(`Your ${p.def.name} learned ${AB[ca].name}!`, '#7dffb2'); else if (p.def.evo && ca === p.def.evo.ab) banner(`Evolved! ${AB[old].name} became ${AB[ca].name}!`, '#ffd25a'); else banner(`${AB[ca].name} is back`, '#9fe3ff'); } b.classList.remove('cd'); b.innerHTML = AB[ca].name; }
@@ -8866,7 +8986,7 @@ function drawWorldEdge(vx0, vy0, vx1, vy1) { // rocky cliffs and an energy barri
 function render() {
   const p = G.player; if (G.sol) runGenJobs(G.sol.chunks && [...G.sol.chunks.values()].filter(c => c.cv).length < 6 ? 140 : 9);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  const zoom = clamp(Math.min(VW, VH) / 480, 0.8, 1.6) * (1.12 - 0.07 * p.lvl);
+  const zoom = clamp(Math.min(VW, VH) / 480, 0.8, 1.6) * (1.12 - 0.07 * p.lvl) * (p.def.keenSight ? 0.85 : 1) * (p.zoomT > 0 ? 0.5 : 1); // keen sight and Zoom let you see further
   const EDGE = 90, vw = VW / zoom, vh = VH / zoom;
   const camX = vw + 2 * EDGE >= WORLD ? WORLD / 2 - vw / 2 : clamp(p.x - vw / 2, -EDGE, WORLD - vw + EDGE), camY = vh + 2 * EDGE >= WORLD ? WORLD / 2 - vh / 2 : clamp(p.y - vh / 2, -EDGE, WORLD - vh + EDGE);
   G.scr = { x: (p.x - camX) * zoom, y: (p.y - camY) * zoom };
@@ -8932,6 +9052,7 @@ function render() {
   if (CL) lit3dEnd(zoom);
   if (G.sol && !p.ug) drawGrass(vx0, vy0, vx1, vy1, p, false); // tall grass over everything that walks through it
   if (G.bolts && !p.ug) drawBolts();
+  if (G.novas) drawNovas();
   for (const e of list) if (e.alive) { drawGlow(e); drawAdapts(e); }
   for (const e of list) {
     if (!e.alive) continue;
@@ -8961,7 +9082,7 @@ function render() {
   for (const c of G.caves) if (c.x + c.R + 40 > vx0 && c.x - c.R - 40 < vx1 && c.y + c.R + 40 > vy0 && c.y - c.R - 40 < vy1) drawCaveRoof(c, p.inCave === c || (!!p.inCave && p.inCave.parent === c));
   if (G.sol && p.inCave && p.inCave.x != null && !p.ug) { const c = p.inCave.parent || p.inCave, L = caveLights(p, false, vx0, vy0, vx1, vy1); L.push({ x: c.x + Math.cos(c.ent) * c.R, y: c.y + Math.sin(c.ent) * c.R, r: c.R * 0.9, k: 0.95 }); drawLightMask(p, L, 0.85, () => caveRoofPath(c, 1.0)); } // inside a cave it is dark, except by the entrance and the glowing crystals
   drawDisasterWorld(vx0, vy0, vx1, vy1);
-    drawNight(p); if (G.sol) { drawSolOverlay(p); drawMigrationArrow(p); }
+    drawNight(p); if (G.sol) { drawSolOverlay(p); drawMigrationArrow(p); drawFlashOverlay(); }
   } else drawUnderDark(p);
   if (G.tut) drawTutTarget();
   // projectiles
@@ -9442,6 +9563,10 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '2.3', date: '2026-11-14', title: 'The Thunder Bird and the Phoenix', items: [
+    'New code creature: Noyclah, the Thunder Bird, the opposite of Halcyon. A large electric falcon covered in lightning that turns calm places stormy. Reborn by lightning far away when defeated as an Adult; electric body; jet speed in the air; keen sight. Skills: Thunderclap, Fly, Storm Caller and Zoom (Z), and a thunder aura as an Adult',
+    'New legendary creature: the Phoenix, a large bird of fire born from the lava pools and the Thunder Bird\'s old enemy. Fire only makes it hotter; at peak heat as an Adult it can go Supernova and be reborn in a lava pool. Skills: Fire Blast, Flare and Supernova, and a flame aura as an Adult',
+  ] },
   { v: '2.2', date: '2026-11-14', title: 'A seamless planet', items: [
     'Biomes no longer overlap: every Shard Forest, Rebirth grove, tar field and Dead Grass Field keeps clear of the Ring, the lava, the Great Oasis and each other, with a smooth blend of open ground in between',
     'The Dead Grass Fields and the Great Oasis are now marked on the map (M)',
