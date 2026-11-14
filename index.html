@@ -1714,7 +1714,7 @@ const DESERT_EXTRA = {
   magmaw: { env: 'halo', growAdapts: { 3: 'armor' }, tempMax: 120, tempMin: 30, lavaDweller: true, crystalWeak: true, bigLungs: true, lavaSwimmer: true, landSlow: true, favPrey: 'spark', glow: 'rgba(255,110,30,A)', deco: 'magmaw', hpK: 1.3, mv: { climb: false, swim: true, fly: false } },
   skullceble: { env: 'tar', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, smell: true, shellUser: true, skullShell: true, mimic: 'skull', hp: 62, mv: { climb: false, swim: false, fly: false },
     stages: { 1: { look: { crab: true, hue: 30, sat: 8, lig: 86, hue2: 30 } }, 2: { look: { crab: true, hue: 26, sat: 22, lig: 26, hue2: 26 } } } },
-  sandwyvern: { env: 'halo', growAdapts: { 3: 'heat' }, tempMax: 64, tempMin: 8, scaleArmor: true, longFlight: true, deco: 'wyvern', mv: { climb: true, swim: false, fly: true } },
+  sandwyvern: { env: 'halo', growAdapts: { 3: 'heat' }, tempMax: 64, tempMin: 8, scaleArmor: true, longFlight: true, mv: { climb: true, swim: false, fly: true } },
   archelidite: { env: 'pit', growAdapts: { 3: 'water' }, tempMax: 66, tempMin: 6, ult: 'sanderupt', favPrey: 'duskreaper', bigLungs: true, slowMeta: true, hardShell: 0.7, mimic: 'rock', hpK: 1.4, spdK: 0.6, mv: { climb: false, swim: false, fly: false } },
   bouldron: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 58, tempMin: 2, sleepy: true, hardShell: 0.75, deco: 'bouldron', hpK: 1.5, spdK: 0.7, mv: { climb: true, swim: false, fly: false } },
   spirewalker: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 60, tempMin: 2, ringWall: true, ult: 'rocktoss', slowMeta: true, hardShell: 0.5, hpK: 2.4, spdK: 0.5, mv: { climb: false, swim: false, fly: false } },
@@ -3673,7 +3673,7 @@ function drawNight(p) { // night on the dunes: dark, with a circle of sight arou
 //  and each species has a heat limit (and a cold limit) past which it starts dying.
 // =====================================================================
 const GROW_WAIT = [0, 60, 100, 150, 200]; // seconds a creature must live in a stage before it can grow out of it
-const SOL_AIR = { tar: [46, 8], rebirth: [38, 8], heart: [30, 20], pit: [56, 8], ring: [46, 10], halo: [66, 40], out: [42, 6], forest: [44, 6] }; // [midday, night] °C
+const SOL_AIR = { oasis: [36, 10], tar: [46, 8], rebirth: [38, 8], heart: [30, 20], pit: [56, 8], ring: [46, 10], halo: [66, 40], out: [42, 6], forest: [44, 6] }; // [midday, night] °C
 function tempLimits(e) { const d = e.def; let hi = d.tempMax != null ? d.tempMax : 50, lo = d.tempMin != null ? d.tempMin : 8; if (hasAd(e, 'heat')) hi += 12; if (hasAd(e, 'lava')) hi += 40; if (hasAd(e, 'water')) hi += 3; return [hi, lo]; }
 function airTemp(e) {
   if (e.onLava) return 95; if (e.ug || e.inCave) return 24; if (e.fx.burrow > 0) return 27; if (e.inWater || (e.drinking && !e.def.lavaDweller)) return 22;
@@ -3919,6 +3919,7 @@ function buildTerrainFields() { // influence grids: lava, water and valleys, sam
 }
 function tfAt(arr, x, y) { const T = G.sol.tf, gx = clamp(x / T.cell - 0.5, 0, T.n - 1.001), gy = clamp(y / T.cell - 0.5, 0, T.n - 1.001), ix = gx | 0, iy = gy | 0, fx = gx - ix, fy = gy - iy, n = T.n;
   const a = arr[iy * n + ix], b = arr[iy * n + ix + 1] || 0, c = arr[(iy + 1) * n + ix] || 0, d = arr[(iy + 1) * n + ix + 1] || 0; return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy; }
+let GC_NEAR = null; // the special grounds that touch the chunk being painted, so each pixel only checks those
 function groundColor(x, y, out) {
   const g = G.sol, n2 = TN.n2, fbm = TN.fbm, d = Math.hypot(x - g.c, y - g.c);
   const heartW = SS(g.heart * 1.12, g.heart * 0.8, d), ringW = SS(g.ringIn - 300, g.ringIn + 80, d) * SS(g.ringOut + 320, g.ringOut - 40, d), outW = SS(g.ringOut - 40, g.ringOut + 380, d) * (1 - ringW * 0), pitW = Math.max(0, 1 - heartW - ringW - outW);
@@ -3941,8 +3942,8 @@ function groundColor(x, y, out) {
   let r = sr * pitW + outR * outW + rR * ringW + hrR * heartW, gg = sg * pitW + outG * outW + rG * ringW + hrG * heartW, b = sb * pitW + outB * outW + rB * ringW + hrB * heartW;
   const tot = pitW + outW + ringW + heartW || 1; r /= tot; gg /= tot; b /= tot;
   // special grounds: glassy Shard Forest floors, oily tar fields and grassy Rebirth groves
-  const mixTo = (lst, pad, R0, G0, B0, k0, nz) => { if (!lst) return; for (const z of lst) { const dd = Math.hypot(x - z.x, y - z.y); if (dd > z.r + pad) continue; const k = SS(z.r + pad, z.r * 0.7, dd) * k0 * (0.8 + 0.4 * nz); r += (R0 - r) * k; gg += (G0 - gg) * k; b += (B0 - b) * k; } };
-  mixTo(g.forests, 200, 150 + 20 * f, 158 + 22 * f, 168 + 26 * f, 0.5, m); mixTo(g.tars, 260, 64 + 20 * m, 52 + 16 * m, 42 + 12 * m, 0.7, f); mixTo(g.groves, 300, 96 + 30 * m, 100 + 34 * f, 52 + 10 * m, 0.6, f);
+  const mixTo = (lst, pad, R0, G0, B0, k0, nz) => { if (!lst) return; for (const z of lst) { const dd = Math.hypot(x - z.x, y - z.y); if (dd > z.r * 1.25 + pad) continue; const zr = z.r * (0.8 + 0.4 * n2(x * 0.0012 + z.x * 0.001, y * 0.0012)), k = SS(zr + pad, zr * 0.7, dd) * k0 * (0.8 + 0.4 * nz); r += (R0 - r) * k; gg += (G0 - gg) * k; b += (B0 - b) * k; } };
+  const NZ = GC_NEAR || g; mixTo(NZ.forests, 200, 150 + 20 * f, 158 + 22 * f, 168 + 26 * f, 0.5, m); mixTo(NZ.tars, 260, 64 + 20 * m, 52 + 16 * m, 42 + 12 * m, 0.7, f); mixTo(NZ.groves, 300, 96 + 30 * m, 100 + 34 * f, 52 + 10 * m, 0.6, f);
   // valleys: deep shaded floors
   const vv = tfAt(g.tf.val, x, y); if (vv > 0) { const k = 1 - 0.32 * SS(0, 1, vv); r *= k; gg *= k * 0.98; b *= k * 0.96; }
   // damp sand and plants around water
@@ -3955,8 +3956,10 @@ const CHUNK = 512, CRES = 0.375, CFIN = 0.75; // noise is sampled at 0.375 px pe
 const TJOBS = { jobs: [], until: 0 }; // terrain is painted a little each frame so the game never stutters
 function runGenJobs(ms) { const end = performance.now() + ms; while (TJOBS.jobs.length && performance.now() < end) { const j = TJOBS.jobs[0]; if (j.g !== G.sol || !G.sol.tf || j.it.next().done) TJOBS.jobs.shift(); } }
 function* chunkJob(ch, cx, cy) {
+  { const g = G.sol, x0 = cx * CHUNK, y0 = cy * CHUNK, hit = (z, pad) => z.x + z.r * 1.25 + pad > x0 && z.x - z.r * 1.25 - pad < x0 + CHUNK && z.y + z.r * 1.25 + pad > y0 && z.y - z.r * 1.25 - pad < y0 + CHUNK; GC_NEAR = { forests: (g.forests || []).filter(z => hit(z, 200)), tars: (g.tars || []).filter(z => hit(z, 260)), groves: (g.groves || []).filter(z => hit(z, 300)) }; }
+  const near = GC_NEAR;
   const W = CHUNK * CRES, small = document.createElement('canvas'); small.width = small.height = W; const sc = small.getContext('2d'), im = sc.createImageData(W, W), D = im.data, col = [0, 0, 0];
-  for (let py = 0; py < W; py++) { for (let px = 0; px < W; px++) { groundColor(cx * CHUNK + (px + 0.5) / CRES, cy * CHUNK + (py + 0.5) / CRES, col); const i = (py * W + px) * 4; D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255; } if (py % 6 === 5) yield; }
+  for (let py = 0; py < W; py++) { GC_NEAR = near; for (let px = 0; px < W; px++) { groundColor(cx * CHUNK + (px + 0.5) / CRES, cy * CHUNK + (py + 0.5) / CRES, col); const i = (py * W + px) * 4; D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255; } GC_NEAR = null; if (py % 6 === 5) yield; }
   sc.putImageData(im, 0, 0); const F = CHUNK * CFIN, cv = document.createElement('canvas'); cv.width = cv.height = F; const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(small, 0, 0, F, F); yield;
   // fine detail, chosen by the ground under each spot: wind streaks and dry grass on sand, mud cracks and scrub on hardpan, ash, obsidian and embers on the Ring,
   // moss, crystal chips and flowers in the Heart, glass glints in the Shard Forest, grass in the groves, oily spots and bone chips in the tar fields
@@ -4008,7 +4011,7 @@ function drawSolTerrain(vx0, vy0, vx1, vy1) {
   const pcx = (vx0 + vx1) / 2, pcy = (vy0 + vy1) / 2; ctx.imageSmoothingEnabled = true;
   for (let cx = x0 - 1; cx <= x1 + 1; cx++) for (let cy = y0 - 1; cy <= y1 + 1; cy++) { if (cx < 0 || cy < 0 || cx * CHUNK >= WORLD || cy * CHUNK >= WORLD) continue; const k = cx + cy * 1000; let ch = C.get(k);
     if (!ch) { ch = { cv: null }; C.set(k, ch); TJOBS.jobs.push({ g, it: chunkJob(ch, cx, cy), d: Math.hypot((cx + 0.5) * CHUNK - pcx, (cy + 0.5) * CHUNK - pcy) }); TJOBS.jobs.sort((a, b) => a.d - b.d); }
-    ch.used = G.t; if (ch.cv && cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) ctx.drawImage(ch.cv, cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); }
+    ch.used = G.t; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) { if (ch.cv) ctx.drawImage(ch.cv, cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); else { if (!ch.avg) { const o = [0, 0, 0], t = [0, 0, 0]; for (const [u, v] of [[0.25, 0.25], [0.75, 0.25], [0.5, 0.5], [0.25, 0.75], [0.75, 0.75]]) { groundColor((cx + u) * CHUNK, (cy + v) * CHUNK, o); t[0] += o[0] / 5; t[1] += o[1] / 5; t[2] += o[2] / 5; } ch.avg = `rgb(${t[0] | 0},${t[1] | 0},${t[2] | 0})`; } ctx.fillStyle = ch.avg; ctx.fillRect(cx * CHUNK, cy * CHUNK, CHUNK + 1, CHUNK + 1); } } }
   // grain over everything
   ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.32; ctx.fillStyle = grainPattern(); const gx0 = Math.max(0, vx0), gy0 = Math.max(0, vy0); ctx.fillRect(gx0, gy0, Math.min(WORLD, vx1) - gx0, Math.min(WORLD, vy1) - gy0); ctx.restore();
   if ((g.relT = (g.relT || 0) + 1) % 120 === 0) { const imgs = G.obstacles.filter(o => o._img); if (imgs.length > 60) for (const o of imgs.sort((a, b) => a._used - b._used).slice(0, imgs.length - 45)) { o._img = null; o._job = false; } }
@@ -4077,7 +4080,7 @@ function drawCastShadows(vx0, vy0, vx1, vy1) {
     ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(ang); const w = o.r * 0.9, gr = ctx.createLinearGradient(0, 0, L + o.r, 0); gr.addColorStop(0, `rgba(30,14,6,${0.32 * sk})`); gr.addColorStop(1, `rgba(30,14,6,${0.1 * sk})`); ctx.fillStyle = gr;
     ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(L, -w * 0.68); ctx.quadraticCurveTo(L + o.r * 0.55, 0, L, w * 0.68); ctx.lineTo(0, w); ctx.arc(0, 0, w, Math.PI / 2, -Math.PI / 2); ctx.closePath(); ctx.fill(); ctx.restore(); }
 }
-function solGeo() { const S = WORLD / 12000; return { c: WORLD / 2, S, heart: 700 * S, ringIn: 3300 * S, ringOut: 4550 * S }; }
+function solGeo() { const S = WORLD / 12000; return { c: WORLD / 2, S, heart: 820 * S, ringIn: 3300 * S, ringOut: 4550 * S }; }
 function solDist(x, y) { return Math.hypot(x - G.sol.c, y - G.sol.c); }
 const SOL_REGIONS = {
   heart: { name: 'THE HEART', sub: 'the crystal-covered meteor: water, life and strange energy', col: '#7affd8' },
@@ -4085,6 +4088,7 @@ const SOL_REGIONS = {
   ring: { name: 'THE RING', sub: 'spiked volcanic mountains around the crater', col: '#ff9a6a' },
   halo: { name: "THE DEVIL'S HALO", sub: 'rivers of lava from the Ring', col: '#ff5a2a' },
   out: { name: 'THE OUTSKIRTS', sub: 'boulders, valleys and shard meadows beyond the Ring', col: '#e0b080' },
+  oasis: { name: 'THE GREAT OASIS', sub: 'a huge lake far to the west: water for everyone, unless it dries up', col: '#7fd8ff' },
   tar: { name: 'THE BONES & TAR', sub: 'black tar pits full of old bones: watch your step', col: '#c8b8a0' },
   rebirth: { name: 'THE REBIRTH TREES', sub: 'enormous trees that die and bloom again with the weather', col: '#9be36a' },
   forest: { name: 'THE SHARD FOREST', sub: 'glass spikes that shred large creatures: find the safe path', col: '#bfe8ff' },
@@ -4092,6 +4096,7 @@ const SOL_REGIONS = {
 function solRegion(x, y) {
   const g = G.sol, d = solDist(x, y);
   if (d < g.heart) return 'heart';
+  if (g.greatOasis && (x - g.greatOasis.x) ** 2 + (y - g.greatOasis.y) ** 2 < (g.greatOasis.r * 1.4) ** 2) return 'oasis';
   if (g.groves) for (const v of g.groves) if ((x - v.x) ** 2 + (y - v.y) ** 2 < v.r * v.r) return 'rebirth';
   if (g.tars) for (const v of g.tars) if ((x - v.x) ** 2 + (y - v.y) ** 2 < v.r * v.r) return 'tar';
   for (const z of g.forests) if ((x - z.x) ** 2 + (y - z.y) ** 2 < z.r * z.r) return 'forest';
@@ -4142,30 +4147,40 @@ function buildSolkar(wr) {
   const o0 = g.ringOut + 200, o1 = WORLD * 0.72;
   const outSpot = (r, pad) => { for (let k = 0; k < 80; k++) { const x = 200 + wr() * (WORLD - 400), y = 200 + wr() * (WORLD - 400), d = solDist(x, y); if (d > o0 && clear(x, y, r, pad)) return [x, y]; } return null; };
   // the Shard Forest (only two are known)
-  for (let i = 0; i < 2; i++) { let s = null; for (let k = 0; k < 80 && !s; k++) { const q = outSpot(620 * S + 200, 120); if (q && q[0] > 620 * S + 400 && q[1] > 620 * S + 400 && q[0] < WORLD - 620 * S - 400 && q[1] < WORLD - 620 * S - 400) s = q; } if (!s) continue; const R = 620 * S + 200, z = { x: s[0], y: s[1], r: R, k: 'shardforest' }; Z.push(z); g.forests.push(z);
+  for (let i = 0; i < 2; i++) { let s = null; for (let k = 0; k < 80 && !s; k++) { const q = outSpot(820 * S + 260, 120); if (q && q[0] > 820 * S + 460 && q[1] > 820 * S + 460 && q[0] < WORLD - 820 * S - 460 && q[1] < WORLD - 820 * S - 460) s = q; } if (!s) continue; const R = 820 * S + 260, z = { x: s[0], y: s[1], r: R, k: 'shardforest' }; Z.push(z); g.forests.push(z);
     const safeA = wr() * 6.283; // a safe path runs straight through
-    for (let k = 0; k < Math.min(700, 120 * S * S); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * R * 0.95, x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d, off = Math.abs((x - s[0]) * Math.sin(safeA) - (y - s[1]) * Math.cos(safeA));
+    for (let k = 0; k < Math.min(1000, 150 * S * S); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * R * 0.95, x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d, off = Math.abs((x - s[0]) * Math.sin(safeA) - (y - s[1]) * Math.cos(safeA));
       if (off < 70) continue; const r = 14 + wr() * 22; if (!O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 26)) O.push({ x, y, r, k: 'glassspike', seed: (wr() * 1e6) | 0, rot: wr() * 6.283 }); }
     for (let k = 0; k < 3; k++) { const a = wr() * 6.283, d = R + 120 + wr() * 200; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 110 + wr() * 50, k: 'droppit', ph: wr() * 6 }); }
     for (let k = 0; k < 2; k++) { const a = wr() * 6.283, qr = (300 + wr() * 220) * Math.max(1, S * 0.7), d = R + qr + 150; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: qr, k: 'quicksand', big: true, sleep: wr() < 0.5, wake: 60, nextRumble: 60 + wr() * 120 }); } } // the massive quicksands by the Shard Forest
-  for (let i = 0; i < Math.round(6 * CNT / 12.46 + 3); i++) { const s = outSpot(280, 120); if (s) Z.push({ x: s[0], y: s[1], r: 220 + wr() * 160, k: 'shardmeadow', seed: (wr() * 1e6) | 0 }); }
-  for (let i = 0; i < Math.round(5 * CNT / 12.46 + 2); i++) { const s = outSpot(150, 200); if (s) Z.push({ x: s[0], y: s[1], r: 110 + wr() * 60, k: 'droppit', ph: wr() * 6 }); }
-  for (let i = 0; i < 2; i++) { const s = outSpot(170, 600); if (s) Z.push({ x: s[0], y: s[1], r: 160 + wr() * 30, k: 'oasis', pond: true, palms: Array.from({ length: 5 }, () => wr() * 6.28) }); }
-  for (let i = 0; i < Math.round(10 * CNT / 12.46 + 5); i++) { const s = outSpot(200, 160); if (s) Z.push({ x: s[0], y: s[1], r: 160 + wr() * 120, k: 'brush', seed: (wr() * 1e6) | 0 }); }
   // rebirth trees: groves of enormous trees that die back and rebloom with the weather
-  g.groves = []; for (let i = 0; i < Math.min(14, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (520 + wr() * 380) * Math.max(1, S * 0.45), s = outSpot(gr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: gr, health: 0.6 + wr() * 0.4, trees: [] }; g.groves.push(v); Z.push({ x: s[0], y: s[1], r: gr, k: 'rebirth', grove: v });
-    for (let k = 0; k < 3 + (wr() * 4 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * gr * 0.75, tr = (130 + wr() * 110) * Math.max(1, S * 0.35), x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d; if (O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + tr * 0.9)) continue; const t = { x, y, r: tr, k: 'rtree', seed: (wr() * 1e6) | 0, grove: v }; O.push(t); v.trees.push(t); } }
+  g.groves = []; for (let i = 0; i < Math.min(14, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (780 + wr() * 520) * Math.max(1, S * 0.45), s = outSpot(gr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: gr, health: 0.6 + wr() * 0.4, trees: [] }; g.groves.push(v); Z.push({ x: s[0], y: s[1], r: gr, k: 'rebirth', grove: v });
+    for (let k = 0; k < 6 + (wr() * 6 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * gr * 0.78, tr = (130 + wr() * 110) * Math.max(1, S * 0.35), x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d; if (O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + tr * 0.9)) continue; const t = { x, y, r: tr, k: 'rtree', seed: (wr() * 1e6) | 0, grove: v }; O.push(t); v.trees.push(t); } }
   g.dust = []; for (let i = 0; i < Math.min(40, Math.round(14 * CNT / 12.46 + 6)); i++) { const a = wr() * 6.283, d = g.heart + 400 + wr() * (WORLD * 0.6), x = clamp(g.c + Math.cos(a) * d, 600, WORLD - 600), y = clamp(g.c + Math.sin(a) * d, 600, WORLD - 600); if (solDist(x, y) > g.ringIn && solDist(x, y) < g.ringOut) continue; const big = wr() < 0.45, drift = wr() < 0.5; g.dust.push({ x, y, r: big ? 700 + wr() * 900 : 180 + wr() * 300, vx: drift ? (wr() - 0.5) * 50 : 0, vy: drift ? (wr() - 0.5) * 50 : 0, seed: (wr() * 1e6) | 0 }); }
   // bones & tar: black tar pits full of old bones and skulls
-  g.tars = []; for (let i = 0; i < Math.min(10, Math.round(4 * CNT / 12.46 + 2)); i++) { const tr = (600 + wr() * 400) * Math.max(1, S * 0.4), s = outSpot(tr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: tr }; g.tars.push(v); Z.push({ x: s[0], y: s[1], r: tr, k: 'tarfield', seed: (wr() * 1e6) | 0 });
-    for (let k = 0; k < 5 + (wr() * 4 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.75; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 70 + wr() * 120, k: 'tar', seed: (wr() * 1e6) | 0 }); }
-    for (let k = 0; k < 4; k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.8; G.decor.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 60 + wr() * 60, k: 2, bones: true, a: wr() * 6.28 }); } }
+  g.tars = []; for (let i = 0; i < Math.min(10, Math.round(4 * CNT / 12.46 + 2)); i++) { const tr = (850 + wr() * 550) * Math.max(1, S * 0.4), s = outSpot(tr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: tr }; g.tars.push(v); Z.push({ x: s[0], y: s[1], r: tr, k: 'tarfield', seed: (wr() * 1e6) | 0 });
+    for (let k = 0; k < 8 + (wr() * 6 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.78; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 70 + wr() * 120, k: 'tar', seed: (wr() * 1e6) | 0 }); }
+    for (let k = 0; k < 7; k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.8; G.decor.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 60 + wr() * 60, k: 2, bones: true, a: wr() * 6.28 }); } }
+  for (let i = 0; i < Math.round(6 * CNT / 12.46 + 3); i++) { const s = outSpot(460, 120); if (s) Z.push({ x: s[0], y: s[1], r: 380 + wr() * 280, k: 'shardmeadow', seed: (wr() * 1e6) | 0 }); }
+  for (let i = 0; i < Math.round(5 * CNT / 12.46 + 2); i++) { const s = outSpot(150, 200); if (s) Z.push({ x: s[0], y: s[1], r: 110 + wr() * 60, k: 'droppit', ph: wr() * 6 }); }
+  for (let i = 0; i < 4; i++) { const s = outSpot(340, 600); if (s) Z.push({ x: s[0], y: s[1], r: 260 + wr() * 90, k: 'oasis', pond: true, nat: true, dryable: true, wetT: 200 + wr() * 700, palms: Array.from({ length: 9 }, () => wr() * 6.28) }); }
+  for (let i = 0; i < Math.round(10 * CNT / 12.46 + 5); i++) { const s = outSpot(360, 160); if (s) Z.push({ x: s[0], y: s[1], r: 280 + wr() * 200, k: 'brush', seed: (wr() * 1e6) | 0 }); }
   // rare springs: crystal formations that trap water
-  for (let i = 0; i < Math.round(7 * CNT / 12.46 + 3); i++) { const s = outSpot(150, 250); if (!s) continue; Z.push({ x: s[0], y: s[1], r: 55 + wr() * 15, k: 'spring', seed: (wr() * 1e6) | 0 });
+  for (let i = 0; i < Math.round(7 * CNT / 12.46 + 3); i++) { const s = outSpot(150, 250); if (!s) continue; Z.push({ x: s[0], y: s[1], r: 55 + wr() * 15, k: 'spring', seed: (wr() * 1e6) | 0, dryable: true, wetT: 150 + wr() * 600 });
     for (let k = 0; k < 3; k++) { const a = wr() * 6.283, d = 95 + wr() * 30; O.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 20 + wr() * 16, k: 'crystal', rot: wr() * 6.28, sol: true, hue: 190 }); } }
   for (let i = 0; i < Math.round(30 * CNT / 12.46 + 12); i++) { const s = outSpot(120, 80); if (!s) continue; const n = 1 + (wr() * 4 | 0); for (let k = 0; k < n; k++) { const r = 50 + wr() * 110, x = s[0] + (wr() - 0.5) * 300, y = s[1] + (wr() - 0.5) * 300; if (clear(x, y, r, 10)) O.push({ x, y, r, k: wr() < 0.3 ? 'mesa' : 'boulder', red: wr() < 0.5, sh: blob(r, 12, 0.18) }); } }
   for (let i = 0; i < Math.min(60, Math.round(6 * CNT / 12.46 + 3)); i++) { const s = outSpot(160, 300); if (s) cave(s[0], s[1], 150 + wr() * 50, false); }
-  g.valleys = Array.from({ length: Math.round(6 * CNT / 12.46 + 3) }, () => { const s = outSpot(10, 0) || [C, C], a = wr() * 6.283; return { x: s[0], y: s[1], a, len: 900 + wr() * 900, w: 140 + wr() * 120 }; });
+  g.valleys = Array.from({ length: Math.round(6 * CNT / 12.46 + 3) }, () => { const s = outSpot(10, 0) || [C, C], a = wr() * 6.283; return { x: s[0], y: s[1], a, len: 1600 + wr() * 1600, w: 220 + wr() * 180 }; });
+  // springs scattered everywhere, from the Sand Pit to the Ring and the Outskirts, but never by the lava
+  for (let i = 0; i < Math.round(6 * CNT / 12.46 + 4); i++) { for (let k = 0; k < 40; k++) { const a = wr() * 6.283, d = g.heart * 1.15 + wr() * (WORLD * 0.62), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d; if (x < 400 || y < 400 || x > WORLD - 400 || y > WORLD - 400 || !clear(x, y, 150, 120) || G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + 700)) continue;
+      Z.push({ x, y, r: 50 + wr() * 25, k: 'spring', seed: (wr() * 1e6) | 0, dryable: true, wetT: 150 + wr() * 600 }); for (let q = 0; q < 3; q++) { const b = wr() * 6.283, dd = 95 + wr() * 30; O.push({ x: x + Math.cos(b) * dd, y: y + Math.sin(b) * dd, r: 18 + wr() * 14, k: 'crystal', rot: wr() * 6.28, sol: true, hue: 190 }); } break; } }
+  // the Great Oasis, far to the west: a huge lake ringed with palms, reeds and grassland
+  { const R = 230 * S + 200, x = R + 900; let y = C; for (let k = 0; k < 30; k++) { const yy = clamp(C + (wr() - 0.5) * WORLD * (0.25 + k * 0.02), R + 900, WORLD - R - 900); if (!G.lava.some(l => Math.hypot(l.x - x, l.y - yy) < l.r + R + 600)) { y = yy; break; } }
+    G.lava = G.lava.filter(l => Math.hypot(l.x - x, l.y - y) > l.r + R + 300);
+    G.obstacles = G.obstacles.filter(o => Math.hypot(o.x - x, o.y - y) > o.r + R + 200); G.zones = G.zones.filter(z => Math.hypot(z.x - x, z.y - y) > z.r + R + 150); G.caves = G.caves.filter(c => Math.hypot(c.x - x, c.y - y) > c.R + R + 200);
+    G.zones.push({ x, y, r: R, k: 'oasis', pond: true, nat: true, great: true, name: 'The Great Oasis', dryable: true, wetT: 600 + wr() * 900, palmS: 1.7, palms: Array.from({ length: 34 }, (_, k) => k / 34 * 6.283 + (wr() - 0.5) * 0.15) });
+    for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283 + wr() * 0.3, d = R + 300 + wr() * 500; G.zones.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, r: 300 + wr() * 220, k: 'brush', seed: (wr() * 1e6) | 0 }); }
+    g.greatOasis = { x, y, r: R }; }
   // ---- SKYPATHS: floating boulders that circle the Ring
   for (let i = 0; i < 7; i++) g.sky.push({ a: i / 7 * 6.283 + wr(), d: ringMid + (wr() - 0.5) * 900, r: 90 + wr() * 70, w: (wr() < 0.5 ? -1 : 1) * (0.006 + wr() * 0.006), seed: (wr() * 1e6) | 0, x: 0, y: 0 });
   { const c0 = CNT; CNT = Math.min(CNT, 34); buildProps('dune', wr); buildEnv('dune', wr); CNT = c0; }
@@ -4174,7 +4189,7 @@ function buildSolkar(wr) {
   { let n = 0; G.caves = G.caves.filter(c => c.sol || (solDist(c.x, c.y) > g.ringOut + 100 && n++ < Math.min(40, Math.round(4 * CNT / 12.46 + 4)))); }
   G.traps = (G.traps || []).filter(t => solDist(t.x, t.y) > g.ringOut && wr() < 0.35);
   const lavaHit = (x, y, r) => G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + r);
-  G.obstacles = G.obstacles.filter(o => o.k === 'volcano' || !lavaHit(o.x, o.y, o.r * 0.6)); G.zones = G.zones.filter(z => z.heart || z.k === 'heartglow' || !lavaHit(z.x, z.y, z.r * 0.5));
+  G.obstacles = G.obstacles.filter(o => o.k === 'volcano' || !lavaHit(o.x, o.y, o.r * 0.6)); G.zones = G.zones.filter(z => z.heart || z.great || z.k === 'heartglow' || !lavaHit(z.x, z.y, z.r * 0.5));
   for (const c of G.caves) if (wr() < (c.deep ? 1 : 0.45)) c.spring = true; // some caves hold water
   { const inner = []; for (const c of G.caves) { if (c.R < 220) continue; const n = 1 + (wr() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) { const a = c.ent + Math.PI + (i - (n - 1) / 2) * 1.6 + (wr() - 0.5) * 0.4, R = c.R * (0.28 + wr() * 0.1), d = c.R - R - 40;
       inner.push({ pid: 'dune', x: c.x + Math.cos(a) * d, y: c.y + Math.sin(a) * d, R, ent: a + Math.PI, parent: c, inner: true, sol: true, theme: caveTheme(c), spring: wr() < 0.3, sh: Array.from({ length: 18 }, (_, k) => 1 + 0.1 * Math.sin(k * 0.8 + a) + (wr() - 0.5) * 0.1), bumps: Array.from({ length: 5 }, () => [wr() * 6.283, wr() * 0.6, 0.18 + wr() * 0.2]) }); } }
@@ -4194,6 +4209,7 @@ const SOL_FOOD = { // [type, kind, weight] by region
   tar: [['meat', 'bone', 6], ['meat', 'carrion', 2], ['meat', 'insect', 1.5], ['rock', 'rock', 1]],
   rebirth: [['plant', 'fruit', 3], ['plant', 'leaf', 2], ['meat', 'insect', 3], ['meat', 'grub', 1.5], ['plant', 'seeds', 1]],
   meadow: [['rock', 'glass', 6], ['plant', 'sunlight', 1]],
+  oasis: [['plant', 'fruit', 3], ['plant', 'leaf', 3], ['plant', 'seeds', 1.5], ['meat', 'insect', 2.5], ['meat', 'fish', 1.5]],
 };
 function solFood(x, y, r) {
   let reg = solRegion(x, y); if (reg === 'out') for (const z of sgNear(G.zones, G.zgrid, x, y)) if (z.k === 'shardmeadow' && (x - z.x) ** 2 + (y - z.y) ** 2 < z.r * z.r) { reg = 'meadow'; break; }
@@ -4209,8 +4225,12 @@ const SOL_WX = {
   ringfire: { name: 'THE RING OF FIRE', icon: '🔥', col: '#ff3a1a', desc: 'Every volcano in the Ring erupts at once!' },
 };
 function solStartWx(id, dur, extra) { const g = G.sol; g.wx = Object.assign({ id, t: dur, dur }, extra || {}); const W = SOL_WX[id]; banner(W.icon + ' ' + W.name + ': ' + W.desc, W.col); }
+function updateWaters(dt) { // oases and springs dry up into mud at random and fill again later
+  const p = G.player; for (const z of G.zones) { if (!z.dryable) continue; z.wetT -= dt; if (z.wetT > 0) continue; const dry = z.k !== 'mud', name = (z.k === 'mud' ? z.wk : z.k) === 'spring' ? 'spring' : 'oasis';
+    if (dry) { z.wk = z.k; z.k = 'mud'; z.wetT = 90 + Math.random() * 180; } else { z.k = z.wk; z.wetT = 240 + Math.random() * 480; }
+    if (p && (p.x - z.x) ** 2 + (p.y - z.y) ** 2 < (z.r + 2200) ** 2) banner(dry ? `🟫 A nearby ${name} has dried up, leaving only mud!` : `💧 A nearby ${name} has filled with water again.`, dry ? '#c8a070' : '#7fd8ff'); } }
 function solWeather(dt) {
-  const g = G.sol; if (!g || G.noHazard) return; const p = G.player;
+  const g = G.sol; if (!g || G.noHazard) return; const p = G.player; updateWaters(dt);
   for (const s of g.sky) { s.a += s.w * dt; s.x = g.c + Math.cos(s.a) * s.d; s.y = g.c + Math.sin(s.a) * s.d; }
   // the volcano warning signs: ground hot to the touch, lava rising in the crater
   g.nextErupt -= dt; g.nextFire -= dt; g.nextMeteor -= dt; g.nextHurr -= dt;
@@ -4242,6 +4262,7 @@ function solEffects(e, dt) { // what Solkar does to every creature
   if (reg === 'heart' && !hasAd(e, 'crystal')) { const k = Math.max(0.15, 1 - (e.lvl - 1) * 0.2) * (e.def.crystalWeak ? 3 : 1); e.hp -= e.maxhp * 0.006 * k * dt; if (mine && Math.random() < dt * 0.25) floatText(e.x, e.y - e.r, 'crystal energy', '#7affd8'); }
   if (reg === 'ring' && mv.fly) e.updraft = 1; else e.updraft = 0;
   for (const z of sgNear(G.zones, G.zgrid, e.x, e.y)) { const dd = (e.x - z.x) ** 2 + (e.y - z.y) ** 2; if (dd > z.r * z.r) continue;
+    if (z.k === 'mud' && !mv.fly && !e.ug && dd < (z.r * 0.68) ** 2) { e.vx *= 0.9; e.vy *= 0.9; if (mine && Math.random() < dt * 0.4) floatText(e.x, e.y - e.r, 'sticky mud', '#a08060'); }
     if (z.k === 'tar' && !mv.fly && !e.def.skullShell && !e.ug) { e.vx *= 0.82; e.vy *= 0.82; e.inTar = 1; if (mine && Math.random() < dt * 0.8) floatText(e.x, e.y - e.r, 'stuck in tar', '#888'); }
     if (z.k === 'droppit' && !mv.fly && !(e.fx.burrow > 0) && !e.def.qsSwim) { const d = Math.sqrt(dd) || 1; e.x -= (e.x - z.x) / d * 70 * dt; e.y -= (e.y - z.y) / d * 70 * dt; e.vx *= 0.9; e.vy *= 0.9;
       if (d < z.r * 0.3) { e.sink = (e.sink || 0) + dt; if (e.sink > 1.6) { e.sink = 0; if (G.under) { e.ug = true; confineUnder(e); G.ugFade = mine ? 1 : G.ugFade; if (mine) banner('You were swallowed by the quicksand and fell into the caves below!', '#c8a07a'); } else hurt(e, e.maxhp * 0.2, null); } else if (mine && Math.random() < dt * 2) floatText(e.x, e.y - e.r, 'sinking!', '#ffcf8a'); } else e.sink = 0; }
@@ -4320,6 +4341,7 @@ function drawSolZone(z) {
     case 'tarfield': { const R = solRng(z.seed); const gr = ctx.createRadialGradient(z.x, z.y, z.r * 0.3, z.x, z.y, z.r); gr.addColorStop(0, 'rgba(40,30,24,.45)'); gr.addColorStop(1, 'rgba(40,30,24,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill();
       ctx.strokeStyle = '#e8dcc0'; ctx.lineCap = 'round'; for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * z.r * 0.9, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, b = R() * 6.283, L = 8 + R() * 22; ctx.lineWidth = 2 + R() * 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(b) * L, y + Math.sin(b) * L); ctx.stroke(); }
       for (let i = 0; i < 5; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * z.r * 0.85, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, s = 12 + R() * 12; ctx.fillStyle = '#e0d4b4'; ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.8, a, 0, 7); ctx.fill(); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(x + s * 0.2, y - s * 0.25, s * 0.18, 0, 7); ctx.arc(x + s * 0.2, y + s * 0.25, s * 0.18, 0, 7); ctx.fill(); } return true; }
+    case 'mud': { if (z.wk === 'spring') { drawMudPool(z.x, z.y, z.r); return true; } if (!z.cvDry) z.cvDry = bakeOasis(z, true); const W = Math.ceil(z.r * 2.5); ctx.drawImage(z.cvDry, z.x - W / 2, z.y - W / 2, W, W); for (const a of z.palms) drawPalm(z.x + Math.cos(a) * z.r * 0.82, z.y + Math.sin(a) * z.r * 0.82, a, t, z.palmS || 1); return true; }
     case 'tar': { drawTarRim(z); const g2 = ctx.createRadialGradient(z.x - z.r * 0.3, z.y - z.r * 0.3, z.r * 0.1, z.x, z.y, z.r); g2.addColorStop(0, '#3a3230'); g2.addColorStop(0.7, '#141010'); g2.addColorStop(1, '#0a0808'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill();
       ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(z.x - z.r * 0.3, z.y - z.r * 0.35, z.r * 0.35, z.r * 0.12, -0.5, 0, 7); ctx.fill(); const k = (G.t * 0.3 + (z.seed % 7) / 7) % 1; ctx.strokeStyle = `rgba(120,110,100,${0.4 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(z.x + z.r * 0.2, z.y + z.r * 0.1, 4 + k * 16, 0, 7); ctx.stroke(); drawTarBubbles(z); return true; } // glossy tar with a slow bubble
     case 'rebirth': { const h = z.grove ? z.grove.health : 1, gr = ctx.createRadialGradient(z.x, z.y, z.r * 0.2, z.x, z.y, z.r); gr.addColorStop(0, h > 0.5 ? 'rgba(70,90,40,.35)' : 'rgba(110,90,60,.3)'); gr.addColorStop(1, 'rgba(70,90,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill(); return true; }
@@ -4345,6 +4367,10 @@ function drawTarRim(z) { // sticky brown edge, stuck pebbles and bubbles that sw
 }
 function drawTarBubbles(z) { const R = solRng((z.seed || 7) + 99); for (let i = 0; i < 3; i++) { const k = (G.t * (0.25 + R() * 0.2) + R()) % 1, a = R() * 6.283, d = R() * z.r * 0.6, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, s = z.r * 0.08 * k;
   if (k < 0.9) { ctx.fillStyle = '#1a1412'; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(x - s * 0.3, y - s * 0.35, s * 0.3, 0, 7); ctx.fill(); } else { ctx.strokeStyle = 'rgba(120,110,100,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, z.r * 0.08 * (1 + (k - 0.9) * 8), 0, 7); ctx.stroke(); } } }
+function drawMudPool(x, y, r) { // a dried spring: a basin of cracked mud
+  ctx.fillStyle = '#6a5040'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.08, r * 0.92, 0, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(x, y, r * 0.1, x, y, r); g.addColorStop(0, '#4a3624'); g.addColorStop(1, '#7a6044'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 0.8, 0, 0, 7); ctx.fill();
+  const R = solRng((x * 3 + y) | 0), cs = r * 0.3, n = 7, P = []; for (let i = 0; i <= n; i++) { P.push([]); for (let j = 0; j <= n; j++) P[i].push([x - r + i * cs + (R() - 0.5) * cs * 0.7, y - r + j * cs + (R() - 0.5) * cs * 0.7]); }
+  ctx.save(); ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 0.8, 0, 0, 7); ctx.clip(); ctx.strokeStyle = 'rgba(30,18,10,.55)'; ctx.lineWidth = 1.3; ctx.beginPath(); for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) for (const [di, dj] of [[1, 0], [0, 1]]) { if (i + di > n || j + dj > n) continue; ctx.moveTo(...P[i][j]); ctx.lineTo(...P[i + di][j + dj]); } ctx.stroke(); ctx.restore(); }
 function drawSpringPool(x, y, r) { // clear water in a rock basin, with light dancing on it
   ctx.fillStyle = '#6a5040'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.08, r * 0.92, 0, 0, 7); ctx.fill();
   const g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.1, x, y, r); g.addColorStop(0, '#7fe0f0'); g.addColorStop(0.6, '#2a90b8'); g.addColorStop(1, '#165a78'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 0.8, 0, 0, 7); ctx.fill();
@@ -4565,6 +4591,7 @@ function drawTadpole(e, L) { // a round grey head-body and a long wriggling tail
   ctx.restore(); }
 function drawMimic(e) {
   if (e.def.look.turtleBody && !(e.def.mimic && e.stillT > 1.2)) { drawArchelidite(e, e.def.look); return true; }
+  if (e.def.look.wyvern) { drawWyvern(e, e.def.look); return true; }
   if (e.def.look.spire) { if (e.stillT > 1.2) drawSpireMimic(e); else drawSpireWalker(e, e.def.look); return true; }
   { const sd = stageDef(e); if (sd && sd.look.tadpole) { drawTadpole(e, sd.look); return true; } if (sd && sd.look.jelly) { drawJelly(e, sd.look); return true; } }
   const m = e.def.mimic; if (!m || !(e.stillT > 1.2)) return false; const r = e.r, a = e.ang;
@@ -4784,6 +4811,44 @@ function drawWyvernWings(e, r, a, at) {
     ctx.fillStyle = 'rgba(255,220,170,.12)'; ctx.fill(); ctx.strokeStyle = `hsl(${L.hue},${L.sat}%,${L.lig - 26}%)`; ctx.lineWidth = Math.max(1.5, r * 0.06); ctx.lineCap = 'round'; for (const [fx, fy] of fing) { ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(fx, fy); ctx.stroke(); } // finger bones
     ctx.fillStyle = '#efe0c0'; const [cx, cy] = fing[0]; ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, r * 0.05), 0, 7); ctx.fill(); } // the claw on each wing
 }
+function drawWyvern(e, L) { // a true wyvern seen from above: two hind legs, wings that are its arms, a long neck, a horned head and a barbed tail
+  const r = e.r, a = e.ang, t = G.t + e.id, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
+  const alt = e.alt || 0, fly = alt > 0.3, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 40), beat = fly ? Math.sin(t * 6.5) : 0, H = L.hue, Sa = L.sat, Li = L.lig;
+  const hide = `hsl(${H},${Sa}%,${Li}%)`, dark = `hsl(${H},${Sa}%,${Li - 22}%)`, light = `hsl(${H},${Sa + 8}%,${Li + 16}%)`, memb = `hsla(${L.hue2 ?? H},${Sa + 10}%,${Li - 14}%,.85)`;
+  const sh = 0.25 + alt * 1.4; ctx.fillStyle = `rgba(20,10,4,${0.28 - alt * 0.1})`; ctx.save(); ctx.translate(r * sh * 0.6, r * sh); ctx.beginPath(); ctx.ellipse(e.x, e.y, r * (fly ? 1.9 : 0.9), r * (fly ? 1.0 : 0.5), a, 0, 7); ctx.fill(); ctx.restore(); // shadow drops away as it climbs
+  // the tail: long, swaying, ending in a barbed spade
+  const sw = Math.sin(t * (fly ? 2 : 3) ) * (0.25 + 0.2 * mv), tp = []; for (let i = 0; i <= 10; i++) { const u = i / 10; tp.push(at(-0.45 - u * 2.1, Math.sin(u * 2.6 - t * 2.5) * sw * u)); }
+  for (let i = 0; i < 10; i++) { const [x0, y0] = tp[i], [x1, y1] = tp[i + 1], w = r * 0.2 * (1 - i / 10) + r * 0.03; ctx.strokeStyle = hide; ctx.lineCap = 'round'; ctx.lineWidth = w * 2; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
+  for (let i = 1; i < 10; i++) { const [x0, y0] = tp[i]; ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(x0, y0, r * 0.035, 0, 7); ctx.fill(); } // ridge along the tail
+  { const [x0, y0] = tp[9], [x1, y1] = tp[10], ang = Math.atan2(y1 - y0, x1 - x0); ctx.save(); ctx.translate(x1, y1); ctx.rotate(ang); ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(-r * 0.05, 0); ctx.lineTo(r * 0.12, -r * 0.2); ctx.lineTo(r * 0.38, 0); ctx.lineTo(r * 0.12, r * 0.2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 0.03); ctx.lineTo(r * 0.46, 0); ctx.lineTo(r * 0.3, r * 0.03); ctx.fill(); ctx.restore(); } // the barb
+  // two hind legs: they stride on the ground and tuck back in flight
+  for (const s of [-1, 1]) { const ph = t * 7 + (s > 0 ? Math.PI : 0), step = fly ? 0 : Math.sin(ph) * 0.22 * mv, [hx, hy] = at(-0.32, s * 0.24), [kx, ky] = fly ? at(-0.6, s * 0.34) : at(-0.2 + step, s * 0.52), [fx, fy] = fly ? at(-0.85, s * 0.26) : at(-0.05 + step * 1.4, s * 0.58);
+    ctx.strokeStyle = hide; ctx.lineWidth = r * 0.17; ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(kx, ky); ctx.stroke(); ctx.lineWidth = r * 0.1; ctx.beginPath(); ctx.moveTo(kx, ky); ctx.lineTo(fx, fy); ctx.stroke();
+    ctx.strokeStyle = '#efe4c8'; ctx.lineWidth = Math.max(1, r * 0.035); const fa = fly ? a + Math.PI : a; for (const d of [-0.5, 0, 0.5]) { ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + Math.cos(fa + d) * r * 0.16, fy + Math.sin(fa + d) * r * 0.16); ctx.stroke(); } } // talons
+  // the wings ARE its arms: upper arm, forearm, wrist claw, then three long fingers holding the web
+  for (const s of [-1, 1]) { const [sx, sy] = at(0.22, s * 0.2); let pts;
+    if (fly) { const sp = 1 + 0.2 * beat, sweep = 0.25 * beat; const ang = (base, len) => { const q = a + s * base; return [sx + Math.cos(q) * r * len * sp, sy + Math.sin(q) * r * len * sp]; };
+      const wr = ang(1.25 - sweep, 1.25), w = [wr, ang(1.15 - sweep, 2.6), ang(1.55 - sweep * 0.6, 2.7), ang(2.05 - sweep * 0.3, 2.3)]; pts = { elbow: ang(1.4, 0.6), wrist: wr, tips: w.slice(1) }; }
+    else { const k = (f, q) => at(f, s * q); pts = { elbow: k(0.08, 0.36), wrist: k(0.42, 0.46), tips: [k(-0.3, 0.5), k(-0.52, 0.44), k(-0.7, 0.34)] }; } // folded: it walks on its wing-wrists
+    const [ex, ey] = pts.elbow, [wx, wy] = pts.wrist, [hx, hy] = at(-0.4, s * 0.18);
+    ctx.fillStyle = memb; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(wx, wy); const tips = pts.tips; for (let i = 0; i < tips.length; i++) { const [tx, ty] = tips[i], [nx, ny] = i < tips.length - 1 ? tips[i + 1] : [hx, hy]; ctx.lineTo(tx, ty); const mx = (tx + nx) / 2, my = (ty + ny) / 2; ctx.quadraticCurveTo(mx + (wx - mx) * 0.22, my + (wy - my) * 0.22, nx, ny); } ctx.closePath(); ctx.fill(); // the web
+    ctx.fillStyle = 'rgba(255,200,140,.10)'; ctx.fill(); ctx.strokeStyle = 'rgba(40,20,10,.35)'; ctx.lineWidth = 1; if (fly) for (const [tx, ty] of tips) { ctx.beginPath(); ctx.moveTo(wx, wy); ctx.quadraticCurveTo((wx + hx) / 2, (wy + hy) / 2, (tx + hx) / 2, (ty + hy) / 2); ctx.stroke(); } // veins
+    ctx.strokeStyle = dark; ctx.lineCap = 'round'; ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.lineTo(wx, wy); ctx.stroke(); ctx.lineWidth = r * (fly ? 0.05 : 0.03); for (const [tx, ty] of tips) { ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(tx, ty); ctx.stroke(); } // arm and finger bones
+    const oa = Math.atan2(wy - ey, wx - ex); ctx.strokeStyle = '#efe4c8'; ctx.lineWidth = Math.max(1, r * 0.04); ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + Math.cos(oa + s * 0.4) * r * 0.16, wy + Math.sin(oa + s * 0.4) * r * 0.16); ctx.stroke(); } // the thumb claw
+  // body with a spiny back ridge and scales
+  ctx.fillStyle = hide; ctx.beginPath(); ctx.ellipse(...at(-0.05, 0), r * 0.55, r * 0.28, a, 0, 7); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = Math.max(1, r * 0.03); ctx.stroke();
+  ctx.save(); ctx.beginPath(); ctx.ellipse(...at(-0.05, 0), r * 0.55, r * 0.28, a, 0, 7); ctx.clip(); ctx.strokeStyle = 'rgba(40,20,10,.25)'; ctx.lineWidth = 1; for (let i = 0; i < 9; i++) for (let j = -2; j <= 2; j++) { const [x, y] = at(-0.5 + i * 0.12, j * 0.11 + (i % 2) * 0.05); ctx.beginPath(); ctx.arc(x, y, r * 0.06, a + 1.8, a + 4.5); ctx.stroke(); } ctx.restore(); // scales
+  for (let i = 0; i < 6; i++) { const [x, y] = at(-0.45 + i * 0.17, 0); ctx.fillStyle = dark; ctx.beginPath(); ctx.moveTo(...at(-0.45 + i * 0.17 + 0.07, 0)); ctx.lineTo(...at(-0.45 + i * 0.17 - 0.05, 0.05)); ctx.lineTo(...at(-0.45 + i * 0.17 - 0.05, -0.05)); ctx.closePath(); ctx.fill(); }
+  // long neck and the horned head
+  const nk = Math.sin(t * 1.8) * 0.06, neck = [at(0.4, 0), at(0.62, nk), at(0.84, nk * 1.6)]; ctx.strokeStyle = hide; ctx.lineWidth = r * 0.2; ctx.beginPath(); ctx.moveTo(...neck[0]); ctx.quadraticCurveTo(...neck[1], ...neck[2]); ctx.stroke();
+  const [hx, hy] = neck[2]; ctx.save(); ctx.translate(hx, hy); ctx.rotate(a + nk * 1.5);
+  ctx.fillStyle = dark; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(0, s * r * 0.08); ctx.quadraticCurveTo(-r * 0.15, s * r * 0.22, -r * 0.38, s * r * 0.2); ctx.lineTo(-r * 0.05, s * r * 0.02); ctx.closePath(); ctx.fill(); } // swept-back horns
+  ctx.fillStyle = hide; ctx.beginPath(); ctx.moveTo(-r * 0.08, -r * 0.12); ctx.quadraticCurveTo(r * 0.12, -r * 0.14, r * 0.34, -r * 0.045); ctx.lineTo(r * 0.36, r * 0.045); ctx.quadraticCurveTo(r * 0.12, r * 0.14, -r * 0.08, r * 0.12); ctx.closePath(); ctx.fill(); ctx.strokeStyle = dark; ctx.lineWidth = Math.max(1, r * 0.025); ctx.stroke(); // long wedge-shaped head
+  ctx.fillStyle = light; ctx.beginPath(); ctx.ellipse(r * 0.08, 0, r * 0.14, r * 0.04, 0, 0, 7); ctx.fill();
+  for (const s of [-1, 1]) { ctx.fillStyle = '#ffcf3a'; ctx.beginPath(); ctx.ellipse(r * 0.08, s * r * 0.085, r * 0.04, r * 0.025, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#111'; ctx.fillRect(r * 0.075, s * r * 0.085 - r * 0.02, r * 0.012, r * 0.04); } // slit-pupil eyes
+  if (e.cast && e.cast.a === 'fireblast') { ctx.fillStyle = 'rgba(255,170,40,.8)'; ctx.beginPath(); ctx.arc(r * 0.4, 0, r * 0.07, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
 function fireBlast(e) { const fx = Math.cos(e.ang), fy = Math.sin(e.ang), range = 150 + e.r * 1.5;
   for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug) continue; const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < range + o.r && (dx * fx + dy * fy) / d > 0.78) { hurt(o, e.dmg * 1.15, e); o.fx.burn = Math.max(o.fx.burn || 0, 2.5); } }
   for (let i = 0; i < 34; i++) { const q = e.ang + (Math.random() - 0.5) * 0.6, sp = 260 + Math.random() * 260; G.parts.push({ x: e.x + fx * e.r, y: e.y + fy * e.r, vx: Math.cos(q) * sp, vy: Math.sin(q) * sp, life: range / sp, c: Math.random() < 0.5 ? '#ff7a1e' : Math.random() < 0.5 ? '#ffd040' : '#ff3a10', s: 4 + Math.random() * 7 }); }
@@ -4875,20 +4940,26 @@ function updateTerrain(dt) {
 }
 function blobPath(x, y, sh) { ctx.beginPath(); sh.forEach((rr, i) => { const a = i / sh.length * Math.PI * 2; i ? ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : ctx.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }); ctx.closePath(); }
 // ---- realistic water: natural shoreline, depth, wet sand, reeds; frozen lakes; soft snowdrifts (each baked once)
-function bakeOasis(z) {
-  const R = z.r, S = Math.ceil(R * 2.5), c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'), cx = S / 2, cy = S / 2, rnd = mulberry32((z.x * 13 + z.y) | 0);
+function bakeOasis(z, dry) { // dry: the water is gone, leaving cracked mud and a few puddles
+  const R = z.r, S = Math.ceil(R * 2.5), K = Math.min(1, 1500 / S), c = document.createElement('canvas'); c.width = c.height = Math.ceil(S * K); const x = c.getContext('2d'); x.scale(K, K); const cx = S / 2, cy = S / 2, rnd = mulberry32((z.x * 13 + z.y) | 0);
   const ph = [rnd() * 6, rnd() * 6, rnd() * 6], rad = (a, k) => k * (1 + 0.08 * Math.sin(a * 3 + ph[0]) + 0.05 * Math.sin(a * 5 + ph[1]) + 0.03 * Math.sin(a * 9 + ph[2]));
   const shape = (k) => { x.beginPath(); for (let i = 0; i <= 90; i++) { const a = i / 90 * 6.283, rr = rad(a, k); i ? x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr) : x.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); };
   // vegetation ring fading into the sand
   for (let i = 0; i < 14; i++) { const k = R * (1.08 - i * 0.02); x.fillStyle = `rgba(${70 + i * 2},${100 + i * 3},${40},${0.07})`; shape(k); x.fill(); }
-  shape(R * 0.86); x.fillStyle = '#6f8a3e'; x.fill();
+  shape(R * 0.86); x.fillStyle = dry ? '#8a8048' : '#6f8a3e'; x.fill();
   for (let i = 0; i < 900; i++) { const a = rnd() * 6.283, d = rad(a, R * (0.74 + rnd() * 0.3)); x.strokeStyle = `hsla(${75 + rnd() * 30},${40 + rnd() * 20}%,${22 + rnd() * 22}%,.85)`; x.lineWidth = 1.2; const px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d, h = 4 + rnd() * 7, b = -1.3 + (rnd() - 0.5); x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(b) * h, py + Math.sin(b) * h); x.stroke(); }
   shape(R * 0.72); x.fillStyle = '#8a7650'; x.fill(); // wet sand / mud
   shape(R * 0.66); const g = x.createRadialGradient(cx - R * 0.1, cy - R * 0.1, R * 0.05, cx, cy, R * 0.7); g.addColorStop(0, '#0f4a66'); g.addColorStop(0.55, '#1f6f8a'); g.addColorStop(0.85, '#3a9aa8'); g.addColorStop(1, '#6cbcb4'); x.fillStyle = g; x.fill();
   x.save(); shape(R * 0.66); x.clip(); for (let i = 0; i < 220; i++) { const px = cx + (rnd() - 0.5) * R * 1.4, py = cy + (rnd() - 0.5) * R * 1.4; x.strokeStyle = `rgba(200,240,255,${0.06 + rnd() * 0.08})`; x.lineWidth = 1 + rnd(); x.beginPath(); x.moveTo(px - 6, py); x.quadraticCurveTo(px, py - 2, px + 6, py); x.stroke(); } x.restore();
   x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; shape(R * 0.665); x.stroke();
+  if (dry) { const mr = mulberry32((z.x * 7 + z.y * 3) | 0), mg = x.createRadialGradient(cx, cy, R * 0.05, cx, cy, R * 0.68); mg.addColorStop(0, '#4a3624'); mg.addColorStop(0.7, '#6a5236'); mg.addColorStop(1, '#8a7050'); shape(R * 0.67); x.fillStyle = mg; x.fill();
+    x.save(); shape(R * 0.67); x.clip(); x.lineCap = 'round';
+    const cs = 30 + R * 0.025, n = Math.ceil(R * 1.4 / cs) + 1, P = [], x0 = cx - R * 0.7, y0 = cy - R * 0.7; for (let i = 0; i <= n; i++) { P.push([]); for (let j = 0; j <= n; j++) P[i].push([x0 + i * cs + (mr() - 0.5) * cs * 0.7, y0 + j * cs + (mr() - 0.5) * cs * 0.7]); }
+    x.lineJoin = 'round'; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) for (const [di, dj] of [[1, 0], [0, 1]]) { if (i + di > n || j + dj > n || mr() < 0.12) continue; const [ax, ay] = P[i][j], [bx, by] = P[i + di][j + dj], mx = (ax + bx) / 2 + (mr() - 0.5) * cs * 0.25, my = (ay + by) / 2 + (mr() - 0.5) * cs * 0.25; x.strokeStyle = `rgba(30,18,10,${0.35 + mr() * 0.3})`; x.lineWidth = (0.8 + mr() * 1.4) / K; x.beginPath(); x.moveTo(ax, ay); x.lineTo(mx, my); x.lineTo(bx, by); x.stroke(); x.strokeStyle = 'rgba(200,170,130,.18)'; x.lineWidth = 0.8 / K; x.beginPath(); x.moveTo(ax + 1.5 / K, ay + 1.5 / K); x.lineTo(mx + 1.5 / K, my + 1.5 / K); x.lineTo(bx + 1.5 / K, by + 1.5 / K); x.stroke(); } // cracked mud plates
+    for (let i = 0; i < 9; i++) { const a = mr() * 6.283, d = mr() * R * 0.4, px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d, pr = R * (0.03 + mr() * 0.05); x.fillStyle = 'rgba(70,80,70,.7)'; x.beginPath(); x.ellipse(px, py, pr, pr * 0.6, mr() * 3, 0, 7); x.fill(); x.fillStyle = 'rgba(200,220,220,.25)'; x.beginPath(); x.ellipse(px - pr * 0.2, py - pr * 0.2, pr * 0.4, pr * 0.15, -0.5, 0, 7); x.fill(); } // last puddles
+    x.restore(); }
   for (let i = 0; i < 70; i++) { const a = rnd() * 6.283, d = rad(a, R * (0.62 + rnd() * 0.08)), px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d; x.strokeStyle = `hsl(${85 + rnd() * 20},45%,${25 + rnd() * 15}%)`; x.lineWidth = 1.8; for (let k = 0; k < 3; k++) { const b = rnd() * 6.283; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(b) * 9, py + Math.sin(b) * 9); x.stroke(); } x.fillStyle = '#6a4a2a'; x.beginPath(); x.ellipse(px, py, 1.8, 3.5, rnd() * 3, 0, 7); x.fill(); } // reeds and cattails
-  for (let i = 0; i < 6; i++) { const a = rnd() * 6.283, d = R * rnd() * 0.45, px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d, pr = 6 + rnd() * 8; x.fillStyle = '#3f7a32'; x.beginPath(); x.arc(px, py, pr, 0.35, 6.0); x.lineTo(px, py); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(px - pr * 0.3, py - pr * 0.3, pr * 0.4, 0, 7); x.fill(); } // lily pads
+  if (!dry) for (let i = 0; i < 6; i++) { const a = rnd() * 6.283, d = R * rnd() * 0.45, px = cx + Math.cos(a) * d, py = cy + Math.sin(a) * d, pr = 6 + rnd() * 8; x.fillStyle = '#3f7a32'; x.beginPath(); x.arc(px, py, pr, 0.35, 6.0); x.lineTo(px, py); x.fill(); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(px - pr * 0.3, py - pr * 0.3, pr * 0.4, 0, 7); x.fill(); } // lily pads
   return c;
 }
 function drawPalm(px, py, a, t, s = 1) { // trunk from above with feathery fronds
@@ -4926,14 +4997,14 @@ function drawZone(z) {
       break;
     }
     case 'oasis': {
-      if (z.pond) { ctx.fillStyle = '#6b5a32'; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.92, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r * 0.85); g.addColorStop(0, '#1f5a7a'); g.addColorStop(1, '#3a8aa8'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.82, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.2 + ((t * 0.2 + k / 3) % 1) * 0.55), 0, 7); ctx.stroke(); }
+      if (z.pond && !z.nat) { ctx.fillStyle = '#6b5a32'; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.92, 0, 7); ctx.fill(); const g = ctx.createRadialGradient(z.x, z.y, 0, z.x, z.y, z.r * 0.85); g.addColorStop(0, '#1f5a7a'); g.addColorStop(1, '#3a8aa8'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.82, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.2 + ((t * 0.2 + k / 3) % 1) * 0.55), 0, 7); ctx.stroke(); }
         for (const a of z.palms) { const px = z.x + Math.cos(a) * z.r * 0.85, py = z.y + Math.sin(a) * z.r * 0.85; ctx.strokeStyle = '#4f7a2a'; ctx.lineWidth = 2.5; for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + k * 4 + Math.sin(t + a + k) * 2, py - 16 - Math.abs(k) * -2); ctx.stroke(); } ctx.fillStyle = '#6a3a1a'; ctx.beginPath(); ctx.ellipse(px, py - 16, 2.5, 5, 0, 0, 7); ctx.fill(); }
         ctx.fillStyle = '#3f8a3a'; for (let k = 0; k < 4; k++) { const a = k * 1.7 + z.x, px = z.x + Math.cos(a) * z.r * 0.45, py = z.y + Math.sin(a) * z.r * 0.45; ctx.beginPath(); ctx.arc(px, py, 9, 0.4, 6); ctx.lineTo(px, py); ctx.fill(); }
         break; }
-      if (!z.cv) z.cv = bakeOasis(z); ctx.drawImage(z.cv, z.x - z.cv.width / 2, z.y - z.cv.height / 2);
+      if (!z.cv) z.cv = bakeOasis(z); { const W = Math.ceil(z.r * 2.5); ctx.drawImage(z.cv, z.x - W / 2, z.y - W / 2, W, W); }
       if (LOD_HI) { ctx.save(); ctx.beginPath(); ctx.arc(z.x, z.y, z.r * 0.6, 0, 7); ctx.clip(); for (let k = 0; k < 6; k++) { const a = k * 1.9 + z.x, d = z.r * (0.15 + ((k * 0.37) % 0.4)), gx = z.x + Math.cos(a + t * 0.05) * d, gy = z.y + Math.sin(a + t * 0.05) * d; ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.35 * Math.sin(t * 2.2 + k * 1.7)})`; ctx.beginPath(); ctx.ellipse(gx, gy, 7, 1.6, -0.4, 0, 7); ctx.fill(); }
         ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1.5; for (let k = 0; k < 2; k++) { ctx.beginPath(); ctx.arc(z.x + Math.sin(t * 0.3 + k) * z.r * 0.2, z.y + Math.cos(t * 0.27 + k) * z.r * 0.2, z.r * (0.1 + ((t * 0.12 + k / 2) % 1) * 0.35), 0, 7); ctx.stroke(); } ctx.restore(); }
-      for (const a of z.palms) drawPalm(z.x + Math.cos(a) * z.r * 0.82, z.y + Math.sin(a) * z.r * 0.82, a, t);
+      for (const a of z.palms) drawPalm(z.x + Math.cos(a) * z.r * 0.82, z.y + Math.sin(a) * z.r * 0.82, a, t, z.palmS || 1);
       break;
     }
     case 'lake': {
@@ -8837,6 +8908,13 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '1.4', date: '2026-11-14', title: 'The Great Oasis and drying waters', items: [
+    'The Sand Wyvern now looks like a real wyvern: its wings are its arms, it walks on two legs and its wing-wrists, and it has a long neck, a horned head and a barbed tail',
+    'New: the Great Oasis, a huge lake ringed with palms and grassland far to the west',
+    'Oases and springs can now dry up at any time, leaving sticky cracked mud (no drinking, slow going), and fill again later',
+    'Springs are now scattered all over Solkar, from the Sand Pit to the Ring and the Outskirts, but never near the lava',
+    'Every ecosystem is bigger: the Heart, Shard Forests, shard meadows, scrub, oases, Rebirth groves (with more trees), tar fields and valleys, with natural, wavy edges',
+  ] },
   { v: '1.3', date: '2026-11-14', title: 'Sand Wyverns and a better-looking Solkar', items: [
     'New creature: the Sand Wyvern, an epic, medium-sized subclass of dragon with tough scales and webbed wings that fly a long way. It lives by the lava rivers below the Ring and uses Flight and Fire Blast',
     'The Spire Walker has been redrawn: a faceted mountain on its back, ringed spire legs, real crab pincers and eyes on stalks',
