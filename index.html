@@ -1384,6 +1384,13 @@ Object.assign(AB, {
   wallscurry:  Object.assign({}, AB.scurry, { name: 'Wall Scurry', as: 'scurry' }),
   run:         Object.assign({}, AB.sprint, { name: 'Run', as: 'sprint', desc: 'Runs flat out on its legs: almost double speed for 3s.' }),
   gulp:        Object.assign({}, AB.shield, { name: 'Gulp', as: 'shield', cd: 8, desc: 'Gulps a Tiny or Small creature in front of it whole; its hot body digests it fast.' }),
+  vacuum:      Object.assign({}, AB.shield, { name: 'Vacuum', as: 'shield', cd: 9, desc: 'Sucks in sand, small and light creatures in front of its mouth and gulps them down, then blows the sand out of its shell as a dust cloud.' }),
+  sanderupt:   Object.assign({}, AB.shield, { name: 'Sand Eruption', as: 'shield', cd: 30, desc: 'ELDER: the sand erupts around it, burying a huge area in sand clouds and blinding everything nearby.' }),
+  boulderslam: Object.assign({}, AB.tremor, { name: 'Slam', as: 'tremor', desc: 'Slams the ground with both stone fists: damage, knockback and a short stun.' }),
+  rockthrow:   Object.assign({}, AB.shield, { name: 'Rock Throw', as: 'shield', cd: 5, desc: 'Throws a heavy rock that hits hard and stuns.' }),
+  clawslam:    Object.assign({}, AB.tremor, { name: 'Claw Slam', as: 'tremor', desc: 'Slams both giant claws down: heavy damage, knockback, a stun and bleeding.' }),
+  snatch:      Object.assign({}, AB.shield, { name: 'Snatch', as: 'shield', cd: 9, desc: 'Catches a Tiny or Small creature in its claws and crushes it, crippling it.' }),
+  rocktoss:    Object.assign({}, AB.shield, { name: 'Rock Toss', as: 'shield', cd: 12, desc: 'Tears a boulder off its back and tosses it: huge damage and a long stun.' }),
   abduct:      Object.assign({}, AB.shield, { name: 'Abduct', as: 'shield', cd: 10, desc: 'While floating, swallows and digests a Tiny or Small creature beneath it.' }),
   float:       Object.assign({}, AB.shield, { name: 'Float', as: 'shield', cd: 30, desc: 'Fills its bell and stays aloft for 2 minutes, even when still.' }),
   bloodtongue: Object.assign({}, AB.tonguesnatch, { name: 'Blood Tongue', as: 'tonguesnatch', cd: 9, desc: 'Launches its tongue at prey, paralysing it and drinking its blood.' }),
@@ -1403,7 +1410,7 @@ Object.assign(AB, {
   dive:        Object.assign({}, AB.burrow, { name: 'Dive', as: 'burrow', desc: 'Dives under the lava (or the sand): unseen and untouchable for 2s.' }),
   sparkspit:   Object.assign({}, AB.acid, { name: 'Spark Spit', as: 'acid', desc: 'Spits a short burst of sparks. Several sparks spitting together look like one big predator and scare hunters off.' }),
 });
-Object.assign(DIETS, { blood: { name: 'Blood-drinker', eats: [] }, scavomni: { name: 'Scavenger (meat & plants)', eats: ['meat', 'plant'] }, carrion: { name: 'Carrion-eater', eats: ['meat'] }, lavaeater: { name: 'Lava pebbles & meat', eats: ['rock', 'meat'] }, insectivore: { name: 'Insect-eater', eats: ['meat'] }, herbinsect: { name: 'Herbivore & insect-eater', eats: ['plant', 'meat'] }, bonescav: { name: 'Scavenger (bones & carrion)', eats: ['meat'] } });
+Object.assign(DIETS, { blood: { name: 'Blood-drinker', eats: [] }, scavomni: { name: 'Scavenger (meat & plants)', eats: ['meat', 'plant'] }, carrion: { name: 'Carrion-eater', eats: ['meat'] }, lavaeater: { name: 'Lava pebbles & meat', eats: ['rock', 'meat'] }, insectivore: { name: 'Insect-eater', eats: ['meat'] }, herbinsect: { name: 'Herbivore & insect-eater', eats: ['plant', 'meat'] }, bonescav: { name: 'Scavenger (bones & carrion)', eats: ['meat'] }, lithovore: { name: 'Rock-eater', eats: ['rock'] }, shardeater: { name: 'Shards, rocks & meat', eats: ['rock', 'meat'] } });
 const CUSTOM_CREATURES = {
   duneskink: { name: 'Dune Gecko', size: 13, ability: 'echoloc', body: ['wallscurry', 'Wall Scurry', 'its sticky toes', 2], diet: 'insectivore', behavior: 'grazer', home: 'Rock walls and dunes (climbs walls)',
     lore: 'A small dune-adapted gecko that runs up rock walls. Its ears pop out when it echolocates, like all its dune relatives, and rock scales cover it from head to tail.',
@@ -1592,6 +1599,15 @@ function applyCreatureMods() {
 //  [id, name, rarity, size, skill, body skill, diet, behaviour, built-in adaptations, home, underground?, look, story]
 // =====================================================================
 const DESERT_ROSTER = [
+  ['archelidite', 'Archelidite', 'rare', 46, 'vacuum', ['dive', 'Dive', 'its large lungs', 1], 'carnivore', 'predator', ['armor', 'heat'], 'The open sand of the Sand Pit, where the Duskreapers drift', false,
+    { sp: 'galapagostortoise', hue: 32, sat: 26, lig: 50, hue2: 28, rocky: true, turtleBody: true },
+    'A rare, huge turtle whose favourite meal is Duskreapers. It vacuums sand, small creatures and anything light in front of its mouth and gulps them down, then blows the sand back out through holes in its shell as a great dust cloud. Its large lungs let it dive deep into the sand, its slow metabolism needs little food and water, the heat barely bothers it and falling glass bounces off its hard shell. When it holds still it looks just like a rock. As an Elder it can make the sand erupt and bury a huge area in sand clouds.'],
+  ['bouldron', 'Bouldron', 'rare', 40, 'boulderslam', ['rockthrow', 'Rock Throw', 'its stone arms', 2], 'lithovore', 'territorial', ['armor'], 'The rocky mountains of the Ring', false,
+    { sp: 'silverbackgorilla', hue: 30, sat: 8, lig: 46, hue2: 30, rocky: true, dull: true },
+    'A walking boulder: a big rock golem that eats rocks and loves to sleep. Its rock body shrugs off blows, and it is slow but sturdy. It slams the ground with its stone fists and throws rocks at anything that wakes it. Leave it still for a moment and it falls asleep, healing as it snores.'],
+  ['spirewalker', 'Spire Walker', 'epic', 64, 'clawslam', ['snatch', 'Snatch', 'its great claws', 2], 'shardeater', 'territorial', ['armor'], 'Under the inner walls of the Ring, where spikes grow out of the Sand Pit', false,
+    { crab: true, spire: true, hue: 24, sat: 32, lig: 36, hue2: 22 },
+    'A ginormous crab that carries a whole mountain on its back and walks on six earthy, spire-shaped legs. It lives by the inner walls of the Ring, where spikes form at random, and when it stands still it looks exactly like one of them. It eats shards and rocks, and meat when it can get it. Its shell is incredibly hard, it is very tanky and its slow metabolism lets it wait for days. It slams with its claws, snatches small prey and crushes it, crippling it, and tosses rocks.'],
   ['magmaw', 'Magmaw', 'rare', 42, 'gulp', ['dive', 'Dive', 'its bigger lungs', 1], 'lavaeater', 'predator', ['lava'], "Lava rivers and lakes of the Devil's Halo", false,
     { sp: 'greatwhiteshark', hue: 14, sat: 30, lig: 16, hue2: 24 },
     'A large lava catfish that gulps its prey whole; its favourite food is Sparks. Its lava blood makes it immune to heat. It is an agile swimmer that can swim up the lava streams, and its bigger lungs let it dive for longer and recover stamina faster. On land it is very, very slow, and it dies if it stays out of the lava too long. Its hot body digests what it swallows quickly.'],
@@ -1600,7 +1616,7 @@ const DESERT_ROSTER = [
     'A relative of the Ceble that lives among the bones and tar pits. When it is older it wears a skull as its shell, and when it holds still it looks exactly like an old skull lying in the tar.'],
   ['duskreaper', 'Duskreaper', 'epic', 40, 'abduct', ['float', 'Float', 'its gas-filled bell', 1], 'carnivore', 'predator', [], 'Open sand where the dust clouds drift', false,
     { jelly: true, hue: 34, sat: 30, lig: 74 },
-    'A large, translucent jellyfish of the air that drifts like a dust cloud. Its tentacles cannot be seen unless it moves. It is so light that flying costs it nothing, but it has little health. Light passes almost straight through it, so hunters rarely notice it, and inside a dust cloud it vanishes completely. While floating it can swallow and digest Tiny and Small creatures beneath it. Float keeps it aloft for 2 minutes.'],
+    'A large living dust cloud that drifts over the open sand. Its dusty tendrils cannot be seen unless it moves. It is so light that flying costs it nothing, but it has little health. Light passes almost straight through it, so hunters rarely notice it, and inside a dust cloud it vanishes completely. While floating it can swallow and digest Tiny and Small creatures beneath it. Float keeps it aloft for 2 minutes.'],
   ['nightjackal', 'Night Jackal', 'common', 15, 'dash', ['howl', 'Howl', 'its pack', 2], 'carrion', 'skittish', [], 'Caves by day; the open Outskirts at night', false,
     { sp: 'africanwilddog', hue: 0, sat: 0, lig: 7, hue2: 0 },
     'Small, pitch-black scavengers that live in packs of three or four. They hide in caves by day and come out at night to feed on corpses, which they can smell from far away.'],
@@ -1693,6 +1709,9 @@ const DESERT_EXTRA = {
   magmaw: { env: 'halo', growAdapts: { 3: 'armor' }, tempMax: 120, tempMin: 30, lavaDweller: true, crystalWeak: true, bigLungs: true, lavaSwimmer: true, landSlow: true, favPrey: 'spark', glow: 'rgba(255,110,30,A)', deco: 'magmaw', hpK: 1.3, mv: { climb: false, swim: true, fly: false } },
   skullceble: { env: 'tar', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, smell: true, shellUser: true, skullShell: true, mimic: 'skull', hp: 62, mv: { climb: false, swim: false, fly: false },
     stages: { 1: { look: { crab: true, hue: 30, sat: 8, lig: 86, hue2: 30 } }, 2: { look: { crab: true, hue: 26, sat: 22, lig: 26, hue2: 26 } } } },
+  archelidite: { env: 'pit', growAdapts: { 3: 'water' }, tempMax: 66, tempMin: 6, ult: 'sanderupt', favPrey: 'duskreaper', bigLungs: true, slowMeta: true, hardShell: 0.7, mimic: 'rock', hpK: 1.4, spdK: 0.6, mv: { climb: false, swim: false, fly: false } },
+  bouldron: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 58, tempMin: 2, sleepy: true, hardShell: 0.75, deco: 'bouldron', hpK: 1.5, spdK: 0.7, mv: { climb: true, swim: false, fly: false } },
+  spirewalker: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 60, tempMin: 2, ringWall: true, ult: 'rocktoss', slowMeta: true, hardShell: 0.5, hpK: 2.4, spdK: 0.5, mv: { climb: false, swim: false, fly: false } },
   duskreaper: { env: 'pit', growAdapts: { 2: 'heat', 4: 'night' }, tempMax: 58, tempMin: 6, featherweight: true, translucent: true, hpK: 0.6, spdK: 0.75, mv: { climb: false, swim: false, fly: true } },
   nightjackal: { env: 'out', growAdapts: { 2: 'night', 3: 'ears' }, tempMax: 46, tempMin: 2, smell: true, nocturnal: true, packSize: 4 },
   bloodtongue: { env: 'out', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, ult: 'defcurl', bloodDrinker: true, sharpClaws: true, scaleArmor: true, curlDrain: true, deco: 'bloodtongue' },
@@ -1708,13 +1727,13 @@ const DESERT_EXTRA = {
     stages: { 1: { look: { sp: 'greatwhiteshark', hue: 52, sat: 100, lig: 60, hue2: 48 } }, 2: { look: { sp: 'greatwhiteshark', hue: 36, sat: 100, lig: 55, hue2: 28 } } } },
 }; // environment, body temperature limits (°C), traits and life stages // environment, body temperature limits (°C) and traits
 const STARTER_IDS = ['sandskink', 'ceble', 'sandfly', 'spark'];
-const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
+const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
 const DEFAULT_ID = STARTER_IDS[0];
 function applyDesign(d, m) { // give a creature a hand-made look (used by the desert roster)
   const L = d.look, k = m.look; delete L.mut; delete L.sig; delete L.an; L.rainbow = false;
   if (k.sp) { const S = SPECIES[k.sp]; L.sp = k.sp; L.feats = S.feats.concat(k.extraFeats || []); L.spf = Object.assign({}, S.f); L.theme = { k: 'animal', s: S.tpl }; L.humanoid = S.arch === 'humanoid'; L.body = 7; L.wings = 0; L.heads = S.f.heads || 1; L.noMark = S.pat < 0; if (S.pat >= 0) { L.pattern = S.pat; L.markCol = S.mark || 'dark'; } }
   else { delete L.sp; delete L.feats; delete L.spf; L.theme = null; L.humanoid = false; if (k.arch === 'lizard') L.body = 1; }
-  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly']) if (k[f] !== undefined) L[f] = k[f];
+  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody']) if (k[f] !== undefined) L[f] = k[f];
   if (k.hue2 === undefined) L.hue2 = L.hue; L.trait = null; L.myth = null; d._mv = null;
 }
 (function buildDesert() {
@@ -1832,8 +1851,8 @@ const AB_COL = { mutagen: '#9dff3a', splice: '#9dff3a', regrow: '#9dff3a', blood
 Object.assign(CAST_KIND, { hide: 'vanish', mothercall: 'roar', zigzag: 'dash', sprint: 'dash', pounce: 'dash', stalk: 'vanish', maul: 'chomp', venombite: 'chomp', constrict: 'spin', deathroll: 'spin', snap: 'chomp', kick: 'slam', talondive: 'dash', swoop: 'vanish', howl: 'roar', sting: 'lash', curl: 'glow', stampede: 'dash', chestbeat: 'roar', trumpet: 'roar', spray: 'breath', ink: 'vanish', shock: 'spin', camo: 'vanish', tailshed: 'vanish', toxin: 'glow', breach: 'dash', leap: 'dash', spit: 'breath', dig: 'vanish' });
 Object.assign(AB_COL, { hide: '#9aae6a', mothercall: '#ffe7a8', zigzag: '#ffffff', sprint: '#fff2c8', pounce: '#ffd27a', stalk: '#5a6a3a', maul: '#ff5a4a', venombite: '#b6ff4a', constrict: '#c8a85a', deathroll: '#5ab0e0', snap: '#ff4a5a', kick: '#e8d6b0', talondive: '#ffe08a', swoop: '#d8d0ff', howl: '#cfd8ff', sting: '#e8ff7a', curl: '#c8b090', stampede: '#d8b07a', chestbeat: '#ffb05a', trumpet: '#ffd77a', spray: '#c8d86a', ink: '#3a2a4a', shock: '#9fe3ff', camo: '#7ab05a', tailshed: '#c8b88a', toxin: '#b6ff4a', breach: '#9fe3ff', leap: '#e8d6b0', spit: '#e8e8c8', dig: '#9a7a5a' });
 // the new creature skills borrow their colour and cast style from the skill they're built on
-Object.assign(AB_COL, { gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
-Object.assign(CAST_KIND, { gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
+Object.assign(AB_COL, { vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
+Object.assign(CAST_KIND, { vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
 function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${clamp(a, 0, 1)})`; }
 function drawFormInner(c, form, L, r, t) { // inside body clip
   if (form === 'eclipse') { c.fillStyle = 'rgba(12,0,24,.72)'; c.fillRect(-r * 2.5, -r * 2, r * 5, r * 4); }
@@ -3808,6 +3827,7 @@ function spawnWild(natives, fixedLvl = 0) {
   if (G.open && !fixedLvl) { const nat = nativesOf(biomeAt(x, y)); const w2 = nat.map(n => (n.behavior === 'grazer' ? 3 : n.behavior === 'territorial' ? 1.5 : 1.2) * RARITY[n.rarity || 'common'].w); let t2 = w2.reduce((a, b) => a + b, 0) * Math.random(); def = nat[0]; for (let i = 0; i < nat.length; i++) { t2 -= w2[i]; if (t2 <= 0) { def = nat[i]; break; } } }
   const lvl = fixedLvl || (Math.random() < 0.5 ? 1 : Math.random() < 0.6 ? 2 : Math.random() < 0.7 ? 3 : 4);
   const ent = newEntity(def, x, y, lvl); if (!ent) return;
+  if (G.sol && def.ringWall) { const g = G.sol, a = Math.random() * 6.283, d = g.ringIn - 150 - Math.random() * 300; ent.x = g.c + Math.cos(a) * d; ent.y = g.c + Math.sin(a) * d; }
   if (G.sol && def.lavaDweller && G.lava.length) { const l = pick(G.lava); ent.x = l.x; ent.y = l.y; G.creatures.push(ent); return; }
   if (G.sol && def.packSize && !fixedLvl && G.creatures.filter(c => c.alive && c.def === def).length < 24) { const n = 2 + (Math.random() < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) { const m = newEntity(def, ent.x + rand(-140, 140), ent.y + rand(-140, 140), Math.max(1, lvl - (Math.random() < 0.5 ? 1 : 0))); if (m) G.creatures.push(m); } } // packs of three or four
   if (G.under && ugNative(def) && Math.random() < 0.7 && G.creatures.reduce((n, o) => n + (o.ug && o.alive ? 1 : 0), 0) < G.creatures.length * 0.3) { const s = ugRandomSpot(); ent.x = s.x; ent.y = s.y; ent.ug = true; } // cave and burrow natives live underground
@@ -4086,7 +4106,7 @@ function buildSolkar(wr) {
   // rebirth trees: groves of enormous trees that die back and rebloom with the weather
   g.groves = []; for (let i = 0; i < Math.min(14, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (520 + wr() * 380) * Math.max(1, S * 0.45), s = outSpot(gr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: gr, health: 0.6 + wr() * 0.4, trees: [] }; g.groves.push(v); Z.push({ x: s[0], y: s[1], r: gr, k: 'rebirth', grove: v });
     for (let k = 0; k < 3 + (wr() * 4 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * gr * 0.75, tr = (130 + wr() * 110) * Math.max(1, S * 0.35), x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d; if (O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + tr * 0.9)) continue; const t = { x, y, r: tr, k: 'rtree', seed: (wr() * 1e6) | 0, grove: v }; O.push(t); v.trees.push(t); } }
-  g.dust = []; for (let i = 0; i < Math.min(40, Math.round(14 * CNT / 12.46 + 6)); i++) { const a = wr() * 6.283, d = g.heart + 400 + wr() * (WORLD * 0.6), x = clamp(g.c + Math.cos(a) * d, 600, WORLD - 600), y = clamp(g.c + Math.sin(a) * d, 600, WORLD - 600); if (solDist(x, y) > g.ringIn && solDist(x, y) < g.ringOut) continue; g.dust.push({ x, y, r: 500 + wr() * 700, vx: (wr() - 0.5) * 40, vy: (wr() - 0.5) * 40, seed: (wr() * 1e6) | 0 }); }
+  g.dust = []; for (let i = 0; i < Math.min(40, Math.round(14 * CNT / 12.46 + 6)); i++) { const a = wr() * 6.283, d = g.heart + 400 + wr() * (WORLD * 0.6), x = clamp(g.c + Math.cos(a) * d, 600, WORLD - 600), y = clamp(g.c + Math.sin(a) * d, 600, WORLD - 600); if (solDist(x, y) > g.ringIn && solDist(x, y) < g.ringOut) continue; const big = wr() < 0.45, drift = wr() < 0.5; g.dust.push({ x, y, r: big ? 700 + wr() * 900 : 180 + wr() * 300, vx: drift ? (wr() - 0.5) * 50 : 0, vy: drift ? (wr() - 0.5) * 50 : 0, seed: (wr() * 1e6) | 0 }); }
   // bones & tar: black tar pits full of old bones and skulls
   g.tars = []; for (let i = 0; i < Math.min(10, Math.round(4 * CNT / 12.46 + 2)); i++) { const tr = (600 + wr() * 400) * Math.max(1, S * 0.4), s = outSpot(tr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: tr }; g.tars.push(v); Z.push({ x: s[0], y: s[1], r: tr, k: 'tarfield', seed: (wr() * 1e6) | 0 });
     for (let k = 0; k < 5 + (wr() * 4 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.75; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 70 + wr() * 120, k: 'tar', seed: (wr() * 1e6) | 0 }); }
@@ -4309,6 +4329,7 @@ function buildMigration(def) {
   if (def.lavaDweller && G.rivers && G.rivers.length) { const r0 = mulberry32(hashStr(def.id) ^ (G.cfg.seed || 7)), riv = G.rivers.filter(r => r.length > 8), R = riv[(r0() * riv.length) | 0] || G.rivers[0], pts = [];
     for (let k = 0; k < 5; k++) { const q = R[Math.min(R.length - 1, 3 + Math.floor(k / 4 * (R.length - 4)))]; pts.push({ x: q.x, y: q.y, k: k % 2 ? 'food' : 'home', name: k % 2 ? 'a pebble-rich lava pool' : 'a warm stretch of the lava river' }); }
     return { pts, i: 0, t: MIG_STAY * (0.4 + r0() * 0.5) }; }
+  if (def.ringWall && G.sol) { const g = G.sol, r0 = mulberry32(hashStr(def.id) ^ (G.cfg.seed || 7)), a0 = r0() * 6.283, pts = []; for (let k = 0; k < 5; k++) { const a = a0 + k * 0.35, d = g.ringIn - 220; pts.push({ x: g.c + Math.cos(a) * d, y: g.c + Math.sin(a) * d, k: k % 2 ? 'food' : 'home', name: k % 2 ? 'a field of shards under the Ring wall' : 'the spikes under the Ring wall' }); } return { pts, i: 0, t: MIG_STAY * (0.4 + r0() * 0.5) }; }
   const g = G.sol, envRegion = { tar: 'tar', rebirth: 'rebirth', heart: 'heart', pit: 'pit', ring: 'ring', halo: 'halo', out: 'out', forest: 'out', oasis: 'out', under: 'out', sky: 'ring', unknown: 'out' }[def.env || 'unknown'] || 'out', r = mulberry32(hashStr(def.id) ^ (G.cfg.seed || 7));
   let anchor = null; for (let k = 0; k < 80 && !anchor; k++) { const x = 300 + r() * (WORLD - 600), y = 300 + r() * (WORLD - 600); if (solRegion(x, y) === envRegion && !inObstacle(x, y, 60)) anchor = { x, y }; } anchor = anchor || { x: g.c + g.ringOut + 600, y: g.c };
   const near = (list, n) => list.map(o => [o, Math.hypot(o.x - anchor.x, o.y - anchor.y)]).filter(a => a[1] < 4200 * Math.max(1, G.sol.S)).sort((a, b) => a[1] - b[1]).slice(0, n).map(a => a[0]);
@@ -4465,6 +4486,7 @@ function drawTongue(e) { // a sticky pink tongue shooting out to the prey and sn
   ctx.strokeStyle = '#e8708a'; ctx.lineWidth = Math.max(1, e.r * 0.1); ctx.stroke(); ctx.fillStyle = '#d04a6a'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(3, e.r * 0.2), 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(ex - 1, ey - 1, Math.max(1, e.r * 0.06), 0, 7); ctx.fill(); }
 function drawDecoOver(e) {
   const k = e.def.deco; if (!k) return; const { r, a, at } = decoFrame(e);
+  if (k === 'bouldron') { const R = solRng(e.id * 7 + 3); for (let i = 0; i < 5; i++) { const [x, y] = at(-0.3 + R() * 0.6, (R() - 0.5) * 0.8); drawRockChunk(x, y, r * (0.14 + R() * 0.1), e.id * 5 + i, '#8a8478', '#3a3630', false); } drawZzz(e); }
   if (k === 'bloodtongue') drawBloodtongue(e);
   if (k === 'magmaw') { const t = G.t + e.id; ctx.strokeStyle = '#ff9a40'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, r * 0.03); for (const sg of [-1, 1]) for (const j of [0, 1]) { const [x0, y0] = at(0.85, sg * (0.1 + j * 0.08)); ctx.beginPath(); ctx.moveTo(x0, y0); for (let i = 1; i <= 6; i++) { const u = i / 6, [x, y] = at(0.85 + u * (0.5 - j * 0.15), sg * (0.1 + j * 0.08 + u * 0.35) + Math.sin(t * 4 + u * 4) * 0.04); ctx.lineTo(x, y); } ctx.stroke(); } } // long catfish whiskers
   if (k === 'sailhunter') { const bare = e.quills === 0; if (!bare) { for (let i = 0; i < 12; i++) { const u = i / 11, s = i % 2 ? 1 : -1, [x0, y0] = at(0.35 - u * 0.85, s * 0.18), [x1, y1] = at(0.25 - u * 0.85 - 0.18, s * 0.42); ctx.strokeStyle = '#a89878'; ctx.lineWidth = Math.max(1, r * 0.04); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); }
@@ -4486,6 +4508,8 @@ function drawTadpole(e, L) { // a round grey head-body and a long wriggling tail
   for (const s of [-1, 1]) { ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(r * 0.3, s * r * 0.22, r * 0.09, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.beginPath(); ctx.arc(r * 0.32, s * r * 0.2, r * 0.03, 0, 7); ctx.fill(); }
   ctx.restore(); }
 function drawMimic(e) {
+  if (e.def.look.turtleBody && !(e.def.mimic && e.stillT > 1.2)) { drawArchelidite(e, e.def.look); return true; }
+  if (e.def.look.spire) { if (e.stillT > 1.2) drawSpireMimic(e); else drawSpireWalker(e, e.def.look); return true; }
   { const sd = stageDef(e); if (sd && sd.look.tadpole) { drawTadpole(e, sd.look); return true; } if (sd && sd.look.jelly) { drawJelly(e, sd.look); return true; } }
   const m = e.def.mimic; if (!m || !(e.stillT > 1.2)) return false; const r = e.r, a = e.ang;
   if (m === 'rock') drawRockChunk(e.x, e.y, r * 0.95, e.id * 97, '#9a8a72', '#3a3026', true);
@@ -4512,6 +4536,10 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   if (!ult && (e.cdAb > 0)) return base(e, ult);
   if (a === 'gulp') { let best = null, bd = (e.r * 1.9) ** 2; const fx = Math.cos(e.ang), fy = Math.sin(e.ang); for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy; if (d < bd && dx * fx + dy * fy > 0) { bd = d; best = o; } }
     if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing small in reach', '#ffcf8a'); return; } best.swallowed = true; kill(best, e); e.digest = 3; e.cdAb = AB.gulp.cd; if (e.food != null) e.food = Math.min(100, e.food + (best.def.id === e.def.favPrey ? 50 : 30)); if (e === G.player) banner('🔥 You gulped a ' + best.def.name + ' whole!', '#ff9a50'); return; }
+  if (a === 'vacuum') { e.vacT = 2.2; e.cast = { a, t: 0, d: 0.6 }; e.cdAb = AB.vacuum.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'VACUUM!', '#e0c890'); return; }
+  if (a === 'sanderupt') { if (e.cdUlt > 0) return; if (e.lvl < 4) { if (e === G.player) banner('Sand Eruption unlocks when you grow into an Elder.', '#ffcf8a'); return; } e.cast = { a, t: 0, d: 0.6 }; sandEruption(e); e.cdUlt = AB.sanderupt.cd; return; }
+  if (a === 'rockthrow' || a === 'rocktoss') { if (ult && e.cdUlt > 0) return; e.cast = { a, t: 0, d: 0.6 }; rockThrow(e, a === 'rocktoss'); if (ult) e.cdUlt = AB[a].cd; else e.cdAb = AB[a].cd; return; }
+  if (a === 'snatch') { e.cast = { a, t: 0, d: 0.6 }; if (snatch(e)) e.cdAb = AB.snatch.cd; return; }
   if (a === 'abduct') { if (abduct(e)) e.cdAb = AB.abduct.cd; return; }
   if (a === 'float') { e.floatT = 120; e.cdAb = AB.float.cd; if (e === G.player) banner('🎐 You float on the hot air for 2 minutes.', '#e8d8b8'); return; }
   if (a === 'bloodtongue') { startDrink(e); e.cdAb = AB.bloodtongue.cd; return; }
@@ -4526,6 +4554,7 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   const r = base(e, ult);
   if (a === 'dive' && e.def.bigLungs && e.fx.burrow > 0) e.fx.burrow *= 2; // bigger lungs: a longer dive
   if (a === 'bastion') e.bastionT = 4;
+  if (a === 'clawslam') for (const o of G.creatures) if (o !== e && o.alive && !allied(o, e) && d2(o, e) < (e.r + o.r + 120) ** 2) o.bleed = Math.max(o.bleed || 0, 3);
   if (a === 'clawswipe') for (const o of G.creatures) if (o !== e && o.alive && !allied(o, e) && d2(o, e) < (e.r + o.r + 70) ** 2) o.bleed = Math.max(o.bleed || 0, 4);
   if (a === 'tonguegrab') { let best = null, bd = 340 * 340; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug) continue; const d = d2(o, e); if (d < bd) { bd = d; best = o; } } e.tongue = { t: 0, tgt: best, x: e.x + Math.cos(e.ang) * 300, y: e.y + Math.sin(e.ang) * 300 }; }
   if (a === 'sandscreen') e.swipeT = 0.7;
@@ -4622,23 +4651,76 @@ function drawBigMap(p) {
   ctx.font = '13px system-ui'; lab('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26, '#ddd'); ctx.restore();
 }
 // =====================================================================
+//  ARCHELIDITES, BOULDRONS AND SPIRE WALKERS
+// =====================================================================
+function addDustCloud(x, y, r, life) { const g = G.sol; if (!g) return; g.dust = g.dust || []; g.dust.push({ x, y, r, vx: 0, vy: 0, seed: (Math.random() * 1e6) | 0, life, max: life }); }
+function frontCone(e, o, range, cos) { const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy); return d < range && (dx * Math.cos(e.ang) + dy * Math.sin(e.ang)) / (d || 1) > cos; }
+// ---- Archelidite: a giant turtle that vacuums up sand, light creatures and Duskreapers, and blows the sand out of its shell
+function updateVacuum(e, dt) { if (!(e.vacT > 0)) return; e.vacT -= dt; const mx = e.x + Math.cos(e.ang) * e.r * 0.9, my = e.y + Math.sin(e.ang) * e.r * 0.9;
+  for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || !frontCone(e, o, 460 + e.r, 0.6)) continue; const light = o.def.size < 22 || o.def.featherweight, dx = mx - o.x, dy = my - o.y, d = Math.hypot(dx, dy) || 1, pull = light ? 300 : 50;
+    o.x += dx / d * pull * dt; o.y += dy / d * pull * dt; if (light && d < e.r * 0.6 + o.r) { o.swallowed = true; kill(o, e); e.digest = 5; if (e.food != null) e.food = Math.min(100, e.food + (o.def.id === e.def.favPrey ? 55 : 30)); if (e === G.player) banner('🌀 You vacuumed up a ' + o.def.name + '!', '#e0c890'); } }
+  if (Math.random() < dt * 30) { const a = e.ang + (Math.random() - 0.5) * 1.1, d = 120 + Math.random() * 320; G.parts.push({ x: mx + Math.cos(a) * d, y: my + Math.sin(a) * d, vx: -Math.cos(a) * 420, vy: -Math.sin(a) * 420, life: d / 420, c: 'rgba(214,186,140,.7)', s: 3 + Math.random() * 4 }); }
+  if (Math.random() < dt * 14) G.parts.push({ x: e.x - Math.cos(e.ang) * e.r * 0.2, y: e.y - Math.sin(e.ang) * e.r * 0.2, vx: (Math.random() - 0.5) * 120 - Math.cos(e.ang) * 90, vy: (Math.random() - 0.5) * 120 - Math.sin(e.ang) * 90, life: 1.2, c: 'rgba(214,186,140,.55)', s: 8 + Math.random() * 12 }); // sand spat out of the shell
+  if (e.vacT <= 0) addDustCloud(e.x - Math.cos(e.ang) * e.r * 1.5, e.y - Math.sin(e.ang) * e.r * 1.5, 380 + e.r * 3, 40); }
+function sandEruption(e) { addDustCloud(e.x, e.y, 1100, 50); for (const o of G.creatures) if (o !== e && o.alive && !allied(o, e) && d2(o, e) < 650 * 650) { o.fx.blind = Math.max(o.fx.blind || 0, 3); } for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, sp = 200 + Math.random() * 500; G.parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.4, c: 'rgba(214,186,140,.7)', s: 8 + Math.random() * 16 }); }
+  if (e === G.player) banner('🌪️ Sand Eruption! You bury the area in a huge sand cloud.', '#e0c890'); }
+// ---- Bouldron: a walking boulder that throws rocks and loves to sleep
+function rockThrow(e, big) { const fx = Math.cos(e.ang), fy = Math.sin(e.ang); G.proj.push({ ug: e.ug || false, x: e.x + fx * e.r, y: e.y + fy * e.r, vx: fx * 560, vy: fy * 560, dmg: e.dmg * (big ? 2 : 1.5), owner: e, life: 0.85, c: '#8a7a62', r: big ? 22 : 15, rock: true }); }
+function drawRockProj(p) { drawRockChunk(p.x, p.y, p.r, (p.x * 3) | 0, '#9a8a72', '#3a3026', true); }
+function sleepyStep(e, dt) { if (!e.def.sleepy) return; e.asleep = (e.stillT || 0) > 3; if (e.asleep) { e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.025 * dt); if (e.food != null) { e.food += 0.18 * dt; e.water += 0.25 * dt; } } }
+function drawZzz(e) { if (!e.asleep) return; ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.font = `bold ${Math.max(12, e.r * 0.4)}px system-ui`; for (let i = 0; i < 3; i++) { const k = (G.t * 0.5 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.fillText('z', e.x + e.r * (0.4 + k * 0.6), e.y - e.r * (0.6 + k * 1.2)); } ctx.globalAlpha = 1; }
+// ---- Spire Walker: a ginormous crab with a mountain on its back and six spire legs
+function snatch(e) { let best = null, bd = (e.r + 220) ** 2; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const d = d2(o, e); if (d < bd && frontCone(e, o, e.r + 220, 0.3)) { bd = d; best = o; } }
+  if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'no small prey in reach', '#ccc'); return false; } best.fx.stun = Math.max(best.fx.stun || 0, 2.5); best.fx.slow = Math.max(best.fx.slow || 0, 10); best.crippled = 10; hurt(best, e.dmg * 1.4, e); best.x = e.x + Math.cos(e.ang) * e.r * 1.05; best.y = e.y + Math.sin(e.ang) * e.r * 1.05;
+  if (e === G.player) floatText(e.x, e.y - e.r, 'crushed and crippled!', '#ffb36a'); return true; }
+function drawSpireWalker(e, L) {
+  const r = e.r, a = e.ang, t = (e.animT || G.t) * 3, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 30), ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
+  ctx.fillStyle = 'rgba(30,15,6,.35)'; ctx.beginPath(); ctx.ellipse(e.x + r * 0.2, e.y + r * 0.28, r * 1.3, r * 1.1, a, 0, 7); ctx.fill();
+  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const ph = Math.sin(t + i * 2.1 + (s > 0 ? Math.PI : 0)) * 0.12 * mv, [x0, y0] = at(0.3 - i * 0.32, s * 0.45), [x1, y1] = at(0.38 - i * 0.36 + ph, s * 1.05), [x2, y2] = at(0.2 - i * 0.36 + ph * 1.5, s * 1.55);
+    for (const [ax, ay, bx, by, w] of [[x0, y0, x1, y1, 0.16], [x1, y1, x2, y2, 0.11]]) { const dx = bx - ax, dy = by - ay, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl * r * w, ny = dx / dl * r * w; ctx.fillStyle = '#6a4630'; ctx.beginPath(); ctx.moveTo(ax + nx, ay + ny); ctx.lineTo(bx, by); ctx.lineTo(ax - nx, ay - ny); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(30,15,8,.5)'; ctx.lineWidth = Math.max(1, r * 0.02); ctx.stroke(); ctx.fillStyle = 'rgba(200,150,110,.25)'; ctx.beginPath(); ctx.moveTo(ax + nx, ay + ny); ctx.lineTo(bx, by); ctx.lineTo(ax, ay); ctx.closePath(); ctx.fill(); } } // six spire-shaped legs
+  for (const s of [-1, 1]) { const [cx, cy] = at(1.0, s * 0.42), snap = e.cast ? 0.1 : 0.35; ctx.fillStyle = '#7a5038'; ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.32, r * 0.2, a, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(30,15,8,.5)'; ctx.stroke();
+    for (const j of [-1, 1]) { const [px, py] = at(1.3, s * 0.42 + j * snap * 0.4); ctx.fillStyle = '#5a3828'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.lineTo(cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.1); ctx.fill(); } } // two heavy claws
+  drawRockChunk(e.x, e.y, r * 0.88, e.id * 31 + 7, '#a0704a', '#4a2a18', true); // the mountain on its back
+  const R = solRng(e.id * 13 + 5); for (let i = 0; i < 7; i++) { const q = R() * 6.283, d = R() * r * 0.45, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, h = r * (0.25 + R() * 0.3); ctx.fillStyle = i % 2 ? '#8a5a3a' : '#6a4028'; ctx.beginPath(); ctx.moveTo(x - h * 0.3, y); ctx.lineTo(x - h * 0.15, y - h); ctx.lineTo(x + h * 0.3, y); ctx.closePath(); ctx.fill(); }
+  for (const s of [-1, 1]) { const [ex, ey] = at(0.78, s * 0.16); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, r * 0.05), 0, 7); ctx.fill(); }
+}
+// ---- the Archelidite's body: a huge domed turtle with vents in its shell
+function drawArchelidite(e, L) {
+  const r = e.r, a = e.ang, t = G.t * 3 + e.id, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 20), ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], vac = e.vacT > 0;
+  const skin = `hsl(${L.hue},${L.sat}%,${L.lig - 6}%)`, dk = `hsl(${L.hue},${L.sat}%,${L.lig - 24}%)`, shell = `hsl(${L.hue},${L.sat + 6}%,${L.lig}%)`;
+  ctx.fillStyle = 'rgba(30,15,6,.3)'; ctx.beginPath(); ctx.ellipse(e.x + r * 0.15, e.y + r * 0.2, r * 1.05, r * 0.9, a, 0, 7); ctx.fill();
+  for (const [f, s, ph] of [[0.5, 1, 0], [0.5, -1, Math.PI], [-0.5, 1, Math.PI], [-0.5, -1, 0]]) { const sw = Math.sin(t + ph) * 0.12 * mv, [x, y] = at(f + sw, s * 0.82); ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(x, y, r * 0.26, r * 0.16, a + s * (f > 0 ? 0.5 : -0.5), 0, 7); ctx.fill(); ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1, r * 0.02); ctx.stroke(); } // four stumpy legs
+  const [hx, hy] = at(0.98, 0); ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.3, r * 0.24, a, 0, 7); ctx.fill(); ctx.strokeStyle = dk; ctx.stroke(); // head
+  const [mx, my] = at(1.24, 0); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.ellipse(mx, my, r * (vac ? 0.08 : 0.04), r * (vac ? 0.16 : 0.12), a, 0, 7); ctx.fill(); // mouth: gapes wide while vacuuming
+  for (const s of [-1, 1]) { const [ex, ey] = at(1.06, s * 0.14); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(1.5, r * 0.04), 0, 7); ctx.fill(); }
+  const [tx, ty] = at(-0.98, 0); ctx.fillStyle = skin; ctx.beginPath(); ctx.ellipse(tx, ty, r * 0.14, r * 0.08, a, 0, 7); ctx.fill(); // stubby tail
+  const g = ctx.createRadialGradient(e.x - ca * r * 0.1 - sa * r * 0.2, e.y - sa * r * 0.1 + ca * r * 0.2 - r * 0.15, r * 0.1, e.x, e.y, r * 0.92); g.addColorStop(0, `hsl(${L.hue},${L.sat}%,${L.lig + 14}%)`); g.addColorStop(0.7, shell); g.addColorStop(1, dk);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(e.x, e.y, r * 0.88, r * 0.76, a, 0, 7); ctx.fill(); ctx.strokeStyle = dk; ctx.lineWidth = Math.max(1, r * 0.04); ctx.stroke(); // the domed shell
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(a); ctx.strokeStyle = `hsla(${L.hue},${L.sat}%,${L.lig - 26}%,.7)`; ctx.lineWidth = Math.max(1, r * 0.025);
+  const hex = (cx, cy, s) => { ctx.beginPath(); for (let k = 0; k < 6; k++) { const q = k / 6 * 6.283; ctx[k ? 'lineTo' : 'moveTo'](cx + Math.cos(q) * s, cy + Math.sin(q) * s); } ctx.closePath(); ctx.stroke(); };
+  hex(0, 0, r * 0.24); for (let k = 0; k < 6; k++) { const q = k / 6 * 6.283 + 0.52; hex(Math.cos(q) * r * 0.5, Math.sin(q) * r * 0.43, r * 0.2); } // shell plates
+  for (const s of [-1, 1]) { ctx.fillStyle = '#3a2618'; ctx.beginPath(); ctx.ellipse(-r * 0.62, s * r * 0.3, r * 0.08, r * 0.05, 0, 0, 7); ctx.fill(); } // vents the sand blows out of
+  ctx.restore();
+}
+function drawSpireMimic(e) { const r = e.r; drawRockChunk(e.x, e.y, r * 1.15, e.id * 31 + 7, '#9a5a3a', '#3a1a10', true); const R = solRng(e.id * 13 + 5); for (let i = 0; i < 9; i++) { const q = R() * 6.283, d = R() * r * 0.7, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, h = r * (0.3 + R() * 0.4); ctx.fillStyle = i % 2 ? '#9a6040' : '#6a3a24'; ctx.beginPath(); ctx.moveTo(x - h * 0.28, y); ctx.lineTo(x, y - h); ctx.lineTo(x + h * 0.28, y); ctx.closePath(); ctx.fill(); } }
+// =====================================================================
 //  DUSKREAPERS, NIGHT JACKALS, BLOODTONGUES AND DRIFTING DUST CLOUDS
 // =====================================================================
 // ---- dust clouds that drift across the open sand; a Duskreaper inside one is invisible
-function updateDust(dt) { const g = G.sol; if (!g.dust) return; for (const z of g.dust) { z.x += z.vx * dt; z.y += z.vy * dt; if (z.x < 300 || z.x > WORLD - 300) z.vx *= -1; if (z.y < 300 || z.y > WORLD - 300) z.vy *= -1; } }
+function updateDust(dt) { const g = G.sol; if (!g.dust) return; for (let i = g.dust.length - 1; i >= 0; i--) if (g.dust[i].life != null && (g.dust[i].life -= dt) <= 0) g.dust.splice(i, 1); for (const z of g.dust) { z.x += z.vx * dt; z.y += z.vy * dt; if (z.x < 300 || z.x > WORLD - 300) z.vx *= -1; if (z.y < 300 || z.y > WORLD - 300) z.vy *= -1; } }
 function inDust(e) { const g = G.sol; if (!g || !g.dust || e.ug) return false; for (const z of g.dust) if ((e.x - z.x) ** 2 + (e.y - z.y) ** 2 < z.r * z.r) return true; return false; }
-function drawDust(vx0, vy0, vx1, vy1) { const g = G.sol; if (!g.dust) return; for (const z of g.dust) { if (z.x + z.r < vx0 || z.x - z.r > vx1 || z.y + z.r < vy0 || z.y - z.r > vy1) continue; const R = solRng(z.seed);
-  for (let i = 0; i < 9; i++) { const a = R() * 6.283, d = R() * z.r * 0.7, x = z.x + Math.cos(a + G.t * 0.05) * d, y = z.y + Math.sin(a + G.t * 0.05) * d, s = z.r * (0.3 + R() * 0.3), gr = ctx.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, 'rgba(214,186,140,.32)'); gr.addColorStop(1, 'rgba(214,186,140,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); } } }
-// ---- the Duskreaper: a big translucent jellyfish that drifts like a dust cloud
+function drawDust(vx0, vy0, vx1, vy1) { const g = G.sol; if (!g.dust) return; for (const z of g.dust) { if (z.x + z.r < vx0 || z.x - z.r > vx1 || z.y + z.r < vy0 || z.y - z.r > vy1) continue; const R = solRng(z.seed), fade = z.life != null ? Math.min(1, z.life / 8, (z.max - z.life) * 2 + 0.2) : 1; ctx.globalAlpha = fade;
+  for (let i = 0; i < 9; i++) { const a = R() * 6.283, d = R() * z.r * 0.7, x = z.x + Math.cos(a + G.t * 0.05) * d, y = z.y + Math.sin(a + G.t * 0.05) * d, s = z.r * (0.3 + R() * 0.3), gr = ctx.createRadialGradient(x, y, 0, x, y, s); gr.addColorStop(0, 'rgba(214,186,140,.32)'); gr.addColorStop(1, 'rgba(214,186,140,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; } }
+// ---- the Duskreaper: a living dust cloud with dusty tendrils that only show while it moves
 function drawJelly(e, L) {
-  const r = e.r, v = Math.min(1, Math.hypot(e.vx, e.vy) / 50), t = G.t + e.id, mine = e === G.player, base = mine ? 0.55 : 0.32, hide = inDust(e) ? 0.4 : 1;
-  ctx.save(); ctx.globalAlpha = base * hide;
-  if (v > 0.05) { ctx.strokeStyle = `rgba(230,210,180,${0.55 * v})`; ctx.lineCap = 'round'; const back = Math.atan2(-e.vy, -e.vx); for (let k = 0; k < 9; k++) { const off = (k - 4) * 0.12; ctx.lineWidth = Math.max(1, r * (k % 3 ? 0.03 : 0.05)); ctx.beginPath(); ctx.moveTo(e.x + Math.cos(back + off) * r * 0.5, e.y + Math.sin(back + off) * r * 0.5);
-      for (let i = 1; i <= 10; i++) { const u = i / 10, d = r * (0.5 + u * 1.8), wv = Math.sin(t * 3 - u * 6 + k) * r * 0.15 * u; ctx.lineTo(e.x + Math.cos(back + off) * d - Math.sin(back) * wv, e.y + Math.sin(back + off) * d + Math.cos(back) * wv); } ctx.stroke(); } } // tentacles only show while it moves
-  const pulse = 1 + 0.05 * Math.sin(t * 2.2), g = ctx.createRadialGradient(e.x - r * 0.2, e.y - r * 0.25, r * 0.1, e.x, e.y, r * pulse); g.addColorStop(0, 'rgba(250,240,220,.85)'); g.addColorStop(0.6, `hsla(${L.hue},${L.sat}%,${L.lig}%,.55)`); g.addColorStop(1, `hsla(${L.hue},${L.sat}%,${L.lig - 10}%,.15)`);
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * pulse, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(255,245,225,.5)'; ctx.lineWidth = Math.max(1, r * 0.03); ctx.stroke();
-  ctx.strokeStyle = 'rgba(255,240,215,.35)'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283 + t * 0.1; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * r * 0.85, e.y + Math.sin(a) * r * 0.85); ctx.stroke(); } // radial canals
-  if (e.digest > 0) { ctx.globalAlpha = base * 0.8; ctx.fillStyle = 'rgba(60,30,20,.6)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, r * 0.3 * Math.min(1, e.digest / 3), r * 0.18 * Math.min(1, e.digest / 3), t, 0, 7); ctx.fill(); } // something being digested inside
+  const r = e.r, v = Math.min(1, Math.hypot(e.vx, e.vy) / 50), t = G.t + e.id, mine = e === G.player, hide = inDust(e) ? 0.35 : 1, R = solRng(e.id * 11 + 1);
+  ctx.save(); ctx.globalAlpha = (mine ? 0.95 : 0.8) * hide;
+  if (v > 0.05) { const back = Math.atan2(-e.vy, -e.vx); for (let k = 0; k < 7; k++) { const off = (k - 3) * 0.16; for (let i = 1; i <= 7; i++) { const u = i / 7, d = r * (0.6 + u * 1.7), wv = Math.sin(t * 3 - u * 6 + k) * r * 0.18 * u, x = e.x + Math.cos(back + off) * d - Math.sin(back) * wv, y = e.y + Math.sin(back + off) * d + Math.cos(back) * wv, s = r * 0.22 * (1 - u * 0.7);
+      ctx.fillStyle = `rgba(206,176,128,${0.35 * v * (1 - u * 0.6)})`; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); } } } // dusty tendrils trail behind it only while it moves
+  for (let i = 0; i < 11; i++) { const a = R() * 6.283 + t * (0.15 + R() * 0.2) * (i % 2 ? 1 : -1), d = R() * r * 0.55, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d, s = r * (0.4 + R() * 0.35) * (1 + 0.06 * Math.sin(t * 2 + i)), gr = ctx.createRadialGradient(x, y, 0, x, y, s);
+    gr.addColorStop(0, `hsla(${L.hue},${L.sat}%,${L.lig}%,.55)`); gr.addColorStop(0.6, `hsla(${L.hue},${L.sat}%,${L.lig - 8}%,.28)`); gr.addColorStop(1, `hsla(${L.hue},${L.sat}%,${L.lig - 8}%,0)`); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); } // billowing puffs of dust
+  for (let i = 0; i < 14; i++) { const a = R() * 6.283 + t * 0.4, d = r * (0.2 + R() * 0.8); ctx.fillStyle = 'rgba(120,92,60,.5)'; ctx.fillRect(e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, 2, 2); } // grains swirling inside
+  if (e.digest > 0) { ctx.fillStyle = 'rgba(70,40,25,.45)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, r * 0.3 * Math.min(1, e.digest / 3), r * 0.2 * Math.min(1, e.digest / 3), t, 0, 7); ctx.fill(); } // something being digested inside
   ctx.restore();
 }
 function abduct(e) { // swallow a Tiny or Small creature underneath while floating
@@ -5853,6 +5935,7 @@ function tryRebirth(t) {
 function hurt(t, amt, src) {
   if (!t.alive || t.fx.burrow > 0) return;
   amt = facePlate(t, src, amt); if (amt <= 0) return;
+  if (t.def.hardShell) amt *= t.def.hardShell; // hard shells and rock bodies take less damage
   if (t.def.scaleArmor && Math.random() < 0.25) { if (t === G.player) floatText(t.x, t.y - t.r, 'glanced off your scales', '#c8c0b0'); return; }
   if (src && src.def && src.def.poisonFangs && src !== t) t.poisonT = Math.max(t.poisonT || 0, 3);
   if (src && src.def && src.def.sharpClaws && src !== t) t.bleed = Math.max(t.bleed || 0, 2.5);
@@ -6130,7 +6213,7 @@ function update(dt) {
     if (e.fx.slow > 0) sp *= 0.45;
     if (e.fx.stun > 0) sp = 0;
     if (e.fx.burrow > 0) sp *= 0.7;
-    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; }
+    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
     if (e.fx.invis > 0) sp *= 1.15;
     if (e.fx.dash > 0) sp *= 3;
     // planet hazards
@@ -6234,7 +6317,7 @@ function update(dt) {
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const q = G.proj[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     let hit = false;
-    for (const e of cs) { if (!e.alive || allied(e, q.owner) || e.fx.burrow > 0) continue; if (d2(q, e) < (e.r + q.r) ** 2) { if (q.pierce) { q.hitSet = q.hitSet || new Set(); if (q.hitSet.has(e)) continue; q.hitSet.add(e); } hurt(e, q.dmg, q.owner); if (q.slow) e.fx.slow = q.slow; if (q.dot) e.fx.dot = q.dot; if (!q.pierce) { hit = true; break; } } }
+    for (const e of cs) { if (!e.alive || allied(e, q.owner) || e.fx.burrow > 0) continue; if (d2(q, e) < (e.r + q.r) ** 2) { if (q.pierce) { q.hitSet = q.hitSet || new Set(); if (q.hitSet.has(e)) continue; q.hitSet.add(e); } hurt(e, q.dmg, q.owner); if (q.rock) e.fx.stun = Math.max(e.fx.stun || 0, q.r > 18 ? 1.6 : 0.8); if (q.slow) e.fx.slow = q.slow; if (q.dot) e.fx.dot = q.dot; if (!q.pierce) { hit = true; break; } } }
     if (!hit && inObstacle(q.x, q.y, -6)) hit = true;
     if (hit || q.life <= 0) G.proj.splice(i, 1);
   }
@@ -8174,7 +8257,7 @@ function render() {
   } else drawUnderDark(p);
   if (G.tut) drawTutTarget();
   // projectiles
-  for (const q of G.proj) { if (!!q.ug !== !!p.ug) continue; const sp = Math.hypot(q.vx, q.vy) || 1, ux = q.vx / sp, uy = q.vy / sp, tl = Math.min(70, sp * 0.07) + q.r * 2;
+  for (const q of G.proj) { if (!!q.ug !== !!p.ug) continue; if (q.rock) { drawRockProj(q); continue; } const sp = Math.hypot(q.vx, q.vy) || 1, ux = q.vx / sp, uy = q.vy / sp, tl = Math.min(70, sp * 0.07) + q.r * 2;
     ctx.globalAlpha = 0.3; ctx.fillStyle = q.c; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 2.1, 0, 7); ctx.fill();
     const g = ctx.createLinearGradient(q.x, q.y, q.x - ux * tl, q.y - uy * tl); g.addColorStop(0, q.c); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.75; ctx.fillStyle = g;
     ctx.beginPath(); ctx.moveTo(q.x - uy * q.r, q.y + ux * q.r); ctx.lineTo(q.x - ux * tl, q.y - uy * tl); ctx.lineTo(q.x + uy * q.r, q.y - ux * q.r); ctx.closePath(); ctx.fill();
@@ -8651,6 +8734,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '1.2', date: '2026-11-15', title: 'Turtles, golems and walking mountains', items: [
+    'New creatures: the Archelidite (a huge turtle that vacuums up Duskreapers and blows sand clouds out of its shell), the Bouldron (a sleepy rock golem that throws rocks) and the Spire Walker (a ginormous crab with a mountain on its back that hides as a spire)',
+    'Dust clouds now come big and small, and only some of them drift',
+    'Duskreapers now look like living dust clouds',
+  ] },
   { v: '1.1', date: '2026-11-14', title: 'Jellyfish, tar pits and lava catfish', items: [
     'New creatures: the Duskreaper (a see-through jellyfish that floats and swallows small prey), Night Jackals (black scavengers that hunt corpses in packs at night), the Bloodtongue (a scaly blood-drinking anteater), the Magmaw (a lava catfish that gulps prey whole) and the Skull Ceble (wears a skull and looks like one)',
     'New biome: the Bones & Tar pits, where sticky tar slows you down',
