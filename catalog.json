@@ -139,6 +139,11 @@
    "id": "sandleviathan",
    "name": "Sand Leviathan",
    "cents": 799
+  },
+  {
+   "id": "sandtitan",
+   "name": "Sandstorm Titan",
+   "cents": 999
   }
  ],
  "codes": {
