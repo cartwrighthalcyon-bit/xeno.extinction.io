@@ -4019,7 +4019,7 @@ function groundColor(x, y, out) {
   let r = sr * pitW + outR * outW + rR * ringW + hrR * heartW, gg = sg * pitW + outG * outW + rG * ringW + hrG * heartW, b = sb * pitW + outB * outW + rB * ringW + hrB * heartW;
   const tot = pitW + outW + ringW + heartW || 1; r /= tot; gg /= tot; b /= tot;
   // special grounds: glassy Shard Forest floors, oily tar fields and grassy Rebirth groves
-  const mixTo = (lst, pad, R0, G0, B0, k0, nz) => { if (!lst) return; for (const z of lst) { const dd = Math.hypot(x - z.x, y - z.y); if (dd > z.r * 1.25 + pad) continue; const zr = z.r * (0.8 + 0.4 * n2(x * 0.0012 + z.x * 0.001, y * 0.0012)), k = SS(zr + pad, zr * 0.7, dd) * k0 * (0.8 + 0.4 * nz); r += (R0 - r) * k; gg += (G0 - gg) * k; b += (B0 - b) * k; } };
+  const mixTo = (lst, pad, R0, G0, B0, k0, nz) => { if (!lst) return; for (const z of lst) { const dd = Math.hypot(x - z.x, y - z.y); if (dd > z.r * 1.25 + pad) continue; const zr = z.r * (0.86 + 0.16 * n2(x * 0.0012 + z.x * 0.001, y * 0.0012)), k = SS(zr + pad * 0.6, zr * 0.6, dd) * k0 * (0.8 + 0.4 * nz); r += (R0 - r) * k; gg += (G0 - gg) * k; b += (B0 - b) * k; } };
   const NZ = GC_NEAR || g; mixTo(NZ.forests, 200, 150 + 20 * f, 158 + 22 * f, 168 + 26 * f, 0.5, m); mixTo(NZ.tars, 260, 64 + 20 * m, 52 + 16 * m, 42 + 12 * m, 0.7, f); mixTo(NZ.groves, 300, 96 + 30 * m, 100 + 34 * f, 52 + 10 * m, 0.6, f); mixTo(NZ.grass, 260, 172 + 22 * m, 146 + 18 * f, 92 + 10 * m, 0.7, f);
   // valleys: deep shaded floors
   const vv = tfAt(g.tf.val, x, y); if (vv > 0) { const k = 1 - 0.32 * SS(0, 1, vv); r *= k; gg *= k * 0.98; b *= k * 0.96; }
@@ -4225,23 +4225,28 @@ function buildSolkar(wr) {
   // ---- THE OUTSKIRTS
   const o0 = g.ringOut + 200, o1 = WORLD * 0.72;
   const outSpot = (r, pad) => { for (let k = 0; k < 80; k++) { const x = 200 + wr() * (WORLD - 400), y = 200 + wr() * (WORLD - 400), d = solDist(x, y); if (d > o0 && clear(x, y, r, pad)) return [x, y]; } return null; };
+  // big biomes never overlap: each keeps clear of the Ring, the lava, the map edge, the Great Oasis and every other biome, leaving room for a smooth blend in between
+  const GO_R = 230 * S + 200, GO_X = GO_R + 900; let GO_Y = C; for (let k = 0; k < 30; k++) { const yy = clamp(C + (wr() - 0.5) * WORLD * (0.25 + k * 0.02), GO_R + 900, WORLD - GO_R - 900); if (!G.lava.some(l => Math.hypot(l.x - GO_X, l.y - yy) < l.r + GO_R + 600)) { GO_Y = yy; break; } }
+  g.greatOasis = { x: GO_X, y: GO_Y, r: GO_R }; const bio = [{ x: GO_X, y: GO_Y, r: GO_R * 1.4 }];
+  const bioSpot = (r, pad) => { for (let k = 0; k < 200; k++) { const x = r * 1.2 + 400 + wr() * (WORLD - r * 2.4 - 800), y = r * 1.2 + 400 + wr() * (WORLD - r * 2.4 - 800); if (solDist(x, y) - r * 1.2 < g.ringOut + 700) continue;
+      if (G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + r * 1.2 + 600) || bio.some(b => Math.hypot(b.x - x, b.y - y) < (b.r + r) * 1.08 + 350) || !clear(x, y, r * 0.3, pad)) continue; bio.push({ x, y, r }); return [x, y]; } return null; };
   // the Shard Forest (only two are known)
-  for (let i = 0; i < 2; i++) { let s = null; for (let k = 0; k < 80 && !s; k++) { const q = outSpot(820 * S + 260, 120); if (q && q[0] > 820 * S + 460 && q[1] > 820 * S + 460 && q[0] < WORLD - 820 * S - 460 && q[1] < WORLD - 820 * S - 460) s = q; } if (!s) continue; const R = 820 * S + 260, z = { x: s[0], y: s[1], r: R, k: 'shardforest' }; Z.push(z); g.forests.push(z);
+  for (let i = 0; i < 2; i++) { let s = null; s = bioSpot(820 * S + 260, 120); if (!s) continue; const R = 820 * S + 260, z = { x: s[0], y: s[1], r: R, k: 'shardforest' }; Z.push(z); g.forests.push(z);
     const safeA = wr() * 6.283; // a safe path runs straight through
     for (let k = 0; k < Math.min(1000, 150 * S * S); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * R * 0.95, x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d, off = Math.abs((x - s[0]) * Math.sin(safeA) - (y - s[1]) * Math.cos(safeA));
       if (off < 70) continue; const r = 14 + wr() * 22; if (!O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 26)) O.push({ x, y, r, k: 'glassspike', seed: (wr() * 1e6) | 0, rot: wr() * 6.283 }); }
     for (let k = 0; k < 3; k++) { const a = wr() * 6.283, d = R + 120 + wr() * 200; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 110 + wr() * 50, k: 'droppit', ph: wr() * 6 }); }
     for (let k = 0; k < 2; k++) { const a = wr() * 6.283, qr = (300 + wr() * 220) * Math.max(1, S * 0.7), d = R + qr + 150; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: qr, k: 'quicksand', big: true, sleep: wr() < 0.5, wake: 60, nextRumble: 60 + wr() * 120 }); } } // the massive quicksands by the Shard Forest
   // rebirth trees: groves of enormous trees that die back and rebloom with the weather
-  g.groves = []; for (let i = 0; i < Math.min(14, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (780 + wr() * 520) * Math.max(1, S * 0.45), s = outSpot(gr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: gr, health: 0.6 + wr() * 0.4, trees: [] }; g.groves.push(v); Z.push({ x: s[0], y: s[1], r: gr, k: 'rebirth', grove: v });
+  g.groves = []; for (let i = 0; i < Math.min(11, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (780 + wr() * 520) * Math.max(1, S * 0.45), s = bioSpot(gr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: gr, health: 0.6 + wr() * 0.4, trees: [] }; g.groves.push(v); Z.push({ x: s[0], y: s[1], r: gr, k: 'rebirth', grove: v });
     for (let k = 0; k < 6 + (wr() * 6 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * gr * 0.78, tr = (130 + wr() * 110) * Math.max(1, S * 0.35), x = s[0] + Math.cos(a) * d, y = s[1] + Math.sin(a) * d; if (O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + tr * 0.9)) continue; const t = { x, y, r: tr, k: 'rtree', seed: (wr() * 1e6) | 0, grove: v }; O.push(t); v.trees.push(t); } }
   g.dust = []; for (let i = 0; i < Math.min(40, Math.round(14 * CNT / 12.46 + 6)); i++) { const a = wr() * 6.283, d = g.heart + 400 + wr() * (WORLD * 0.6), x = clamp(g.c + Math.cos(a) * d, 600, WORLD - 600), y = clamp(g.c + Math.sin(a) * d, 600, WORLD - 600); if (solDist(x, y) > g.ringIn && solDist(x, y) < g.ringOut) continue; const big = wr() < 0.45, drift = wr() < 0.5; g.dust.push({ x, y, r: big ? 700 + wr() * 900 : 180 + wr() * 300, vx: drift ? (wr() - 0.5) * 50 : 0, vy: drift ? (wr() - 0.5) * 50 : 0, seed: (wr() * 1e6) | 0 }); }
   // bones & tar: black tar pits full of old bones and skulls
-  g.tars = []; for (let i = 0; i < Math.min(10, Math.round(4 * CNT / 12.46 + 2)); i++) { const tr = (850 + wr() * 550) * Math.max(1, S * 0.4), s = outSpot(tr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: tr }; g.tars.push(v); Z.push({ x: s[0], y: s[1], r: tr, k: 'tarfield', seed: (wr() * 1e6) | 0 });
+  g.tars = []; for (let i = 0; i < Math.min(10, Math.round(4 * CNT / 12.46 + 2)); i++) { const tr = (850 + wr() * 550) * Math.max(1, S * 0.4), s = bioSpot(tr, 250); if (!s) continue; const v = { x: s[0], y: s[1], r: tr }; g.tars.push(v); Z.push({ x: s[0], y: s[1], r: tr, k: 'tarfield', seed: (wr() * 1e6) | 0 });
     for (let k = 0; k < 8 + (wr() * 6 | 0); k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.78; Z.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 70 + wr() * 120, k: 'tar', seed: (wr() * 1e6) | 0 }); }
     for (let k = 0; k < 7; k++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * tr * 0.8; G.decor.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 60 + wr() * 60, k: 2, bones: true, a: wr() * 6.28 }); } }
   // dead grass fields: wide stretches of tall, dry grass in the Outskirts
-  g.grass = []; for (let i = 0; i < Math.min(12, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (700 + wr() * 600) * Math.max(1, S * 0.4), s = outSpot(gr, 200); if (!s) continue; g.grass.push(grassField({ x: s[0], y: s[1], r: gr, sh: Array.from({ length: 16 }, () => 0.78 + wr() * 0.36) })); Z.push({ x: s[0], y: s[1], r: gr, k: 'deadgrass' }); }
+  g.grass = []; for (let i = 0; i < Math.min(12, Math.round(5 * CNT / 12.46 + 3)); i++) { const gr = (700 + wr() * 600) * Math.max(1, S * 0.4), s = bioSpot(gr * 1.15, 200); if (!s) continue; g.grass.push(grassField({ x: s[0], y: s[1], r: gr, sh: Array.from({ length: 16 }, () => 0.78 + wr() * 0.36) })); Z.push({ x: s[0], y: s[1], r: gr * 1.15, k: 'deadgrass' }); }
   for (let i = 0; i < Math.round(6 * CNT / 12.46 + 3); i++) { const s = outSpot(460, 120); if (s) Z.push({ x: s[0], y: s[1], r: 380 + wr() * 280, k: 'shardmeadow', seed: (wr() * 1e6) | 0 }); }
   for (let i = 0; i < Math.round(5 * CNT / 12.46 + 2); i++) { const s = outSpot(150, 200); if (s) Z.push({ x: s[0], y: s[1], r: 110 + wr() * 60, k: 'droppit', ph: wr() * 6 }); }
   for (let i = 0; i < 4; i++) { const s = outSpot(340, 600); if (s) Z.push({ x: s[0], y: s[1], r: 260 + wr() * 90, k: 'oasis', pond: true, nat: true, dryable: true, wetT: 200 + wr() * 700, palms: Array.from({ length: 9 }, () => wr() * 6.28) }); }
@@ -4256,7 +4261,7 @@ function buildSolkar(wr) {
   for (let i = 0; i < Math.round(6 * CNT / 12.46 + 4); i++) { for (let k = 0; k < 40; k++) { const a = wr() * 6.283, d = g.heart * 1.15 + wr() * (WORLD * 0.62), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d; if (x < 400 || y < 400 || x > WORLD - 400 || y > WORLD - 400 || !clear(x, y, 150, 120) || G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + 700)) continue;
       Z.push({ x, y, r: 50 + wr() * 25, k: 'spring', seed: (wr() * 1e6) | 0, dryable: true, wetT: 150 + wr() * 600 }); for (let q = 0; q < 3; q++) { const b = wr() * 6.283, dd = 95 + wr() * 30; O.push({ x: x + Math.cos(b) * dd, y: y + Math.sin(b) * dd, r: 18 + wr() * 14, k: 'crystal', rot: wr() * 6.28, sol: true, hue: 190 }); } break; } }
   // the Great Oasis, far to the west: a huge lake ringed with palms, reeds and grassland
-  { const R = 230 * S + 200, x = R + 900; let y = C; for (let k = 0; k < 30; k++) { const yy = clamp(C + (wr() - 0.5) * WORLD * (0.25 + k * 0.02), R + 900, WORLD - R - 900); if (!G.lava.some(l => Math.hypot(l.x - x, l.y - yy) < l.r + R + 600)) { y = yy; break; } }
+  { const R = GO_R, x = GO_X, y = GO_Y; // its spot was reserved before the other biomes were placed
     G.lava = G.lava.filter(l => Math.hypot(l.x - x, l.y - y) > l.r + R + 300);
     G.obstacles = G.obstacles.filter(o => Math.hypot(o.x - x, o.y - y) > o.r + R + 200); G.zones = G.zones.filter(z => Math.hypot(z.x - x, z.y - y) > z.r + R + 150); G.caves = G.caves.filter(c => Math.hypot(c.x - x, c.y - y) > c.R + R + 200);
     G.zones.push({ x, y, r: R, k: 'oasis', pond: true, nat: true, great: true, name: 'The Great Oasis', dryable: true, wetT: 600 + wr() * 900, palmS: 1.7, palms: Array.from({ length: 34 }, (_, k) => k / 34 * 6.283 + (wr() - 0.5) * 0.15) });
@@ -4851,14 +4856,14 @@ function drawBigMap(p) {
   const S = Math.min(VW, VH) * 0.86, mx = (VW - S) / 2, my = (VH - S) / 2, sc = S / WORLD; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = 'rgba(6,4,12,.82)'; ctx.fillRect(0, 0, VW, VH); ctx.fillStyle = 'rgba(10,6,20,.9)'; ctx.fillRect(mx - 6, my - 6, S + 12, S + 12); ctx.strokeStyle = '#ffd27a'; ctx.lineWidth = 2; ctx.strokeRect(mx - 6, my - 6, S + 12, S + 12);
   drawSolMinimap(mx, my, S); const g = G.sol;
-  for (const z of G.zones) { const col = { tarfield: '#3a302a', tar: '#111', oasis: '#3fb8e0', spring: '#5fd0ff', shardforest: '#bfe8ff', shardmeadow: 'rgba(200,235,255,.6)', quicksand: '#b0844c', rebirth: '#7ac050' }[z.k]; if (!col) continue; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx + z.x * sc, my + z.y * sc, Math.max(2, z.r * sc), 0, 7); ctx.fill(); }
+  for (const z of G.zones) { const col = { tarfield: '#3a302a', tar: '#111', oasis: '#3fb8e0', spring: '#5fd0ff', shardforest: '#bfe8ff', shardmeadow: 'rgba(200,235,255,.6)', quicksand: '#b0844c', rebirth: '#7ac050', deadgrass: '#c8a860' }[z.k]; if (!col) continue; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx + z.x * sc, my + z.y * sc, Math.max(2, z.r * sc), 0, 7); ctx.fill(); }
   for (const o of G.obstacles) { if (o.k !== 'spire' && o.k !== 'volcano' && o.k !== 'monolith') continue; ctx.fillStyle = o.k === 'volcano' ? '#ff5a2a' : '#2a1410'; ctx.beginPath(); ctx.arc(mx + o.x * sc, my + o.y * sc, Math.max(1.5, o.r * sc), 0, 7); ctx.fill(); }
   for (const c of G.caves) if (!c.inner) { ctx.fillStyle = '#000'; ctx.strokeStyle = '#ffcf8a'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(mx + c.x * sc, my + c.y * sc, Math.max(2.5, c.R * sc), 0, 7); ctx.fill(); ctx.stroke(); }
   if (!G.noHazard) { drawMigrationMinimap(p, mx, my, sc); if (p.def.followWind) { const M = migOf(ALIEN.sailrunner); if (M) { ctx.strokeStyle = 'rgba(255,140,140,.8)'; ctx.setLineDash([4, 4]); ctx.beginPath(); M.pts.forEach((s, i) => i ? ctx.lineTo(mx + s.x * sc, my + s.y * sc) : ctx.moveTo(mx + s.x * sc, my + s.y * sc)); ctx.closePath(); ctx.stroke(); ctx.setLineDash([]); } } }
   ctx.fillStyle = '#7dffb2'; ctx.beginPath(); ctx.arc(mx + p.x * sc, my + p.y * sc, 6, 0, 7); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
   ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; const lab = (t, x, y, c) => { ctx.strokeStyle = 'rgba(0,0,0,.8)'; ctx.lineWidth = 4; ctx.strokeText(t, x, y); ctx.fillStyle = c; ctx.fillText(t, x, y); };
   lab('THE HEART', mx + g.c * sc, my + (g.c - g.heart) * sc - 6, '#7affd8'); lab('THE SAND PIT', mx + g.c * sc, my + (g.c + g.ringIn * 0.55) * sc, '#ffd27a'); lab('THE RING', mx + g.c * sc, my + (g.c - g.ringOut) * sc + 16, '#ffb08a'); lab('THE OUTSKIRTS', mx + S / 2, my + 22, '#e0b080');
-  for (const f of g.forests) lab('SHARD FOREST', mx + f.x * sc, my + f.y * sc, '#bfe8ff'); for (const v of g.tars || []) lab('BONES & TAR', mx + v.x * sc, my + v.y * sc - 8, '#d8c8a8'); for (const v of g.groves || []) lab('REBIRTH TREES', mx + v.x * sc, my + v.y * sc - 8, '#9be36a');
+  for (const f of g.forests) lab('SHARD FOREST', mx + f.x * sc, my + f.y * sc, '#bfe8ff'); for (const v of g.grass || []) lab('DEAD GRASS', mx + v.x * sc, my + v.y * sc, '#f0d890'); if (g.greatOasis) lab('GREAT OASIS', mx + g.greatOasis.x * sc, my + (g.greatOasis.y - g.greatOasis.r) * sc - 6, '#9fe3ff'); for (const v of g.tars || []) lab('BONES & TAR', mx + v.x * sc, my + v.y * sc - 8, '#d8c8a8'); for (const v of g.groves || []) lab('REBIRTH TREES', mx + v.x * sc, my + v.y * sc - 8, '#9be36a');
   ctx.font = '13px system-ui'; lab('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26, '#ddd'); ctx.restore();
 }
 // =====================================================================
@@ -9437,6 +9442,10 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '2.2', date: '2026-11-14', title: 'A seamless planet', items: [
+    'Biomes no longer overlap: every Shard Forest, Rebirth grove, tar field and Dead Grass Field keeps clear of the Ring, the lava, the Great Oasis and each other, with a smooth blend of open ground in between',
+    'The Dead Grass Fields and the Great Oasis are now marked on the map (M)',
+  ] },
   { v: '2.1', date: '2026-11-14', title: 'The Dead Grass Fields', items: [
     'New region: the Dead Grass Fields, wide stretches of tall dry grass in the Outskirts. Small and tiny creatures vanish in the grass unless they rush through it',
     'New creature: the Sand Raptor, a small wheat-feathered raptor that hunts in packs hidden in the grass. Its hooked claws latch on longer, and it never stands out in the grass even when running. Skills: Pounce and Latch, which pins small prey down',
