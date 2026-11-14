@@ -1391,6 +1391,20 @@ Object.assign(AB, {
   thunderclap: Object.assign({}, AB.shield, { name: 'Thunderclap', as: 'shield', cd: 6, desc: 'Calls lightning down all around it: everything nearby is struck and stunned.' }),
   stormcaller: Object.assign({}, AB.shield, { name: 'Storm Caller', as: 'shield', cd: 32, desc: 'Brings a huge thunderstorm that follows it for 20s, four times wider than a Storm Chaser\'s, striking anything hostile beneath it.' }),
   zoom:        Object.assign({}, AB.shield, { name: 'Zoom', as: 'shield', cd: 40, desc: 'Its eyes sharpen: it can see twice as far for 20 seconds. (Z)' }),
+  quillvolley: Object.assign({}, AB.quilllaunch, { name: 'Quill Volley', desc: 'Fires a volley of sun-charged quills at everything in front of it.' }),
+  divepeck:    Object.assign({}, AB.talondive, { name: 'Dive Peck', as: 'talondive', desc: 'Drops out of the sky beak-first onto prey below.' }),
+  saltspray:   Object.assign({}, AB.shield, { name: 'Salt Spray', as: 'shield', cd: 9, desc: 'Blasts salt crystals forward: creatures in front are blinded and slowed.' }),
+  bellow:      Object.assign({}, AB.roar, { name: 'Bellow', as: 'roar', desc: 'A deep, ground-shaking bellow that stuns everything close by.' }),
+  sinktrap:    Object.assign({}, AB.shield, { name: 'Sink Trap', as: 'shield', cd: 12, desc: 'Turns the ground in front of it into quicksand for 10s: prey sink and slow down.' }),
+  firepounce:  Object.assign({}, AB.dash, { name: 'Fire Pounce', as: 'dash', desc: 'A blazing leap forward; its bite sets prey alight.' }),
+  rattlecharm: Object.assign({}, AB.shield, { name: 'Rattle Charm', as: 'shield', cd: 12, desc: 'Shakes its glass rattle for 6s: every prey nearby is charmed and slows to a crawl.' }),
+  sandsurf:    Object.assign({}, AB.sprint, { name: 'Sandsurf', as: 'sprint', desc: 'Skims over the sand on its glass fin: almost double speed for 3s.' }),
+  heatmirage:  Object.assign({}, AB.mirage, { name: 'Heat Mirage', as: 'mirage', desc: 'Makes copies of itself out of heat shimmer: hunters chase the fakes instead.' }),
+  emberburst:  Object.assign({}, AB.shield, { name: 'Ember Burst', as: 'shield', cd: 9, desc: 'Blasts burning embers out of the cracks in its shell, hurting and burning everything around it.' }),
+  stomp:       Object.assign({}, AB.tremor, { name: 'Stomp', as: 'tremor', desc: 'Brings a huge foot down: damage, knockback and a short stun.' }),
+  longstride:  Object.assign({}, AB.sprint, { name: 'Long Stride', as: 'sprint', desc: 'Lengthens its stride on its endless legs: almost double speed for 3s.' }),
+  headbutt:    Object.assign({}, AB.charge, { name: 'Headbutt', as: 'charge', desc: 'Lowers its curled horns and charges, butting everything in its way.' }),
+  alarmcall:   Object.assign({}, AB.shield, { name: 'Alarm Call', as: 'shield', cd: 14, desc: 'Blasts a whistle through its hollow horns: its herd speeds up for 4s and small creatures nearby are startled.' }),
   digup:       Object.assign({}, AB.shield, { name: 'Dig', as: 'shield', cd: 7, desc: 'Roots in the ground with its snout and digs up a buried bone or some bugs to eat.' }),
   rush:        Object.assign({}, AB.sprint, { name: 'Rush', as: 'sprint', desc: 'Runs flat out on its stubby legs: almost double speed for 3s.' }),
   chomp:       Object.assign({}, AB.maul, { name: 'Chomp', as: 'maul', desc: 'A crushing, bone-breaking bite that leaves prey bleeding.' }),
@@ -1639,7 +1653,7 @@ const SOL_PRICE = {
   dunemouse: { dna: 80 }, skitter: { dna: 150 }, nightjackal: { dna: 250 },
   gurgleguru: { dna: 450 }, skullceble: { dna: 500 }, teraspix: { dna: 650 }, sailrunner: { dna: 650 }, bloodtongue: { dna: 700 }, sailhunter: { dna: 800 }, krongero: { dna: 900 },
   tumblestone: { dna: 1500 }, nightcrawler: { dna: 1600 }, cavelurker: { dna: 1800 }, magmaw: { dna: 2000, adna: 2 }, bouldron: { dna: 2000, adna: 2 }, archelidite: { dna: 2200, adna: 3 },
-  sandraptor: { dna: 750 }, phoenix: { dna: 15000, adna: 25, mdna: 5 }, dunewarthog: { dna: 900 }, skulldrake: { dna: 7000, adna: 11 }, vinepit: { dna: 3200, adna: 4 }, shardspider: { dna: 6000, adna: 9 },
+  sandraptor: { dna: 750 }, phoenix: { dna: 15000, adna: 25, mdna: 5 }, dunewarthog: { dna: 900 }, sandglass: { dna: 3500, adna: 4 }, sunspine: { dna: 300 }, bonepicker: { dna: 1100 }, saltcrust: { dna: 450 }, thunderhoof: { dna: 4000, adna: 5 }, qslurker: { dna: 3800, adna: 4 }, emberfox: { dna: 1300 }, glassfin: { dna: 400 }, miragemoth: { dna: 900 }, cinderback: { dna: 4200, adna: 5 }, dunestrider: { dna: 6500, adna: 10 }, hollowhorn: { dna: 1200 }, skulldrake: { dna: 7000, adna: 11 }, vinepit: { dna: 3200, adna: 4 }, shardspider: { dna: 6000, adna: 9 },
   duskreaper: { dna: 4500, adna: 6 }, sandwyvern: { dna: 5500, adna: 8 }, spirewalker: { dna: 6500, adna: 10 }, spireconch: { dna: 6500, adna: 10 }, sandtyrant: { dna: 7500, adna: 12 }, stormchaser: { dna: 9000, adna: 15, mdna: 3 },
 };
 const SOL_REQ = {
@@ -1648,7 +1662,7 @@ const SOL_REQ = {
   tumblestone: [{ t: 'stage', n: 3 }], nightcrawler: [{ t: 'own', id: 'skitter' }, { t: 'stage', n: 3 }], cavelurker: [{ t: 'own', id: 'nightjackal' }, { t: 'stage', n: 3 }], magmaw: [{ t: 'stageOf', id: 'spark', n: 3 }],
   bouldron: [{ t: 'stage', n: 3 }, { t: 'kills', n: 15 }], archelidite: [{ t: 'stage', n: 3 }, { t: 'kills', n: 25 }],
   duskreaper: [{ t: 'stage', n: 4 }], sandwyvern: [{ t: 'own', id: 'teraspix' }, { t: 'stage', n: 4 }], spirewalker: [{ t: 'own', id: 'bouldron' }, { t: 'stage', n: 4 }], spireconch: [{ t: 'own', id: 'archelidite' }, { t: 'stage', n: 4 }],
-  sandtyrant: [{ t: 'stage', n: 4 }, { t: 'kills', n: 60 }], sandraptor: [{ t: 'stage', n: 2 }, { t: 'kills', n: 10 }], phoenix: [{ t: 'own', id: 'magmaw' }, { t: 'stage', n: 4 }, { t: 'kills', n: 80 }], skulldrake: [{ t: 'stage', n: 4 }, { t: 'kills', n: 50 }], vinepit: [{ t: 'stage', n: 3 }], shardspider: [{ t: 'own', id: 'gurgleguru' }, { t: 'stage', n: 4 }], stormchaser: [{ t: 'thunder', n: 1 }, { t: 'stage', n: 4 }],
+  sandtyrant: [{ t: 'stage', n: 4 }, { t: 'kills', n: 60 }], sandraptor: [{ t: 'stage', n: 2 }, { t: 'kills', n: 10 }], phoenix: [{ t: 'own', id: 'magmaw' }, { t: 'stage', n: 4 }, { t: 'kills', n: 80 }], skulldrake: [{ t: 'stage', n: 4 }, { t: 'kills', n: 50 }], vinepit: [{ t: 'stage', n: 3 }], dunestrider: [{ t: 'stage', n: 4 }], shardspider: [{ t: 'own', id: 'gurgleguru' }, { t: 'stage', n: 4 }], stormchaser: [{ t: 'thunder', n: 1 }, { t: 'stage', n: 4 }],
 };
 function solProg() { return save.prog || (save.prog = { stage: {}, thunder: 0 }); }
 function reqProgress(q) { const P = solProg(), S = save.stats || {}, best = Math.max(0, ...Object.values(P.stage || {}));
@@ -1665,6 +1679,42 @@ const DESERT_ROSTER = [
   ['sandleviathan', 'Sand Leviathan', 'legendary', 90, 'swallow', ['sanddive', 'Dive', 'its burrowing body', 1], 'carrion', 'predator', ['sand', 'heat'], 'The Sand Pit (it can never leave)', false,
     { sp: 'europeanrabbit', hue: 32, sat: 30, lig: 52, hue2: 28, leviathan: true },
     'A leviathan-class sandworm, the largest creature on Solkar. It can only move through sand and can never leave the Sand Pit. Above the sand it is slow, but tunnelling it races along as a moving ridge. As a baby it scavenges off carcasses; it smells blood and corpses from very far away. Slow metabolism and slow growth, and its massive body takes much less damage from small creatures. Lying still it disguises itself as an oasis, so well that it even shows up on maps, which is why oases on Solkar seem to appear and disappear. It swallows prey smaller than itself whole and keeps them alive in its stomach for 2 minutes before digesting them; players inside can\'t move, fight or chat. Skills: Dive (sand only) and Swallow. As an adult: Sand Pit, an ant-lion funnel that opens around its gaping maw and drags smaller creatures in.'],
+  ['sunspine', 'Sunspine Hedgehog', 'common', 9, 'quillvolley', ['curl', 'Curl Up', 'its quills', 1], 'insectivore', 'skittish', ['heat', 'spines'], 'The scrub of the Outskirts', false,
+    { sp: 'europeanhedgehog', hue: 30, sat: 40, lig: 45, hue2: 30, sunspine: true },
+    'A tiny hedgehog whose quills soak up sunlight all day and glow gold at night. It even gets a little food from the sun. It fires its glowing quills at anything that bothers it. Skills: Quill Volley and Curl Up.'],
+  ['bonepicker', 'Bonepicker Vulture', 'uncommon', 24, 'divepeck', ['soar', 'Fly', 'its broad wings', 1], 'carrion', 'predator', ['heat'], 'Circling over the Sand Pit and the Bones & Tar', false,
+    { sp: 'commonraven', hue: 25, sat: 20, lig: 30, hue2: 20, bonepicker: true },
+    'A bald-headed vulture on huge fingered wings that circles over anything dying. It can glide for a long time and smells corpses from far away. Skills: Dive Peck and Fly.'],
+  ['saltcrust', 'Saltcrust Crab', 'common', 15, 'saltspray', ['shellhide', 'Shell Hide', 'its salt-crusted shell', 2], 'scavomni', 'territorial', ['armor', 'heat'], 'The salt flats and dried oases of the Outskirts', false,
+    { sp: 'europeanrabbit', hue: 18, sat: 55, lig: 52, hue2: 38, saltcrust: true },
+    'A sideways-scuttling desert crab that hardens its shell with salt crystals. Salt Spray blasts salt into the eyes of anything in front of it, blinding and slowing it. Skills: Salt Spray and Shell Hide.'],
+  ['thunderhoof', 'Thunderhoof Bison', 'rare', 42, 'stampede', ['bellow', 'Bellow', 'its deep chest', 2], 'herbivore', 'grazer', ['sand', 'heat'], 'Herds roaming the Outskirts', false,
+    { sp: 'americanbison', hue: 25, sat: 35, lig: 30, hue2: 20, thunderhoof: true },
+    'A huge shaggy bison of the desert. When the herd stampedes the ground thunders and a dust storm rises behind it. Skills: Stampede and Bellow.'],
+  ['qslurker', 'Quicksand Lurker', 'rare', 30, 'sinktrap', ['burrow', 'Burrow', 'its eel body', 1], 'carnivore', 'predator', ['sand'], 'Under the sand of the Sand Pit', false,
+    { sp: 'electriceel', hue: 30, sat: 30, lig: 35, hue2: 25, qslurker: true },
+    'An eel-like ambusher that lies under the sand with only its eyes and needle-toothed jaws showing. Sink Trap turns the ground in front of it into quicksand for 10 seconds. It swims through quicksand. Skills: Sink Trap and Burrow.'],
+  ['emberfox', 'Ember Fox', 'uncommon', 16, 'firepounce', ['echoloc', 'Big Ears', 'its huge ears', 2], 'carnivore', 'predator', ['heat', 'ears', 'night'], 'The Outskirts at dusk', false,
+    { sp: 'fennecfox', hue: 30, sat: 70, lig: 62, hue2: 20, emberfox: true },
+    'A fennec fox with glowing ember tips on its huge ears and tail. It hunts at dusk, hearing prey under the sand, and its bite sets prey alight. Skills: Fire Pounce and Big Ears.'],
+  ['sandglass', 'Sandglass Serpent', 'rare', 28, 'rattlecharm', ['venombite', 'Sand Fang', 'its glass fangs', 2], 'carnivore', 'predator', ['sand', 'heat'], 'The open sand of the Outskirts', false,
+    { sp: 'westerndiamondback', hue: 40, sat: 30, lig: 70, hue2: 40, sandglass: true },
+    'A snake of clear glass with sand pouring inside it like an hourglass, so it is almost invisible against the dunes. Shaking the glass rattle on its tail, it charms nearby prey so they slow to a crawl. Skills: Rattle Charm and Sand Fang.'],
+  ['glassfin', 'Glassfin Skimmer', 'common', 14, 'sandsurf', ['camo', 'Camouflage', 'its sand-coloured scales', 2], 'insectivore', 'skittish', ['sand', 'heat'], 'The dune slopes of the Outskirts', false,
+    { sp: 'greeniguana', hue: 38, sat: 40, lig: 62, hue2: 30 },
+    'A quick little sand lizard with a fin of fused glass along its back. It surfs down the dunes on its belly faster than anything can follow. Skills: Sandsurf and Camouflage.'],
+  ['miragemoth', 'Mirage Moth', 'uncommon', 8, 'heatmirage', ['flyup', 'Fly', 'its dusty wings', 1], 'herbivore', 'skittish', ['heat'], 'The heat haze over the Outskirts', false,
+    { sp: 'monarchbutterfly', hue: 34, sat: 45, lig: 70, hue2: 20, miragemoth: true },
+    'A pale, dusty moth whose wings shimmer like heat haze. It makes copies of itself out of mirage, so hunters chase the fakes. Skills: Heat Mirage and Fly.'],
+  ['cinderback', 'Cinderback Tortoise', 'rare', 40, 'emberburst', ['shellhide', 'Shell Hide', 'its lava-rock shell', 1], 'lavaeater', 'territorial', ['lava', 'heat', 'armor'], 'The Caldera', false,
+    { sp: 'galapagostortoise', hue: 15, sat: 15, lig: 22, hue2: 10, cinderback: true },
+    'A huge tortoise of the Caldera whose shell is cooling lava rock, with magma glowing through its cracks. Fire can\'t hurt it and its heat shell turns most bites. Skills: Ember Burst blasts burning embers all around it, and Shell Hide.'],
+  ['dunestrider', 'Dune Strider', 'epic', 62, 'stomp', ['longstride', 'Long Stride', 'its endless legs', 2], 'herbivore', 'grazer', ['sand', 'heat'], 'The open Outskirts, walking above the sandstorms', false,
+    { sp: 'giraffe', hue: 36, sat: 30, lig: 58, hue2: 28, dunestrider: true },
+    'A towering grazer on impossibly long legs, so tall it walks above the sandstorms. Glowing spots run down its back. Skills: Stomp and Long Stride.'],
+  ['hollowhorn', 'Hollowhorn Ram', 'uncommon', 26, 'headbutt', ['alarmcall', 'Alarm Call', 'its hollow horns', 1], 'herbivore', 'grazer', ['sand', 'ears'], 'The rocky ridges of the Outskirts', false,
+    { sp: 'bighornsheep', hue: 32, sat: 22, lig: 56, hue2: 26, hollowhorn: true },
+    'A desert ram whose curled horns are hollow and full of holes, so they whistle in the wind. Its Alarm Call blasts through them: the herd speeds away and small creatures are startled. Skills: Headbutt and Alarm Call.'],
   ['dunewarthog', 'Dune Warthog', 'uncommon', 26, 'digup', ['rush', 'Rush', 'its stubby legs', 1], 'scavomni', 'territorial', ['sand', 'heat'], 'The scrub and dunes of the Outskirts', false,
     { sp: 'wildboar', hue: 24, sat: 28, lig: 36, hue2: 20, warthog: true },
     'A tough, warty desert hog with a wiry mane and curved tusks. It eats almost anything: dead creatures, plants and bugs. It digs up buried bones and bugs with its snout, and rushes at full speed when it needs to.'],
@@ -1815,6 +1865,18 @@ const DESERT_EXTRA = {
   skullceble: { env: 'tar', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, smell: true, shellUser: true, skullShell: true, mimic: 'skull', hp: 62, mv: { climb: false, swim: false, fly: false },
     stages: { 1: { look: { crab: true, hue: 30, sat: 8, lig: 86, hue2: 30 } }, 2: { look: { crab: true, hue: 26, sat: 22, lig: 26, hue2: 26 } } } },
   noyclah: { env: 'rebirth', rebirth: true, electricBody: true, jet: true, keenSight: true, thunderAura: true, conduct: true, longFlight: true, extra4: 'zoom', ult: 'stormcaller', enemy: 'phoenix', spdK: 1.45, hpK: 1.5, tempMax: 60, tempMin: -5, growAdapts: { 3: 'heat' }, mv: { climb: true, swim: false, fly: true } },
+  sunspine: { env: 'out', solarQuills: true, tempMax: 60, tempMin: 6, mv: { climb: false, swim: false, fly: false } },
+  bonepicker: { env: 'pit', smell: true, longFlight: true, tempMax: 64, tempMin: 6, mv: { climb: true, swim: false, fly: true } },
+  saltcrust: { env: 'out', hardShell: 0.75, tempMax: 60, tempMin: 6, mv: { climb: false, swim: false, fly: false } },
+  thunderhoof: { env: 'out', hpK: 1.6, tempMax: 58, tempMin: 0, growAdapts: { 3: 'armor' }, mv: { climb: false, swim: false, fly: false } },
+  qslurker: { env: 'pit', qsSwim: true, spdK: 0.85, tempMax: 66, tempMin: 10, mv: { climb: false, swim: false, fly: false } },
+  emberfox: { env: 'out', emberBite: true, tempMax: 62, tempMin: 4, mv: { climb: false, swim: false, fly: false } },
+  sandglass: { env: 'out', tempMax: 62, tempMin: 8, growAdapts: { 3: 'camo' }, mv: { climb: false, swim: false, fly: false } },
+  glassfin: { env: 'out', deco: 'glassfin', tempMax: 60, tempMin: 8, spdK: 1.15, mv: { climb: true, swim: false, fly: false } },
+  miragemoth: { env: 'out', featherweight: true, tempMax: 58, tempMin: 10, mv: { climb: false, swim: false, fly: true } },
+  cinderback: { env: 'caldera', hardShell: 0.6, fireproof: true, slowMeta: true, hpK: 1.8, spdK: 0.55, tempMax: 115, tempMin: 20, mv: { climb: false, swim: false, fly: false } },
+  dunestrider: { env: 'out', stormWalker: true, hpK: 1.4, spdK: 1.1, tempMax: 62, tempMin: 6, mv: { climb: false, swim: false, fly: false } },
+  hollowhorn: { env: 'out', tempMax: 56, tempMin: 2, growAdapts: { 3: 'armor' }, mv: { climb: true, swim: false, fly: false } },
   dunewarthog: { env: 'out', smell: true, tempMax: 58, tempMin: 6, growAdapts: { 3: 'armor' }, mv: { climb: false, swim: false, fly: false } },
   skulldrake: { env: 'tar', deco: 'skulldrake', boneArmor: true, smell: true, ult: 'roar', hpK: 1.6, spdK: 0.9, tempMax: 62, tempMin: 8, growAdapts: { 3: 'armor' }, mv: { climb: false, swim: false, fly: false } },
   vinepit: { env: 'oasis', vinepit: true, wetland: true, solar: true, slowMeta: true, noDrown: true, harpMax: 22, extra4: 'vgulp', spdK: 0.3, hpK: 1.2, tempMax: 38, tempMin: 6, mv: { climb: false, swim: false, fly: false } },
@@ -1849,13 +1911,13 @@ const DESERT_EXTRA = {
     stages: { 1: { look: { sp: 'greatwhiteshark', hue: 52, sat: 100, lig: 60, hue2: 48 } }, 2: { look: { sp: 'greatwhiteshark', hue: 36, sat: 100, lig: 55, hue2: 28 } } } },
 }; // environment, body temperature limits (°C), traits and life stages // environment, body temperature limits (°C) and traits
 const STARTER_IDS = ['sandskink', 'ceble', 'sandfly', 'spark'];
-const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern', 'tumblestone', 'spireconch', 'dunemouse', 'stormchaser', 'cavelurker', 'sandtyrant', 'sandraptor', 'shardspider', 'noyclah', 'phoenix', 'sandleviathan', 'dunewarthog', 'skulldrake', 'vinepit']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
+const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern', 'tumblestone', 'spireconch', 'dunemouse', 'stormchaser', 'cavelurker', 'sandtyrant', 'sandraptor', 'shardspider', 'noyclah', 'phoenix', 'sandleviathan', 'dunewarthog', 'skulldrake', 'vinepit', 'sandglass', 'glassfin', 'miragemoth', 'cinderback', 'dunestrider', 'hollowhorn', 'sunspine', 'bonepicker', 'saltcrust', 'thunderhoof', 'qslurker', 'emberfox']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
 const DEFAULT_ID = STARTER_IDS[0];
 function applyDesign(d, m) { // give a creature a hand-made look (used by the desert roster)
   const L = d.look, k = m.look; delete L.mut; delete L.sig; delete L.an; L.rainbow = false;
   if (k.sp) { const S = SPECIES[k.sp]; L.sp = k.sp; L.feats = S.feats.concat(k.extraFeats || []); L.spf = Object.assign({}, S.f); L.theme = { k: 'animal', s: S.tpl }; L.humanoid = S.arch === 'humanoid'; L.body = 7; L.wings = 0; L.heads = S.f.heads || 1; L.noMark = S.pat < 0; if (S.pat >= 0) { L.pattern = S.pat; L.markCol = S.mark || 'dark'; } }
   else { delete L.sp; delete L.feats; delete L.spf; L.theme = null; L.humanoid = false; if (k.arch === 'lizard') L.body = 1; }
-  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody', 'wyvern', 'conch', 'rodent', 'storm', 'tyrant', 'raptor', 'sspider', 'noyclah', 'phoenix', 'leviathan', 'vinepit', 'warthog']) if (k[f] !== undefined) L[f] = k[f]; if (k.spf) L.spf = Object.assign({}, L.spf || {}, k.spf);
+  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody', 'wyvern', 'conch', 'rodent', 'storm', 'tyrant', 'raptor', 'sspider', 'noyclah', 'phoenix', 'leviathan', 'vinepit', 'warthog', 'sandglass', 'hollowhorn', 'cinderback', 'miragemoth', 'dunestrider', 'sunspine', 'bonepicker', 'saltcrust', 'thunderhoof', 'qslurker', 'emberfox']) if (k[f] !== undefined) L[f] = k[f]; if (k.spf) L.spf = Object.assign({}, L.spf || {}, k.spf);
   if (k.hue2 === undefined) L.hue2 = L.hue; L.trait = null; L.myth = null; d._mv = null;
 }
 (function buildDesert() {
@@ -4049,14 +4111,22 @@ function groundColor(x, y, out) {
   const wob = (TN.fbm(x * 0.0009 + 3, y * 0.0009 - 5, 3) - 0.5) * 900, dw = d + wob, heartW = SS(g.heart * 1.3, g.heart * 0.75, d + wob * 0.3), ringW = SS(g.ringIn - 650, g.ringIn + 220, dw) * SS(g.ringOut + 650, g.ringOut - 150, dw), outW = SS(g.ringOut - 150, g.ringOut + 750, dw), pitW = Math.max(0, 1 - heartW - ringW - outW); // wide, wavy blends between the big regions
   // dunes: a long wavy height field, lit from the upper left
   const sx = x * 0.0016, sy = y * 0.0016, h = fbm(sx + 0.3 * n2(sy * 2, sx * 2), sy * 0.6, 3), h2 = fbm(sx + 0.006 + 0.3 * n2(sy * 2 + 0.012, sx * 2 + 0.012), sy * 0.6 + 0.004, 3);
-  const dune = clamp((h - h2) * 55, -0.32, 0.32), m = fbm(x * 0.006, y * 0.006, 3), f = n2(x * 0.06, y * 0.06), grain = n2(x * 0.14, y * 0.14);
-  const rip = Math.sin((x * 0.75 + y * 0.66) * 0.07 + m * 9 + h * 30) * (0.06 + 0.04 * f);
+  const m = fbm(x * 0.006, y * 0.006, 3), f = n2(x * 0.06, y * 0.06), grain = n2(x * 0.14, y * 0.14);
+  // real dunes: long ridges across the wind, a gentle sunlit windward slope and a steep slip face in shadow; the wind slowly bends across the planet
+  const wa = 0.55 + (fbm(x * 0.00011, y * 0.00011, 2) - 0.5) * 1.8, wc = Math.cos(wa), ws = Math.sin(wa), along = x * wc + y * ws, across = -x * ws + y * wc;
+  const dp = along * 0.00105 + (fbm(across * 0.0007 + 4, along * 0.0003, 3) - 0.5) * 2.4, fr = dp - Math.floor(dp), up = 0.8, dh = fr < up ? 1 / up : -1 / (1 - up);
+  const field = SS(0.32, 0.58, fbm(x * 0.00035 - 3, y * 0.00035 + 8, 2)), lit = 0.7 * (wc + ws) * dh * 0.075, crest = fr > up - 0.025 && fr < up + 0.01 ? 0.12 : 0;
+  const dune = clamp(lit * field + crest * field + (h - h2) * 18, -0.36, 0.36);
+  const rip = Math.sin(along * 0.085 + m * 6) * (0.045 + 0.035 * f) * (fr < up ? 1 : 0.3);
   // sand of the Sand Pit and dunes in the Outskirts
-  let sr = 226 + 12 * m, sg = 188 + 10 * m, sb = 134 + 6 * m; const sl = 1 + dune * (pitW + outW * 0.6) + rip * (1 - Math.abs(dune) * 2) + (grain - 0.5) * 0.05; sr *= sl; sg *= sl; sb *= sl;
+  const tint = SS(0.35, 0.68, fbm(x * 0.00016 + 9, y * 0.00016 - 2, 2)); // pale gold sand in some lands, deep orange in others
+  let sr = 230 + 12 * m - 18 * tint, sg = 196 + 10 * m - 52 * tint, sb = 146 + 6 * m - 58 * tint; const sl = 1 + dune * (pitW + outW * 0.6) + rip * (1 - Math.abs(dune) * 2) + (grain - 0.5) * 0.05; sr *= sl; sg *= sl; sb *= sl;
   // the Outskirts: red hardpan with gravel and cracks, between sand drifts
   const hard = SS(0.42, 0.62, fbm(x * 0.0022 + 5, y * 0.0022 - 3, 3)), cr = Math.abs(n2(x * 0.035, y * 0.035) - 0.5) + 0.03 * n2(x * 0.2, y * 0.2), crack = (1 - SS(0.0, 0.03, cr)) * SS(0.45, 0.6, n2(x * 0.004, y * 0.004)), gn = n2(x * 0.12 + 3, y * 0.12), grav = 1 + (gn - 0.5) * 0.22;
   let hr = (168 + 22 * m) * grav * (1 - crack * 0.35), hg = (104 + 14 * m) * grav * (1 - crack * 0.38), hb = (66 + 10 * m) * grav * (1 - crack * 0.4);
   const oS = 1 + dune * 0.4; hr *= oS; hg *= oS; hb *= oS;
+  { const vm = SS(0.6, 0.7, fbm(x * 0.0006 + 21, y * 0.0006 - 13, 2)), vv = Math.abs(n2(x * 0.0048 + 11, y * 0.0048 - 4) - 0.5), vein = (1 - SS(0.0, 0.006, vv)) * vm * 0.85, halo = (1 - SS(0.0, 0.022, vv)) * vm * 0.22; // rare glowing crystal veins in the hardpan
+    if (vein + halo > 0) { const q = Math.min(1, vein + halo); hr += (120 - hr) * q; hg += (224 - hg) * q; hb += (206 - hb) * q; } }
   const outR = sr + (hr - sr) * hard, outG = sg + (hg - sg) * hard, outB = sb + (hb - sb) * hard;
   // the Ring: dark volcanic rock and ash
   const ash = SS(0.45, 0.6, fbm(x * 0.004 - 7, y * 0.004 + 2, 3)), rk = 0.85 + 0.3 * TN.fbmR(x * 0.011, y * 0.011, 3) + (grain - 0.5) * 0.12;
@@ -4319,6 +4389,9 @@ function buildSolkar(wr) {
     for (let k = 0; k < 3; k++) { const a = wr() * 6.283, d = 95 + wr() * 30; O.push({ x: s[0] + Math.cos(a) * d, y: s[1] + Math.sin(a) * d, r: 20 + wr() * 16, k: 'crystal', rot: wr() * 6.28, sol: true, hue: 190 }); } }
   for (let i = 0; i < Math.round(30 * CNT / 12.46 + 12); i++) { const s = outSpot(120, 80); if (!s) continue; const n = 1 + (wr() * 4 | 0); for (let k = 0; k < n; k++) { const r = 50 + wr() * 110, x = s[0] + (wr() - 0.5) * 300, y = s[1] + (wr() - 0.5) * 300; if (clear(x, y, r, 10)) O.push({ x, y, r, k: wr() < 0.3 ? 'mesa' : 'boulder', red: wr() < 0.5, sh: blob(r, 12, 0.18) }); } }
   for (let i = 0; i < Math.min(60, Math.round(6 * CNT / 12.46 + 3)); i++) { const s = outSpot(160, 300); if (s) cave(s[0], s[1], 150 + wr() * 50, false); }
+  g.arches = []; for (let i = 0; i < Math.round(5 * CNT / 12.46 + 4); i++) { const L = 200 + wr() * 200, s = outSpot(L + 120, 160); if (!s || G.lava.some(l => Math.hypot(l.x - s[0], l.y - s[1]) < l.r + L + 500) || (g.calderas || []).some(v => Math.hypot(v.x - s[0], v.y - s[1]) < v.r + L + 300)) continue; const a = wr() * 3.14, w = 70 + wr() * 50, ca = Math.cos(a), sa = Math.sin(a), A = { x: s[0], y: s[1], a, L, w, seed: (wr() * 1e6) | 0 }; g.arches.push(A);
+    for (const sd of [-1, 1]) O.push({ x: s[0] + ca * L * sd, y: s[1] + sa * L * sd, r: w * 0.8, k: 'boulder', red: true, sh: blob(w * 0.8, 12, 0.15) }); } // a natural rock arch: two rock legs and a span that creatures walk under
+  for (let i = 0; i < Math.round(4 * CNT / 12.46 + 3); i++) { const s = outSpot(200, 700); if (!s) continue; const r = 70 * S + 40; O.push({ x: s[0], y: s[1], r, k: 'skull', a: wr() * 6.283, len: 500 + wr() * 500, seed: (wr() * 1e6) | 0 }); g.shade.push({ x: s[0], y: s[1], r: r + 220 }); } // giant skeletons half buried in the Outskirts
   g.valleys = Array.from({ length: Math.round(6 * CNT / 12.46 + 3) }, () => { const s = outSpot(10, 0) || [C, C], a = wr() * 6.283; return { x: s[0], y: s[1], a, len: 1600 + wr() * 1600, w: 220 + wr() * 180 }; });
   // springs scattered everywhere, from the Sand Pit to the Ring and the Outskirts, but never by the lava
   for (let i = 0; i < Math.round(6 * CNT / 12.46 + 4); i++) { for (let k = 0; k < 40; k++) { const a = wr() * 6.283, d = g.heart * 1.15 + wr() * (WORLD * 0.62), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d; if (x < 400 || y < 400 || x > WORLD - 400 || y > WORLD - 400 || !clear(x, y, 150, 120) || G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + 700)) continue;
@@ -4543,6 +4616,15 @@ function drawSpringPool(x, y, r) { // clear water in a rock basin, with light da
   const g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.1, x, y, r); g.addColorStop(0, '#7fe0f0'); g.addColorStop(0.6, '#2a90b8'); g.addColorStop(1, '#165a78'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 0.8, 0, 0, 7); ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1.5; for (let i = 0; i < 3; i++) { const k = (G.t * 0.4 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.beginPath(); ctx.ellipse(x, y, r * 0.9 * k, r * 0.75 * k, 0, 0, 7); ctx.stroke(); } ctx.globalAlpha = 1;
 }
+function drawArches(vx0, vy0, vx1, vy1) { const g = G.sol; for (const A of g.arches || []) { if (A.x + A.L + 300 < vx0 || A.x - A.L - 300 > vx1 || A.y + A.L + 300 < vy0 || A.y - A.L - 300 > vy1) continue;
+    const ca = Math.cos(A.a), sa = Math.sin(A.a), x0 = A.x - ca * A.L, y0 = A.y - sa * A.L, x1 = A.x + ca * A.L, y1 = A.y + sa * A.L, lift = A.L * 0.28;
+    ctx.strokeStyle = 'rgba(40,20,10,.22)'; ctx.lineCap = 'round'; ctx.lineWidth = A.w * 0.9; ctx.beginPath(); ctx.moveTo(x0 + 40, y0 + 60); ctx.quadraticCurveTo(A.x + lift * 0.9, A.y + lift * 1.4, x1 + 40, y1 + 60); ctx.stroke(); // its shadow on the sand
+    const g2 = ctx.createLinearGradient(A.x - sa * A.w, A.y + ca * A.w, A.x + sa * A.w, A.y - ca * A.w); g2.addColorStop(0, '#7a3a22'); g2.addColorStop(0.5, '#c06a42'); g2.addColorStop(1, '#8a4428');
+    const Rb = mulberry32(A.seed + 3), cx = A.x - lift * 0.4, cy = A.y - lift; for (let k = 0; k <= 16; k++) { const u = k / 16, bx = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * cx + u * u * x1, by = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * cy + u * u * y1, rr = A.w * 0.5 * (0.85 + 0.3 * Rb()) * (1 + 0.25 * (1 - Math.sin(u * Math.PI))), g3 = ctx.createRadialGradient(bx - rr * 0.35, by - rr * 0.4, rr * 0.1, bx, by, rr); g3.addColorStop(0, '#d88a5a'); g3.addColorStop(0.6, '#b0603a'); g3.addColorStop(1, '#6a3020');
+      ctx.fillStyle = g3; ctx.beginPath(); for (let j = 0; j < 9; j++) { const q = j / 9 * 6.283, rj = rr * (0.85 + 0.25 * Rb()); ctx.lineTo(bx + Math.cos(q) * rj, by + Math.sin(q) * rj); } ctx.closePath(); ctx.fill(); } // the sandstone span, built of weathered blocks, rising towards the viewer
+    const R = mulberry32(A.seed); ctx.lineWidth = 1.5; for (let k = 0; k < 4; k++) { const o = (k / 3 - 0.5) * A.w * 0.7; ctx.strokeStyle = k % 2 ? 'rgba(230,150,100,.45)' : 'rgba(90,40,20,.4)'; ctx.beginPath(); ctx.moveTo(x0 - sa * o, y0 + ca * o); ctx.quadraticCurveTo(A.x - lift * 0.4 - sa * o, A.y - lift + ca * o, x1 - sa * o, y1 + ca * o); ctx.stroke(); } // strata
+    ctx.fillStyle = 'rgba(40,20,10,.35)'; for (let k = 0; k < 6; k++) { const u = 0.15 + R() * 0.7, bx = (1 - u) * (1 - u) * x0 + 2 * u * (1 - u) * (A.x - lift * 0.4) + u * u * x1, by = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * (A.y - lift) + u * u * y1; ctx.beginPath(); ctx.arc(bx + (R() - 0.5) * A.w * 0.5, by + (R() - 0.5) * A.w * 0.5, 3 + R() * 5, 0, 7); ctx.fill(); } } } // weathered pits
+{ const b = drawSolSky; drawSolSky = function (vx0, vy0, vx1, vy1) { drawArches(vx0, vy0, vx1, vy1); return b(vx0, vy0, vx1, vy1); }; }
 function drawSolSky(vx0, vy0, vx1, vy1) { // floating boulders, drawn above everything on the ground
   const g = G.sol; for (const s of g.sky) { if (s.x + s.r + 100 < vx0 || s.x - s.r - 100 > vx1 || s.y + s.r + 120 < vy0 || s.y - s.r - 100 > vy1) continue;
     const bob = Math.sin(G.t * 0.8 + s.seed) * 8; ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(s.x + 60, s.y + 80, s.r, s.r * 0.8, 0, 0, 7); ctx.fill();
@@ -4737,7 +4819,7 @@ function drawTongue(e) { // a sticky pink tongue shooting out to the prey and sn
 function drawDecoOver(e) {
   const k = e.def.deco; if (!k) return; const { r, a, at } = decoFrame(e);
   if (k === 'tumblestone') drawTumbleDeco(e, r, a, at);
-  if (k === 'warthog') drawWarthogDeco(e, r, a, at); if (k === 'skulldrake') drawSkullArmor(e, r, a, at);
+  if (k === 'warthog') drawWarthogDeco(e, r, a, at); if (k === 'glassfin') drawGlassfinDeco(e, r, a, at); if (k === 'mirage') drawMirageDeco(e, r, a, at); if (k === 'cinder') drawCinderDeco(e, r, a, at); if (k === 'strider') drawStriderDeco(e, r, a, at); if (k === 'ram') drawRamDeco(e, r, a, at); if (k === 'skulldrake') drawSkullArmor(e, r, a, at);
   if (k === 'lurker') drawLurkerEyes(e, r, a, at);
   if (k === 'bouldron') { const R = solRng(e.id * 7 + 3); for (let i = 0; i < 5; i++) { const [x, y] = at(-0.3 + R() * 0.6, (R() - 0.5) * 0.8); drawRockChunk(x, y, r * (0.14 + R() * 0.1), e.id * 5 + i, '#8a8478', '#3a3630', false); } drawZzz(e); }
   if (k === 'bloodtongue') drawBloodtongue(e);
@@ -4769,6 +4851,12 @@ function drawMimic(e) {
   if (e.def.look.leviathan) return drawLeviathan(e);
   if (e.def.look.vinepit) return drawVinepit(e);
   if (e.def.look.warthog) return drawWarthog(e);
+  if (e.def.look.sandglass) return drawSandglass(e);
+  if (e.def.look.hollowhorn) return drawHollowhorn(e);
+  if (e.def.look.dunestrider) return drawDuneStrider(e);
+  if (e.def.look.sunspine) return drawSunspine(e); if (e.def.look.bonepicker) return drawBonepicker(e); if (e.def.look.saltcrust) return drawSaltcrust(e); if (e.def.look.thunderhoof) return drawThunderhoof(e); if (e.def.look.qslurker) return drawQuicksandLurker(e); if (e.def.look.emberfox) return drawEmberFox(e);
+  if (e.def.look.cinderback) return drawCinderback(e);
+  if (e.def.look.miragemoth && drawMirageMoth(e)) return true;
   if (e.def.look.raptor) return drawRaptor(e);
   if (e.def.look.sspider) return drawShardSpider(e);
   if (e.def.look.storm) { drawStormChaser(e); return true; }
@@ -4805,6 +4893,11 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   if (a === 'gulp') { let best = null, bd = (e.r * 1.9) ** 2; const fx = Math.cos(e.ang), fy = Math.sin(e.ang); for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy; if (d < bd && dx * fx + dy * fy > 0) { bd = d; best = o; } }
     if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing small in reach', '#ffcf8a'); return; } best.swallowed = true; kill(best, e); e.digest = 3; e.cdAb = AB.gulp.cd; if (e.food != null) e.food = Math.min(100, e.food + (best.def.id === e.def.favPrey ? 50 : 30)); if (e === G.player) banner('🔥 You gulped a ' + best.def.name + ' whole!', '#ff9a50'); return; }
   if ((a === 'flyup' || a === 'soar') && G.sol && moves(stageDef(e)).fly && !e.def.floater) { if (e.flyT > 0) { e.flyT = 0.01; } else if (startFlight(e)) e.cdAb = AB[a].cd; return; } // flight is a skill: take off, or land early
+  if (a === 'saltspray') { e.cast = { a, t: 0, d: 0.5 }; saltSpray(e); e.cdAb = AB.saltspray.cd; return; }
+  if (a === 'sinktrap') { e.cast = { a, t: 0, d: 0.5 }; sinkTrap(e); e.cdAb = AB.sinktrap.cd; return; }
+  if (a === 'rattlecharm') { e.cast = { a, t: 0, d: 0.5 }; e.rattleT = 6; e.cdAb = AB.rattlecharm.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'RATTLE CHARM!', '#f0e0b0'); return; }
+  if (a === 'emberburst') { e.cast = { a, t: 0, d: 0.5 }; emberBurst(e); e.cdAb = AB.emberburst.cd; return; }
+  if (a === 'alarmcall') { e.cast = { a, t: 0, d: 0.5 }; alarmCall(e); e.cdAb = AB.alarmcall.cd; return; }
   if (a === 'digup') { e.cast = { a, t: 0, d: 0.5 }; warthogDig(e); e.cdAb = AB.digup.cd; return; }
   if (a === 'vinetongue') { e.cast = { a, t: 0, d: 0.5 }; if (e.subm) { e.subm = false; e.fx.invis = 0; } harpoon(e); e.cdAb = AB.vinetongue.cd; return; }
   if (a === 'vsubmerge') { if (e.subm) { e.subm = false; e.fx.invis = 0; e.cdAb = 1; return; } if (!vineCanSink(e)) { if (e === G.player) floatText(e.x, e.y - e.r, 'you can only submerge in sand, mud or water', '#ffcf8a'); return; } e.subm = true; e.cdAb = AB.vsubmerge.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'SUBMERGED', '#9be36a'); return; }
@@ -5250,6 +5343,174 @@ function drawLeviathan(e) {
   if (baby) { ctx.fillStyle = 'rgba(255,255,255,.18)'; for (let i = 1; i < m; i++) { const [x, y] = segs[i]; ctx.beginPath(); ctx.arc(x - rad(i) * 0.3, y - rad(i) * 0.35, rad(i) * 0.22, 0, 7); ctx.fill(); } }
   if (!e.preview && Math.hypot(e.vx || 0, e.vy || 0) > 20 && Math.random() < 0.6) { const i = 1 + (Math.random() * n | 0); G.parts.push({ x: segs[i][0], y: segs[i][1], vx: rand(-50, 50), vy: rand(-50, 50), life: 0.9, c: 'rgba(214,186,140,.6)', s: 4 + Math.random() * 6 }); } // sand pours off it
   return true; }
+// =====================================================================
+//  BATCH 1 of the dune creatures: Sandglass Serpent, Glassfin Skimmer, Mirage Moth, Cinderback Tortoise, Dune Strider, Hollowhorn Ram
+// =====================================================================
+// ---- Sandglass Serpent: a snake of clear glass with sand pouring inside it like an hourglass; its rattle charms prey to a crawl
+function rattleStep(e, dt) { if (!(e.rattleT > 0)) return; e.rattleT -= dt; const R = 520 + e.r * 2;
+  for (const o of G.creatures) { if (o === e || !o.alive || o.remote || allied(o, e) || !!o.ug !== !!e.ug || o.def.size > e.def.size * 1.6) continue; if (d2(o, e) > R * R) continue; o.fx.slow = Math.max(o.fx.slow || 0, 0.35); o.charmT = 0.35; if (o === G.player && Math.random() < dt * 0.8) floatText(o.x, o.y - o.r, 'the rattle slows you down...', '#e8d8a8'); } }
+function drawSandglass(e) {
+  const r = e.r, t = (e.animT || G.t) + e.id, lvl = e.lvl || 1; if (!e.preview && G && G.creatures && G.creatures.includes(e)) leviTrail(e);
+  const n = 12 + lvl * 2, gap = r * 0.42; let segs;
+  if (e.preview || !e.trail) { segs = [[e.x, e.y, e.ang]]; for (let i = 1; i <= n; i++) { const q = e.ang + Math.PI + Math.sin(i * 0.5) * 0.9, p = segs[i - 1]; segs.push([p[0] + Math.cos(q) * gap, p[1] + Math.sin(q) * gap, q + Math.PI]); } let mx = 0, my = 0; for (const q of segs) { mx += q[0]; my += q[1]; } mx = mx / segs.length - e.x; my = my / segs.length - e.y; for (const q of segs) { q[0] -= mx; q[1] -= my; } }
+  else { segs = leviSegs(e, n, gap); for (let i = 1; i <= n; i++) { const s = segs[i], q = s[2] + 1.571, sw = Math.sin(t * 6 - i * 0.7) * r * 0.18 * Math.min(1, Math.hypot(e.vx || 0, e.vy || 0) / 40) * (i / n); s[0] += Math.cos(q) * sw; s[1] += Math.sin(q) * sw; } } // a sidewinding wave
+  const rad = i => r * 0.42 * (i === 0 ? 1.25 : 1 - 0.75 * Math.pow(i / n, 1.6));
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const path = () => { ctx.beginPath(); ctx.moveTo(segs[0][0], segs[0][1]); for (let i = 1; i < segs.length - 1; i++) ctx.quadraticCurveTo(segs[i][0], segs[i][1], (segs[i][0] + segs[i + 1][0]) / 2, (segs[i][1] + segs[i + 1][1]) / 2); ctx.lineTo(...segs[segs.length - 1]); };
+  ctx.save(); ctx.translate(r * 0.12, r * 0.18); ctx.strokeStyle = 'rgba(30,20,8,.22)'; for (let i = 0; i < n; i++) { ctx.lineWidth = rad(i) * 2; ctx.beginPath(); ctx.moveTo(segs[i][0], segs[i][1]); ctx.lineTo(segs[i + 1][0], segs[i + 1][1]); ctx.stroke(); } ctx.restore(); // shadow
+  for (let i = 0; i < n; i++) { const w = rad(i); ctx.strokeStyle = 'rgba(200,232,240,.42)'; ctx.lineWidth = w * 2; ctx.beginPath(); ctx.moveTo(segs[i][0], segs[i][1]); ctx.lineTo(segs[i + 1][0], segs[i + 1][1]); ctx.stroke(); } // the glass body
+  for (let i = 0; i < n; i++) { const w = rad(i), [x, y, a] = segs[i], q = a + 1.571, fl = 0.5 + 0.5 * Math.sin(t * 2 - i * 0.6); ctx.strokeStyle = `rgba(${200 + 30 * fl | 0},${158 + 26 * fl | 0},${96 + 20 * fl | 0},.9)`; ctx.lineWidth = w * 1.05; ctx.beginPath(); ctx.moveTo(x + Math.cos(q) * w * 0.38, y + Math.sin(q) * w * 0.38); ctx.lineTo(segs[i + 1][0] + Math.cos(q) * w * 0.38, segs[i + 1][1] + Math.sin(q) * w * 0.38); ctx.stroke(); } // sand settled in its lower half, rippling as it pours
+  ctx.fillStyle = 'rgba(255,236,190,.8)'; for (let k = 0; k < n * 2; k++) { const i = (k * 7 + ((t * 6) | 0)) % n, [x, y] = segs[i], w = rad(i); ctx.beginPath(); ctx.arc(x + Math.sin(k * 3.1) * w * 0.4, y + Math.cos(k * 2.3) * w * 0.4, Math.max(0.8, w * 0.08), 0, 7); ctx.fill(); } // grains tumbling inside
+  for (let i = 1; i < n; i += 2) { const [x, y, a] = segs[i], w = rad(i), q = a + 1.571; ctx.strokeStyle = 'rgba(120,160,170,.45)'; ctx.lineWidth = Math.max(1, w * 0.12); ctx.beginPath(); ctx.moveTo(x + Math.cos(q) * w, y + Math.sin(q) * w); ctx.lineTo(x - Math.cos(q) * w, y - Math.sin(q) * w); ctx.stroke(); } // the pinched "waists" of each hourglass segment
+  ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = Math.max(1, r * 0.05); path(); ctx.save(); ctx.translate(-r * 0.1, -r * 0.12); ctx.globalAlpha = 0.6; ctx.stroke(); ctx.restore(); ctx.globalAlpha = 1; // a glassy highlight
+  const [tx, ty, ta] = segs[n], shake = e.rattleT > 0 ? Math.sin(t * 60) * r * 0.06 : 0; for (let k = 0; k < 4; k++) { const d = k * r * 0.13, x = tx - Math.cos(ta) * d + Math.cos(ta + 1.571) * shake, y = ty - Math.sin(ta) * d + Math.sin(ta + 1.571) * shake; ctx.fillStyle = k % 2 ? '#d8c8a0' : '#f2e6c4'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.09, r * 0.12 - k * r * 0.015, ta, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(90,70,40,.6)'; ctx.lineWidth = 1; ctx.stroke(); } // the rattle
+  if (e.rattleT > 0 && !e.preview) { const R = 520 + e.r * 2; for (let k = 0; k < 3; k++) { const p = ((t * 1.4 + k / 3) % 1); ctx.strokeStyle = `rgba(240,220,160,${0.45 * (1 - p)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(tx, ty, r * 0.4 + R * p, 0, 7); ctx.stroke(); } }
+  const [hx, hy, ha] = segs[0], hr = rad(0), ch = Math.cos(ha), sh = Math.sin(ha); // head: a glass wedge with amber eyes
+  const hg = ctx.createRadialGradient(hx - hr * 0.3, hy - hr * 0.3, hr * 0.1, hx, hy, hr * 1.3); hg.addColorStop(0, 'rgba(240,250,252,.85)'); hg.addColorStop(1, 'rgba(150,190,200,.6)'); ctx.fillStyle = hg;
+  ctx.beginPath(); ctx.moveTo(hx + ch * hr * 1.5, hy + sh * hr * 1.5); ctx.quadraticCurveTo(hx + ch * hr * 0.6 - sh * hr * 1.2, hy + sh * hr * 0.6 + ch * hr * 1.2, hx - ch * hr * 0.6 - sh * hr * 0.7, hy - sh * hr * 0.6 + ch * hr * 0.7); ctx.lineTo(hx - ch * hr * 0.6 + sh * hr * 0.7, hy - sh * hr * 0.6 - ch * hr * 0.7); ctx.quadraticCurveTo(hx + ch * hr * 0.6 + sh * hr * 1.2, hy + sh * hr * 0.6 - ch * hr * 1.2, hx + ch * hr * 1.5, hy + sh * hr * 1.5); ctx.fill();
+  ctx.fillStyle = 'rgba(214,176,110,.9)'; ctx.beginPath(); ctx.ellipse(hx - ch * hr * 0.1, hy - sh * hr * 0.1, hr * 0.6, hr * 0.35, ha, 0, 7); ctx.fill(); // sand inside the head too
+  for (const sd of [-1, 1]) { const ex = hx + ch * hr * 0.5 - sh * sd * hr * 0.55, ey = hy + sh * hr * 0.5 + ch * sd * hr * 0.55; ctx.fillStyle = '#e8a020'; ctx.beginPath(); ctx.arc(ex, ey, hr * 0.2, 0, 7); ctx.fill(); ctx.fillStyle = '#1a0a00'; ctx.beginPath(); ctx.ellipse(ex, ey, hr * 0.05, hr * 0.16, ha, 0, 7); ctx.fill(); }
+  if (Math.sin(t * 3) > 0.6) { ctx.strokeStyle = '#c84a5a'; ctx.lineWidth = Math.max(1, hr * 0.1); const fx = hx + ch * hr * 1.5, fy = hy + sh * hr * 1.5; ctx.beginPath(); ctx.moveTo(fx, fy); ctx.lineTo(fx + ch * hr * 0.6, fy + sh * hr * 0.6); ctx.moveTo(fx + ch * hr * 0.6, fy + sh * hr * 0.6); ctx.lineTo(fx + ch * hr * 0.85 - sh * hr * 0.2, fy + sh * hr * 0.85 + ch * hr * 0.2); ctx.moveTo(fx + ch * hr * 0.6, fy + sh * hr * 0.6); ctx.lineTo(fx + ch * hr * 0.85 + sh * hr * 0.2, fy + sh * hr * 0.85 - ch * hr * 0.2); ctx.stroke(); } // flicking tongue
+  return true; }
+// ---- Mirage Moth: dusty wings that shimmer like heat haze
+function drawMirageDeco(e, r, a, at) { const t = G.t + e.id; for (let k = 0; k < 2; k++) { const q = t * 2 + k * 3, rr = r * (1.2 + 0.3 * Math.sin(q)); ctx.strokeStyle = `rgba(255,240,200,${0.18 + 0.1 * Math.sin(q * 1.3)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(e.x, e.y, rr * 1.3, rr * 0.8, a + Math.sin(q) * 0.3, 0, 7); ctx.stroke(); } }
+// ---- Cinderback Tortoise: a shell of cooling lava rock with glowing cracks; Ember Burst
+function emberBurst(e) { const R = 260 + e.r * 2; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || d2(o, e) > (R + o.r) ** 2) continue; hurt(o, 10 + e.dmg * 0.9, e); if (!o.def.fireproof) o.fx.burn = Math.max(o.fx.burn || 0, 3); }
+  for (let k = 0; k < 40; k++) { const q = Math.random() * 6.283, v = 120 + Math.random() * 320; G.parts.push({ x: e.x, y: e.y, vx: Math.cos(q) * v, vy: Math.sin(q) * v, life: 0.8, c: Math.random() < 0.5 ? '#ffb030' : '#ff5a1e', s: 3 + Math.random() * 4 }); }
+  e.emberT = 0.5; if (e === G.player) floatText(e.x, e.y - e.r, 'EMBER BURST!', '#ff8a3a'); }
+function drawCinderDeco(e, r, a, at) { const t = G.t + e.id, glow = 0.55 + 0.35 * Math.sin(t * 2) + (e.emberT > 0 ? 0.6 : 0); if (e.emberT > 0) e.emberT -= 1 / 60;
+  const [cx, cy] = at(-0.05, 0); ctx.strokeStyle = `rgba(255,${120 + 60 * Math.min(1, glow) | 0},40,${Math.min(1, glow)})`; ctx.lineWidth = Math.max(1.2, r * 0.035); ctx.lineCap = 'round'; const R = mulberry32(e.id * 17 + 1);
+  for (let k = 0; k < 7; k++) { let q = R() * 6.283, d = r * 0.1; ctx.beginPath(); ctx.moveTo(cx + Math.cos(q) * d, cy + Math.sin(q) * d); for (let s2 = 0; s2 < 4; s2++) { q += (R() - 0.5) * 0.9; d += r * (0.12 + R() * 0.06); ctx.lineTo(cx + Math.cos(q) * d, cy + Math.sin(q) * d); } ctx.stroke(); } // lava glowing through the cracks
+  if (Math.random() < 0.15) G.parts.push({ x: cx + (Math.random() - 0.5) * r, y: cy + (Math.random() - 0.5) * r, vx: 0, vy: -40, life: 1.2, c: 'rgba(120,110,100,.5)', s: 4 + Math.random() * 4 }); } // smoke
+// ---- Dune Strider: very long legs carry it above the sandstorms; alien glowing spots along its back
+function drawStriderDeco(e, r, a, at) { const t = G.t + e.id; for (let i = 0; i < 7; i++) { const f = 0.5 - i * 0.16, p = 0.5 + 0.5 * Math.sin(t * 2 + i), [x, y] = at(f, (i % 2 ? 1 : -1) * 0.12); const g = ctx.createRadialGradient(x, y, 0, x, y, r * 0.12); g.addColorStop(0, `rgba(140,255,230,${0.5 + 0.4 * p})`); g.addColorStop(1, 'rgba(140,255,230,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.12, 0, 7); ctx.fill(); } }
+// ---- Hollowhorn Ram: holes in its horns whistle in the wind; Alarm Call warns the herd
+function alarmCall(e) { let n = 0; for (const o of G.creatures) { if (!o.alive || o === e || o.def.id !== e.def.id || d2(o, e) > 1600 * 1600) continue; o.fx.haste = Math.max(o.fx.haste || 0, 4); n++; } e.fx.haste = Math.max(e.fx.haste || 0, 4);
+  for (const o of G.creatures) if (o.alive && !allied(o, e) && o !== e && o.def.size < e.def.size && d2(o, e) < 500 * 500) o.fx.stun = Math.max(o.fx.stun || 0, 0.6);
+  e.callT = 1; if (e === G.player) floatText(e.x, e.y - e.r, n ? '📯 ALARM! ' + n + ' of your herd speed up' : '📯 ALARM CALL!', '#ffe0a0'); }
+function drawRamDeco(e, r, a, at) { ctx.fillStyle = 'rgba(30,20,10,.7)'; for (const sd of [-1, 1]) for (const [f, s] of [[0.78, 0.3], [0.68, 0.4], [0.58, 0.42]]) { ctx.beginPath(); ctx.arc(...at(f, sd * s), Math.max(1, r * 0.035), 0, 7); ctx.fill(); }
+  if (Math.hypot(e.vx || 0, e.vy || 0) > 60 && Math.random() < 0.25) { const [x, y] = at(0.7, (Math.random() < 0.5 ? -1 : 1) * 0.4); G.parts.push({ x, y, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 60, life: 0.6, c: 'rgba(255,255,255,.5)', s: 2 }); } // whistling air
+  if (e.callT > 0) { e.callT -= 1 / 60; const k = 1 - e.callT; ctx.strokeStyle = `rgba(255,230,170,${0.6 * (1 - k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, r + 400 * k, 0, 7); ctx.stroke(); } }
+// ---- a shared top-down four-legged animal: body, stepping legs, head and tail, with hooks for each species' details
+function quadFrame(e) { const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a); return { r, a, ca, sa, at: (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t: (e.animT || G.t) + e.id, mv: e.preview ? 0.5 : Math.min(1, Math.hypot(e.vx || 0, e.vy || 0) / Math.max(30, (e.spd || 100) * 0.5)) }; }
+function drawQuad(e, o) { const F = quadFrame(e), { r, a, at, t, mv } = F, ph = t * (5 + 9 * mv) * (o.gait || 1);
+  ctx.fillStyle = 'rgba(30,20,10,.24)'; ctx.beginPath(); ctx.ellipse(...at(-0.05, 0.14), r * (o.len || 1) * 1.05, r * (o.wid || 0.55) * 1.15, a, 0, 7); ctx.fill(); // shadow
+  if (o.under) o.under(F);
+  const L = o.legs || {}; if (L.len !== 0) for (const [f, sd, p] of [[L.ff || 0.45, 1, 0], [L.ff || 0.45, -1, Math.PI], [L.bf || -0.5, 1, Math.PI], [L.bf || -0.5, -1, 0]]) { const sw = Math.sin(ph + p) * (L.swing || 0.18) * mv, [x0, y0] = at(f, sd * (o.wid || 0.55) * 0.75), [x1, y1] = at(f + sw + (L.tilt || 0.05), sd * ((o.wid || 0.55) * 0.75 + (L.len || 0.3)));
+    ctx.strokeStyle = L.col || o.dark; ctx.lineWidth = r * (L.w || 0.16); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); if (L.foot) { ctx.fillStyle = L.foot; ctx.beginPath(); ctx.arc(x1, y1, r * (L.w || 0.16) * 0.55, 0, 7); ctx.fill(); } }
+  if (o.tail) o.tail(F);
+  const [bx, by] = at(-0.05, 0), g = ctx.createRadialGradient(bx - r * 0.25, by - r * 0.25, r * 0.1, bx, by, r * (o.len || 1)); g.addColorStop(0, o.light); g.addColorStop(0.65, o.col); g.addColorStop(1, o.dark); ctx.fillStyle = g;
+  const lw = o.len || 1, wd = o.wid || 0.55; ctx.beginPath(); ctx.moveTo(...at(0.62 * lw, 0)); ctx.bezierCurveTo(...at(0.6 * lw, wd), ...at(-0.8 * lw, wd * 1.05), ...at(-0.92 * lw, 0)); ctx.bezierCurveTo(...at(-0.8 * lw, -wd * 1.05), ...at(0.6 * lw, -wd), ...at(0.62 * lw, 0)); ctx.fill();
+  if (o.body) o.body(F); if (o.head) o.head(F); return true; }
+// ---- Hollowhorn Ram: a woolly desert ram with huge curled, hollow horns
+function drawHollowhorn(e) { const lvl = e.lvl || 1;
+  return drawQuad(e, { len: 0.95, wid: 0.5, col: '#c8b48e', light: '#e8dcc0', dark: '#8a7656', legs: { col: '#6a5a44', foot: '#2a2018', len: 0.26, w: 0.12 },
+    tail: ({ at, r }) => { ctx.fillStyle = '#d8c8a8'; ctx.beginPath(); ctx.ellipse(...at(-0.98, 0), r * 0.12, r * 0.09, e.ang, 0, 7); ctx.fill(); },
+    body: ({ at, r }) => { const R = mulberry32(e.id * 5 + 2); ctx.fillStyle = 'rgba(255,248,230,.35)'; for (let k = 0; k < 30; k++) { const [x, y] = at(0.5 - R() * 1.35, (R() - 0.5) * 0.85); ctx.beginPath(); ctx.arc(x, y, r * (0.05 + R() * 0.05), 0, 7); ctx.fill(); } }, // curly wool
+    head: ({ at, r, a, t }) => { ctx.fillStyle = '#b8a07a'; ctx.beginPath(); ctx.ellipse(...at(0.8, 0), r * 0.3, r * 0.2, a, 0, 7); ctx.fill(); ctx.fillStyle = '#8a7656'; ctx.beginPath(); ctx.ellipse(...at(1.04, 0), r * 0.1, r * 0.13, a, 0, 7); ctx.fill();
+      const hs = lvl >= 3 ? 1.35 : lvl === 2 ? 0.9 : 0.5; for (const sd of [-1, 1]) { const [cx, cy] = at(0.7, sd * 0.28 * hs + sd * 0.12); // a spiral horn on each side
+        ctx.lineCap = 'round'; for (let k = 0; k < 26; k++) { const u = k / 25, q = a + sd * (-1.3 + u * 5.2), rr = r * 0.32 * hs * (1 - u * 0.62), x = cx + Math.cos(q) * rr, y = cy + Math.sin(q) * rr, q2 = a + sd * (-1.3 + (u + 0.04) * 5.2), rr2 = r * 0.32 * hs * (1 - (u + 0.04) * 0.62); ctx.strokeStyle = `rgb(${200 - u * 40 | 0},${180 - u * 40 | 0},${140 - u * 30 | 0})`; ctx.lineWidth = r * 0.13 * hs * (1 - u * 0.6); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(cx + Math.cos(q2) * rr2, cy + Math.sin(q2) * rr2); ctx.stroke(); if (k % 5 === 2) { ctx.fillStyle = 'rgba(40,28,16,.8)'; ctx.beginPath(); ctx.arc(x, y, Math.max(1, r * 0.03 * hs), 0, 7); ctx.fill(); } } } // with the holes that whistle
+      for (const sd of [-1, 1]) { ctx.fillStyle = '#1a120a'; ctx.beginPath(); ctx.arc(...at(0.9, sd * 0.13), r * 0.035, 0, 7); ctx.fill(); }
+      drawRamDeco2(e, r, a, at); } }); }
+function drawRamDeco2(e, r, a, at) { if (Math.hypot(e.vx || 0, e.vy || 0) > 60 && Math.random() < 0.25) { const [x, y] = at(0.7, (Math.random() < 0.5 ? -1 : 1) * 0.45); G.parts.push({ x, y, vx: -Math.cos(a) * 60, vy: -Math.sin(a) * 60, life: 0.6, c: 'rgba(255,255,255,.5)', s: 2 }); }
+  if (e.callT > 0) { e.callT -= 1 / 60; const k = 1 - e.callT; ctx.strokeStyle = `rgba(255,230,170,${0.6 * (1 - k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, r + 400 * k, 0, 7); ctx.stroke(); } }
+// ---- Cinderback Tortoise: a domed shell of black lava rock, glowing through its cracks
+function drawCinderback(e) { const lvl = e.lvl || 1, glow = () => 0.55 + 0.35 * Math.sin(G.t * 2 + e.id) + (e.emberT > 0 ? 0.6 : 0); if (e.emberT > 0) e.emberT -= 1 / 60;
+  return drawQuad(e, { len: 0.85, wid: 0.72, col: '#3a2c26', light: '#5a4a40', dark: '#1a120e', gait: 0.5, legs: { col: '#4a3c32', foot: '#2a201a', len: 0.22, w: 0.22, ff: 0.4, bf: -0.45, swing: 0.1 },
+    tail: ({ at, r }) => { ctx.strokeStyle = '#4a3c32'; ctx.lineWidth = r * 0.1; ctx.beginPath(); ctx.moveTo(...at(-0.75, 0)); ctx.lineTo(...at(-0.98, 0)); ctx.stroke(); },
+    head: ({ at, r, a }) => { const [hx, hy] = at(0.88, 0); ctx.fillStyle = '#4a3c32'; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.24, r * 0.18, a, 0, 7); ctx.fill(); ctx.fillStyle = '#ffb030'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(...at(0.95, sd * 0.1), r * 0.03, 0, 7); ctx.fill(); } },
+    body: ({ at, r, a }) => { const k = Math.min(1, glow()), [cx, cy] = at(-0.05, 0); // hexagonal scutes of rock, with lava in the seams
+      const scute = (f, s, R2) => { const [x, y] = at(f, s); ctx.beginPath(); for (let i = 0; i < 6; i++) { const q = a + i * 1.047; ctx.lineTo(x + Math.cos(q) * R2, y + Math.sin(q) * R2); } ctx.closePath(); const g = ctx.createRadialGradient(x - R2 * 0.3, y - R2 * 0.3, 0, x, y, R2); g.addColorStop(0, '#6a5a50'); g.addColorStop(1, '#2a1e18'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = `rgba(255,${110 + 70 * k | 0},30,${k})`; ctx.lineWidth = Math.max(1.5, r * 0.04); ctx.stroke(); };
+      scute(-0.05, 0, r * 0.24); for (let i = 0; i < 6; i++) { const q = i * 1.047 + 0.52; scute(-0.05 + Math.cos(q) * 0.42, Math.sin(q) * 0.42, r * 0.2); }
+      if (lvl >= 3) { ctx.fillStyle = `rgba(255,160,40,${0.25 * k})`; ctx.beginPath(); ctx.arc(cx, cy, r * 0.75, 0, 7); ctx.fill(); }
+      if (Math.random() < 0.12 && !e.preview) G.parts.push({ x: cx + (Math.random() - 0.5) * r, y: cy + (Math.random() - 0.5) * r, vx: 0, vy: -40, life: 1.2, c: 'rgba(120,110,100,.5)', s: 4 + Math.random() * 4 }); } }); }
+// ---- Mirage Moth: dusty wings with shimmering eye-spots (the baby is a caterpillar)
+function drawMirageMoth(e) { const lvl = e.lvl || 1; if (lvl === 1) return false; const F = quadFrame(e), { r, a, at, t } = F, fl = 0.7 + 0.3 * Math.sin(t * ((e.air || 0) > 0.5 ? 22 : 3));
+  ctx.fillStyle = 'rgba(30,20,10,.2)'; ctx.beginPath(); ctx.ellipse(...at(-0.1, 0.4), r * 1.2, r * 0.9, a, 0, 7); ctx.fill();
+  for (const sd of [-1, 1]) for (const [f, s, L, W, back] of [[0.12, 0.2, 1.7, 0.62, 0], [-0.32, 0.18, 1.05, 0.55, 1]]) { const [x, y] = at(f - (back ? 0.15 : -0.1), sd * (s + L * 0.45 * fl)), q = a + sd * (back ? 2.2 : 1.0); const g = ctx.createRadialGradient(x, y, 0, x, y, r * L * 0.55); g.addColorStop(0, '#f4e6c8'); g.addColorStop(0.6, '#d8c09a'); g.addColorStop(1, '#a88a64'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * L * 0.55 * fl, r * W * 0.5, q, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(120,90,60,.5)'; ctx.lineWidth = 1; ctx.stroke();
+    if (!back) { const sh = 0.5 + 0.5 * Math.sin(t * 2 + sd); ctx.fillStyle = `rgba(120,200,255,${0.35 + 0.35 * sh})`; ctx.beginPath(); ctx.arc(x, y, r * 0.14, 0, 7); ctx.fill(); ctx.fillStyle = '#3a2a1a'; ctx.beginPath(); ctx.arc(x, y, r * 0.06, 0, 7); ctx.fill(); } } // shimmering eye-spots
+  const g = ctx.createLinearGradient(...at(0.4, 0), ...at(-0.7, 0)); g.addColorStop(0, '#e8d8b8'); g.addColorStop(1, '#a88a64'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(...at(-0.1, 0), r * 0.55, r * 0.16, a, 0, 7); ctx.fill(); // fuzzy body
+  ctx.strokeStyle = '#8a6a44'; ctx.lineWidth = 1; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(...at(0.42, sd * 0.05)); ctx.quadraticCurveTo(...at(0.75, sd * 0.2), ...at(0.85, sd * 0.38)); ctx.stroke(); for (let k = 1; k < 6; k++) { const u = k / 6, [x, y] = at(0.42 + u * 0.4, sd * (0.05 + u * 0.3)); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * r * 0.06, y + Math.sin(a) * r * 0.06); ctx.stroke(); } } // feathery antennae
+  drawMirageDeco(e, r, a, at); return true; }
+// ---- Glassfin Skimmer's fin, seen from above: a thin glassy sail along the spine
+function drawGlassfinDeco(e, r, a, at) { const t = G.t + e.id;
+  ctx.beginPath(); ctx.moveTo(...at(0.55, 0)); for (let i = 0; i <= 10; i++) ctx.lineTo(...at(0.55 - i * 0.14, Math.sin(i / 10 * Math.PI) * 0.2)); for (let i = 10; i >= 0; i--) ctx.lineTo(...at(0.55 - i * 0.14, -Math.sin(i / 10 * Math.PI) * 0.2)); ctx.closePath();
+  const [x0, y0] = at(0.5, 0), [x1, y1] = at(-0.8, 0), g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, 'rgba(180,240,255,.7)'); g.addColorStop(0.5, 'rgba(255,236,190,.6)'); g.addColorStop(1, 'rgba(160,220,255,.7)'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = 'rgba(90,140,160,.55)'; for (let i = 1; i < 10; i++) { const f = 0.55 - i * 0.14, h = Math.sin(i / 10 * Math.PI) * 0.2; ctx.beginPath(); ctx.moveTo(...at(f, -h)); ctx.lineTo(...at(f, h)); ctx.stroke(); }
+  const k = (t * 0.6) % 1, [gx, gy] = at(0.5 - k * 1.3, 0); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(gx, gy, r * 0.05, 0, 7); ctx.fill(); }
+// ---- Dune Strider: a small body slung between four enormous legs, a long neck and glowing spots down its back
+function drawDuneStrider(e) { const lvl = e.lvl || 1;
+  return drawQuad(e, { len: 0.75, wid: 0.36, col: '#c8a878', light: '#ead2a8', dark: '#8a6a44', gait: 0.55, legs: { col: '#7a5a3a', foot: '#3a2a1a', len: 0.95 + lvl * 0.08, w: 0.09, ff: 0.35, bf: -0.45, swing: 0.32, tilt: 0.12 },
+    tail: ({ at, r }) => { ctx.strokeStyle = '#7a5a3a'; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.moveTo(...at(-0.65, 0)); ctx.lineTo(...at(-1.0, 0.05)); ctx.stroke(); },
+    body: ({ at, r }) => drawStriderDeco(e, r, e.ang, at),
+    head: ({ at, r, a, t }) => { const sw = Math.sin(t * 1.5) * 0.12; ctx.strokeStyle = '#b89868'; ctx.lineWidth = r * 0.14; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...at(0.45, 0)); ctx.quadraticCurveTo(...at(0.95, sw), ...at(1.35, sw * 1.5)); ctx.stroke();
+      const [hx, hy] = at(1.42, sw * 1.5); ctx.fillStyle = '#c8a878'; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.17, r * 0.1, a + sw, 0, 7); ctx.fill(); ctx.fillStyle = '#7affd8'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(...at(1.46, sw * 1.5 + sd * 0.07), r * 0.03, 0, 7); ctx.fill(); } } }); }
+// =====================================================================
+//  BATCH 2: Sunspine Hedgehog, Bonepicker Vulture, Saltcrust Crab, Thunderhoof Bison, Quicksand Lurker, Ember Fox
+// =====================================================================
+function solarStep(e, dt) { if (!e.def.solarQuills || !G.sol) return; const day = !isNight() && !e.ug; e.sunQ = clamp((e.sunQ || 0) + (day ? 8 : -2) * dt, 0, 100); if (day && e.food != null) e.food = Math.min(100, e.food + 0.2 * dt); }
+// ---- Sunspine Hedgehog: a ball of quills that soak up sunlight and glow at night
+function drawSunspine(e) { const k = (e.sunQ || 50) / 100, night = isNight();
+  return drawQuad(e, { len: 0.8, wid: 0.62, col: '#8a6a46', light: '#b8946a', dark: '#4a3420', legs: { col: '#5a4030', len: 0.14, w: 0.12, swing: 0.25 },
+    body: ({ at, r, a, t }) => { const R = mulberry32(e.id * 9 + 4); for (let row = 0; row < 7; row++) for (let j = 0; j < 9; j++) { const f = 0.42 - row * 0.15 + (R() - 0.5) * 0.05, s = (j / 8 - 0.5) * 1.05 * Math.sqrt(Math.max(0.15, 1 - ((f + 0.1) / 0.75) ** 2)), [x, y] = at(f, s), qa = a + Math.PI - s * 1.3 + (R() - 0.5) * 0.25, L = r * (0.26 + R() * 0.08), i = row * 9 + j; // rows of quills sweeping back and out
+        const gl = night ? 0.4 + 0.6 * k : 0.15 + 0.4 * k, mx = x + Math.cos(qa) * L * 0.55, my = y + Math.sin(qa) * L * 0.55; ctx.lineWidth = Math.max(1, r * 0.04); ctx.strokeStyle = '#5a3e24'; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mx, my); ctx.stroke(); ctx.strokeStyle = `rgba(${215 + 40 * gl | 0},${170 + 70 * gl | 0},${90 + 50 * gl | 0},.95)`; ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(x + Math.cos(qa) * L, y + Math.sin(qa) * L); ctx.stroke();
+        if (gl > 0.55 && i % 4 === 0) { ctx.fillStyle = `rgba(255,230,120,${(gl - 0.5) * 0.9})`; ctx.beginPath(); ctx.arc(x + Math.cos(qa) * L, y + Math.sin(qa) * L, r * 0.04, 0, 7); ctx.fill(); } } }, // glowing quill tips
+    head: ({ at, r, a }) => { ctx.fillStyle = '#b8946a'; ctx.beginPath(); ctx.ellipse(...at(0.68, 0), r * 0.22, r * 0.17, a, 0, 7); ctx.fill(); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(...at(0.9, 0), r * 0.05, 0, 7); ctx.fill(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(...at(0.74, sd * 0.1), r * 0.03, 0, 7); ctx.fill(); } } }); }
+// ---- Bonepicker Vulture: broad dark wings, a bald pink head and a white ruff
+function drawBonepicker(e) { const r = e.r, a = e.ang, ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], t = (e.animT || G.t) + e.id, fly = (e.air || 0) > 0.3, lvl = e.lvl || 1; at.r = r;
+  ctx.fillStyle = 'rgba(20,12,6,.22)'; const so = fly ? 1.4 : 0.15; ctx.beginPath(); ctx.ellipse(e.x + r * so * 0.6, e.y + r * so, r * (fly ? 1.9 : 0.7), r * (fly ? 0.75 : 0.4), a, 0, 7); ctx.fill();
+  if (lvl === 1) { birdChick(e, at, a, { down: '#d8ccb8', down2: 'rgba(240,232,220,.9)', light: '#f4ecdc', wing: '#7a6a5a', edge: 'rgba(60,50,40,.5)', beak: '#c8a080' }); return true; }
+  const col = { sec: '#4a3a2c', prim: '#2e241c', prim2: '#3a2e24', cov: '#5e4a38', cov2: '#4e3c2c', edge: 'rgba(20,14,8,.5)', lead: 'rgba(120,100,80,.6)', shaft: 'rgba(160,140,120,.4)', tail: '#3a2e24' };
+  birdTail(at, a, { n: 9, len: 0.6, wid: 0.12, spread: fly ? 0.35 : 0.08, bands: 0, col, r });
+  if (fly) { const k = 0.9 + 0.1 * Math.cos(t * 1.6); for (const sd of [-1, 1]) birdWing(at, a, sd, { k, span: 2.2, tipF: -0.15, nP: 8, nS: 11, fingers: true, col, secL: 0.55, wid: 1.3 }); } // soaring on broad fingered wings
+  else for (const sd of [-1, 1]) birdFolded(at, a, sd, { col, foldL: 1.0 });
+  ctx.fillStyle = '#5a4634'; ctx.beginPath(); ctx.ellipse(...at(-0.05, 0), r * 0.6, r * 0.3, a, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ece4d4'; ctx.beginPath(); ctx.ellipse(...at(0.48, 0), r * 0.2, r * 0.26, a, 0, 7); ctx.fill(); // the white ruff
+  ctx.strokeStyle = '#d89a8a'; ctx.lineWidth = r * 0.1; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...at(0.5, 0)); ctx.lineTo(...at(0.78, 0)); ctx.stroke(); // bare neck
+  ctx.fillStyle = '#e0a090'; ctx.beginPath(); ctx.ellipse(...at(0.85, 0), r * 0.12, r * 0.1, a, 0, 7); ctx.fill(); ctx.fillStyle = '#e8d8a0'; ctx.beginPath(); ctx.moveTo(...at(1.12, 0)); ctx.quadraticCurveTo(...at(1.0, 0.06), ...at(0.92, 0.05)); ctx.lineTo(...at(0.92, -0.05)); ctx.quadraticCurveTo(...at(1.0, -0.06), ...at(1.12, 0)); ctx.fill();
+  for (const sd of [-1, 1]) { ctx.fillStyle = '#1a0e08'; ctx.beginPath(); ctx.arc(...at(0.88, sd * 0.07), r * 0.025, 0, 7); ctx.fill(); }
+  return true; }
+// ---- Saltcrust Crab: a wide shell crusted with white salt crystals, and Salt Spray that blinds
+function saltSpray(e) { const fx = Math.cos(e.ang), fy = Math.sin(e.ang), R = 300 + e.r * 2; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug) continue; const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy) || 1; if (d > R + o.r || (dx * fx + dy * fy) / d < 0.5) continue; o.fx.blind = Math.max(o.fx.blind || 0, 3); o.fx.slow = Math.max(o.fx.slow || 0, 1.5); hurt(o, e.dmg * 0.4, e); if (o === G.player) G.flashT = Math.max(G.flashT || 0, 0.6); }
+  for (let k = 0; k < 40; k++) { const q = e.ang + (Math.random() - 0.5) * 1.0, v = 200 + Math.random() * 300; G.parts.push({ x: e.x + fx * e.r, y: e.y + fy * e.r, vx: Math.cos(q) * v, vy: Math.sin(q) * v, life: 0.7, c: 'rgba(255,255,255,.85)', s: 2 + Math.random() * 3 }); } if (e === G.player) floatText(e.x, e.y - e.r, 'SALT SPRAY!', '#ffffff'); }
+function drawSaltcrust(e) { const F = quadFrame(e), { r, a, at, t, mv } = F, lvl = e.lvl || 1, ph = t * (6 + 10 * mv);
+  ctx.fillStyle = 'rgba(30,20,10,.25)'; ctx.beginPath(); ctx.ellipse(...at(0, 0.15), r * 0.9, r * 1.05, a, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#a85a3a'; ctx.lineCap = 'round'; for (const sd of [-1, 1]) for (let i = 0; i < 4; i++) { const f = 0.25 - i * 0.2, sw = Math.sin(ph + i * 1.3 + (sd > 0 ? 0 : 1.6)) * 0.1 * mv, [x0, y0] = at(f, sd * 0.55), [x1, y1] = at(f + 0.05 + sw, sd * 0.95), [x2, y2] = at(f - 0.15 + sw, sd * 1.2); ctx.lineWidth = r * 0.09; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); } // eight jointed legs
+  for (const sd of [-1, 1]) { const big = sd > 0 ? 1.25 : 0.9, [cx, cy] = at(0.75, sd * 0.42); ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(...at(0.4, sd * 0.3)); ctx.lineTo(cx, cy); ctx.stroke(); const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r * 0.25 * big); g.addColorStop(0, '#e08a5a'); g.addColorStop(1, '#9a4a2a'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx + Math.cos(a) * r * 0.12, cy + Math.sin(a) * r * 0.12, r * 0.24 * big, r * 0.14 * big, a, 0, 7); ctx.fill(); const op = 0.15 + 0.1 * Math.sin(t * 3 + sd); ctx.strokeStyle = '#3a1a0a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.1); ctx.lineTo(cx + Math.cos(a + sd * op) * r * 0.36 * big, cy + Math.sin(a + sd * op) * r * 0.36 * big); ctx.stroke(); ctx.strokeStyle = '#a85a3a'; } // claws, one bigger
+  const g = ctx.createRadialGradient(...at(0.1, -0.15), r * 0.1, e.x, e.y, r * 0.8); g.addColorStop(0, '#d8885a'); g.addColorStop(1, '#8a3e22'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(e.x, e.y, r * 0.62, r * 0.78, a, 0, 7); ctx.fill(); // the shell, wider than it is long
+  const R = mulberry32(e.id * 3 + 9); for (let k = 0; k < 10 + lvl * 8; k++) { const q = R() * 6.283, d = Math.sqrt(R()) * 0.7, [x, y] = at(Math.cos(q) * d * 0.62, Math.sin(q) * d * 0.78), s = r * (0.04 + R() * 0.07); ctx.fillStyle = R() < 0.5 ? '#ffffff' : '#e8f0f4'; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.8, y); ctx.lineTo(x, y + s); ctx.lineTo(x - s * 0.8, y); ctx.fill(); } // salt crystals
+  for (const sd of [-1, 1]) { const [x, y] = at(0.62, sd * 0.16); ctx.strokeStyle = '#6a2a1a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...at(0.5, sd * 0.12)); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(x, y, r * 0.045, 0, 7); ctx.fill(); } // eyes on stalks
+  return true; }
+// ---- Thunderhoof Bison: a shaggy hump, short horns, and a stampede that raises a dust storm
+function drawThunderhoof(e) { const lvl = e.lvl || 1;
+  if (Math.hypot(e.vx || 0, e.vy || 0) > 120 && !e.preview && (e.dustK = (e.dustK || 0) - 1 / 60) <= 0) { e.dustK = 0.5; addDustCloud(e.x - Math.cos(e.ang) * e.r * 2, e.y - Math.sin(e.ang) * e.r * 2, 160 + e.r * 2, 6); } // its stampede raises a dust storm
+  return drawQuad(e, { len: 1.05, wid: 0.58, col: '#6a4a30', light: '#8a6a4a', dark: '#3a2618', gait: 0.8, legs: { col: '#3a2618', foot: '#1a100a', len: 0.26, w: 0.17 },
+    tail: ({ at, r, t }) => { ctx.strokeStyle = '#3a2618'; ctx.lineWidth = r * 0.05; const w = Math.sin(t * 4) * 0.12; ctx.beginPath(); ctx.moveTo(...at(-0.95, 0)); ctx.lineTo(...at(-1.25, w)); ctx.stroke(); },
+    body: ({ at, r, a }) => { const [hx, hy] = at(0.3, 0), g = ctx.createRadialGradient(hx, hy, 0, hx, hy, r * 0.6); g.addColorStop(0, '#5a3a22'); g.addColorStop(1, 'rgba(60,38,22,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.6, r * 0.55, a, 0, 7); ctx.fill(); // the dark shaggy hump
+      const R = mulberry32(e.id * 11); ctx.strokeStyle = 'rgba(40,24,14,.6)'; ctx.lineWidth = Math.max(1, r * 0.03); for (let k = 0; k < 40; k++) { const [x, y] = at(0.55 - R() * 0.7, (R() - 0.5) * 1.0); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(a) * r * 0.1, y - Math.sin(a) * r * 0.1); ctx.stroke(); } },
+    head: ({ at, r, a }) => { ctx.fillStyle = '#3a2618'; ctx.beginPath(); ctx.ellipse(...at(0.78, 0), r * 0.26, r * 0.24, a, 0, 7); ctx.fill(); ctx.strokeStyle = '#d8ccb0'; ctx.lineWidth = r * 0.07; ctx.lineCap = 'round'; const hs = lvl >= 3 ? 1 : 0.6; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(...at(0.78, sd * 0.2)); ctx.quadraticCurveTo(...at(0.82, sd * (0.32 + 0.1 * hs)), ...at(0.95, sd * (0.28 + 0.08 * hs))); ctx.stroke(); }
+      ctx.fillStyle = '#1a100a'; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(...at(0.98, sd * 0.07), r * 0.035, 0, 7); ctx.fill(); } } }); }
+// ---- Quicksand Lurker: lies under the sand with only its eyes and jaws showing; Sink Trap turns the ground to quicksand
+function sinkTrap(e) { const d = e.r * 2.2 + 120, x = e.x + Math.cos(e.ang) * d, y = e.y + Math.sin(e.ang) * d, z = { x, y, r: 150 + e.r * 1.5, k: 'quicksand', trapT: 10, owner: e }; G.zones.push(z); e.traps = (e.traps || []).concat([z]);
+  for (let k = 0; k < 30; k++) { const q = Math.random() * 6.283; G.parts.push({ x: x + Math.cos(q) * z.r, y: y + Math.sin(q) * z.r, vx: -Math.cos(q) * 100, vy: -Math.sin(q) * 100, life: 1, c: 'rgba(200,160,100,.7)', s: 4 }); } if (e === G.player) floatText(e.x, e.y - e.r, 'SINK TRAP!', '#e0b070'); }
+function trapStep(e, dt) { if (!e.traps || !e.traps.length) return; for (const z of e.traps) { z.trapT -= dt; if (z.trapT <= 0) G.zones = G.zones.filter(q => q !== z); } e.traps = e.traps.filter(z => z.trapT > 0); }
+function drawQuicksandLurker(e) { const F = quadFrame(e), { r, a, at, t, mv } = F, lvl = e.lvl || 1;
+  const g = ctx.createRadialGradient(e.x, e.y, r * 0.2, e.x, e.y, r * 1.6); g.addColorStop(0, 'rgba(120,88,52,.75)'); g.addColorStop(1, 'rgba(200,164,112,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r * 1.6, 0, 7); ctx.fill(); // a hollow in the sand
+  ctx.strokeStyle = 'rgba(150,112,66,.5)'; ctx.lineWidth = 2; for (let k = 0; k < 4; k++) { const p = ((t * 0.5 + k / 4) % 1); ctx.beginPath(); ctx.arc(e.x, e.y, r * (1.5 - p * 1.1), t + k, t + k + 4.5); ctx.stroke(); } // sand swirling inward
+  if (mv > 0.2) for (let i = 1; i <= 6; i++) { const [x, y] = at(-i * 0.4, Math.sin(t * 6 - i) * 0.15); ctx.fillStyle = `rgba(214,184,136,${0.7 - i * 0.1})`; ctx.beginPath(); ctx.ellipse(x, y, r * (0.45 - i * 0.04), r * 0.35, a, 0, 7); ctx.fill(); } // its eel body ridging the sand
+  ctx.fillStyle = '#6a5034'; ctx.beginPath(); ctx.ellipse(...at(0.2, 0), r * 0.5, r * 0.38, a, 0, 7); ctx.fill(); // the head, just breaking the surface
+  const open = 0.3 + 0.25 * Math.sin(t * 2) + (e.cast ? 0.4 : 0); ctx.fillStyle = '#2a0a06'; ctx.beginPath(); ctx.ellipse(...at(0.5, 0), r * 0.25, r * 0.28 * open + r * 0.04, a, 0, 7); ctx.fill(); ctx.fillStyle = '#f0e6d0'; for (let k = 0; k < 6; k++) { for (const sd of [-1, 1]) { const [x, y] = at(0.35 + k * 0.06, sd * (0.04 + r * 0 + 0.28 * open)); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(...at(0.38 + k * 0.06, sd * (0.28 * open - 0.06))); ctx.lineTo(...at(0.32 + k * 0.06, sd * (0.04 + 0.28 * open))); ctx.fill(); } } // jaws of needle teeth
+  for (const sd of [-1, 1]) { const [x, y] = at(0.1, sd * 0.28); ctx.fillStyle = '#d8c060'; ctx.beginPath(); ctx.arc(x, y, r * (0.09 + lvl * 0.01), 0, 7); ctx.fill(); ctx.fillStyle = '#1a1000'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.025, r * 0.07, a, 0, 7); ctx.fill(); } // eyes poking up
+  for (const z of e.traps || []) { ctx.strokeStyle = 'rgba(160,110,60,.45)'; ctx.lineWidth = 2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(z.x, z.y, z.r * (0.4 + k * 0.25), t * (k + 1) * 0.5, t * (k + 1) * 0.5 + 4); ctx.stroke(); } }
+  return true; }
+// ---- Ember Fox: a fennec with glowing ear tips and an ember-tipped tail; its pounce sets prey alight
+function drawEmberFox(e) { const lvl = e.lvl || 1, t0 = G.t + e.id, glow = 0.6 + 0.4 * Math.sin(t0 * 3);
+  return drawQuad(e, { len: 0.85, wid: 0.36, col: '#e0a060', light: '#f4cc90', dark: '#a06a3a', legs: { col: '#c0844a', foot: '#3a2414', len: 0.24, w: 0.09, swing: 0.28 },
+    tail: ({ at, r, t }) => { const w = Math.sin(t * 3) * 0.2; ctx.strokeStyle = '#e8b070'; ctx.lineWidth = r * 0.28; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(...at(-0.7, 0)); ctx.quadraticCurveTo(...at(-1.1, w), ...at(-1.45, w * 1.6)); ctx.stroke(); const [x, y] = at(-1.5, w * 1.6), g = ctx.createRadialGradient(x, y, 0, x, y, r * 0.3); g.addColorStop(0, `rgba(255,220,120,${glow})`); g.addColorStop(0.5, `rgba(255,110,30,${glow * 0.8})`); g.addColorStop(1, 'rgba(255,80,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.3, 0, 7); ctx.fill(); }, // the ember tip
+    head: ({ at, r, a }) => { ctx.fillStyle = '#f0bc80'; ctx.beginPath(); ctx.moveTo(...at(1.1, 0)); ctx.quadraticCurveTo(...at(0.85, 0.24), ...at(0.6, 0.18)); ctx.lineTo(...at(0.6, -0.18)); ctx.quadraticCurveTo(...at(0.85, -0.24), ...at(1.1, 0)); ctx.fill(); ctx.fillStyle = '#1a0e08'; ctx.beginPath(); ctx.arc(...at(1.1, 0), r * 0.04, 0, 7); ctx.fill();
+      for (const sd of [-1, 1]) { const [x, y] = at(0.55, sd * 0.42); ctx.fillStyle = '#e8a868'; ctx.beginPath(); ctx.moveTo(...at(0.68, sd * 0.12)); ctx.lineTo(x, y); ctx.lineTo(...at(0.5, sd * 0.1)); ctx.fill(); ctx.fillStyle = '#f8d8b8'; ctx.beginPath(); ctx.moveTo(...at(0.64, sd * 0.15)); ctx.lineTo(...at(0.56, sd * 0.36)); ctx.lineTo(...at(0.54, sd * 0.13)); ctx.fill();
+        const g = ctx.createRadialGradient(x, y, 0, x, y, r * 0.14); g.addColorStop(0, `rgba(255,200,90,${glow})`); g.addColorStop(1, 'rgba(255,90,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 0.14, 0, 7); ctx.fill(); } // huge ears with glowing tips
+      for (const sd of [-1, 1]) { ctx.fillStyle = '#1a0e08'; ctx.beginPath(); ctx.arc(...at(0.82, sd * 0.1), r * 0.035, 0, 7); ctx.fill(); } } }); }
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -5549,7 +5810,7 @@ function drawMouse(e) { if (e.inBurrow && !e.preview) return true; const r = e.r
 //  THE LAB MATCHES THE GAME, SPIRE CONCH DISGUISE AND REELING, STORM CHASERS AND THUNDERSTORMS
 // =====================================================================
 // ---- draw any creature exactly as the game does (custom bodies, decorations), on any canvas: used by the lab, the collection and the workshop
-const VIEW_K = { vinepit: 0.62, skulldrake: 0.62, dunewarthog: 0.8, sandleviathan: 0.36, noyclah: 0.5, phoenix: 0.5, shardspider: 0.48, sandraptor: 0.7, sandtyrant: 0.62, stormchaser: 0.5, spireconch: 0.62, spirewalker: 0.62, sandwyvern: 0.7, dunemouse: 0.75, archelidite: 0.9 }; // bodies that reach far beyond their radius are shown a little smaller in the lab
+const VIEW_K = { emberfox: 0.65, bonepicker: 0.5, thunderhoof: 0.75, qslurker: 0.6, sandglass: 0.4, dunestrider: 0.55, cinderback: 0.75, vinepit: 0.62, skulldrake: 0.62, dunewarthog: 0.8, sandleviathan: 0.36, noyclah: 0.5, phoenix: 0.5, shardspider: 0.48, sandraptor: 0.7, sandtyrant: 0.62, stormchaser: 0.5, spireconch: 0.62, spirewalker: 0.62, sandwyvern: 0.7, dunemouse: 0.75, archelidite: 0.9 }; // bodies that reach far beyond their radius are shown a little smaller in the lab
 function drawCreatureAt(c, def, x, y, r, ang, t, opt = {}) {
   r *= VIEW_K[def.id] || 1;
   const old = ctx, oldG = G, fake = !G; if (fake) G = { t, parts: [], creatures: [], player: null, corpses: [] };
@@ -7130,6 +7391,7 @@ function hurt(t, amt, src) {
   if (t.def.boneArmor && t.lvl >= 3 && !cracked) { amt *= 0.6; if (src && src.alive && src !== t && !src.remote && src.def && Math.hypot(src.x - t.x, src.y - t.y) < t.r + src.r + 40) { src.hp -= amt * 0.35; src.hitFlash = 0.1; if (src === G.player && Math.random() < 0.4) floatText(src.x, src.y - src.r, 'spiked by its bone armour!', '#e8dcc0'); } } // hard, spiky bone armour
   if (t.def.scaleArmor && !cracked && Math.random() < 0.25) { if (t === G.player) floatText(t.x, t.y - t.r, 'glanced off your scales', '#c8c0b0'); return; }
   if (src && src.def && src.def.poisonFangs && src !== t) t.poisonT = Math.max(t.poisonT || 0, 3);
+  if (src && src.def && src.def.emberBite && src !== t && !t.def.fireproof) t.fx.burn = Math.max(t.fx.burn || 0, 2.5); // embers in its bite
   if (src && src.def && src.def.sharpClaws && src !== t) t.bleed = Math.max(t.bleed || 0, 2.5);
   if (src && src.def && src.def.bloodDrinker && src !== t && src.alive) { src.hp = Math.min(src.maxhp, src.hp + amt * 0.25); if (src.food != null) { src.food = Math.min(100, src.food + amt * 0.4); src.water = Math.min(100, src.water + amt * 0.4); } }
   if (t.def.quillUser && t.quills === 0) amt *= 1.5;
@@ -7408,7 +7670,7 @@ function update(dt) {
     if (e.fx.slow > 0) sp *= 0.45;
     if (e.fx.stun > 0) sp = 0;
     if (e.fx.burrow > 0) sp *= 0.7;
-    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.harp) e.harp.t -= dt; reelStep(e, dt); stormStep(e, dt); sp *= glideStep(e, dt); sp *= lurkerStep(e, dt); sp *= tyrantStep(e, dt); burrowStep(e, dt); scentStep(e, dt); grassStep(e, dt); latchStep(e, dt); if (e.legT > 0) e.legT -= dt; if (e.def.fireproof) { if (e.fx.burn > 0 && e.def.heatMeter) e.heat = Math.min(100, (e.heat || 0) + 4); e.fx.burn = 0; } auraStep(e, dt); zoomStep(e, dt); heatStep(e, dt); sp *= leviStep(e, dt); sp *= vineStep(e, dt); sp *= o2Step(e, dt); if (e.def.jet && (e.air || 0) > 0.5) sp *= 1.6; if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
+    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.harp) e.harp.t -= dt; reelStep(e, dt); stormStep(e, dt); sp *= glideStep(e, dt); sp *= lurkerStep(e, dt); sp *= tyrantStep(e, dt); burrowStep(e, dt); scentStep(e, dt); grassStep(e, dt); latchStep(e, dt); if (e.legT > 0) e.legT -= dt; if (e.def.fireproof) { if (e.fx.burn > 0 && e.def.heatMeter) e.heat = Math.min(100, (e.heat || 0) + 4); e.fx.burn = 0; } auraStep(e, dt); zoomStep(e, dt); heatStep(e, dt); sp *= leviStep(e, dt); sp *= vineStep(e, dt); rattleStep(e, dt); solarStep(e, dt); trapStep(e, dt); sp *= o2Step(e, dt); if (e.def.jet && (e.air || 0) > 0.5) sp *= 1.6; if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
     if (e.fx.invis > 0) sp *= 1.15;
     if (e.fx.dash > 0) sp *= 3;
     // planet hazards
