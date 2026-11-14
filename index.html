@@ -1384,6 +1384,8 @@ Object.assign(AB, {
   wallscurry:  Object.assign({}, AB.scurry, { name: 'Wall Scurry', as: 'scurry' }),
   run:         Object.assign({}, AB.sprint, { name: 'Run', as: 'sprint', desc: 'Runs flat out on its legs: almost double speed for 3s.' }),
   gulp:        Object.assign({}, AB.shield, { name: 'Gulp', as: 'shield', cd: 8, desc: 'Gulps a Tiny or Small creature in front of it whole; its hot body digests it fast.' }),
+  fireblast:   Object.assign({}, AB.shield, { name: 'Fire Blast', as: 'shield', cd: 5, desc: 'A small blast of fire from its mouth that scorches and burns whatever is in front of it.' }),
+  soar:        Object.assign({}, AB.dash, { name: 'Flight', as: 'dash', cd: 6, desc: 'Beats its webbed wings and soars a long way through the air.' }),
   vacuum:      Object.assign({}, AB.shield, { name: 'Vacuum', as: 'shield', cd: 9, desc: 'Sucks in sand, small and light creatures in front of its mouth and gulps them down, then blows the sand out of its shell as a dust cloud.' }),
   sanderupt:   Object.assign({}, AB.shield, { name: 'Sand Eruption', as: 'shield', cd: 30, desc: 'ELDER: the sand erupts around it, burying a huge area in sand clouds and blinding everything nearby.' }),
   boulderslam: Object.assign({}, AB.tremor, { name: 'Slam', as: 'tremor', desc: 'Slams the ground with both stone fists: damage, knockback and a short stun.' }),
@@ -1599,6 +1601,9 @@ function applyCreatureMods() {
 //  [id, name, rarity, size, skill, body skill, diet, behaviour, built-in adaptations, home, underground?, look, story]
 // =====================================================================
 const DESERT_ROSTER = [
+  ['sandwyvern', 'Sand Wyvern', 'epic', 30, 'fireblast', ['soar', 'Flight', 'its webbed wings', 1], 'carnivore', 'predator', [], 'The lava rivers of the Devil\'s Halo, below the Ring', false,
+    { sp: 'westerndragon', hue: 30, sat: 42, lig: 50, hue2: 16, wyvern: true },
+    'A giant subclass of dragon, only medium in size, that lives near the Ring and its rivers of lava. It drinks water and eats meat. Tough scales cover its body and its webbed wings carry it a long way through the hot air without tiring. It takes to the sky in a powerful Flight and scorches prey with a small blast of fire.'],
   ['archelidite', 'Archelidite', 'rare', 46, 'vacuum', ['dive', 'Dive', 'its large lungs', 1], 'carnivore', 'predator', ['armor', 'heat'], 'The open sand of the Sand Pit, where the Duskreapers drift', false,
     { sp: 'galapagostortoise', hue: 32, sat: 26, lig: 50, hue2: 28, rocky: true, turtleBody: true },
     'A rare, huge turtle whose favourite meal is Duskreapers. It vacuums sand, small creatures and anything light in front of its mouth and gulps them down, then blows the sand back out through holes in its shell as a great dust cloud. Its large lungs let it dive deep into the sand, its slow metabolism needs little food and water, the heat barely bothers it and falling glass bounces off its hard shell. When it holds still it looks just like a rock. As an Elder it can make the sand erupt and bury a huge area in sand clouds.'],
@@ -1709,6 +1714,7 @@ const DESERT_EXTRA = {
   magmaw: { env: 'halo', growAdapts: { 3: 'armor' }, tempMax: 120, tempMin: 30, lavaDweller: true, crystalWeak: true, bigLungs: true, lavaSwimmer: true, landSlow: true, favPrey: 'spark', glow: 'rgba(255,110,30,A)', deco: 'magmaw', hpK: 1.3, mv: { climb: false, swim: true, fly: false } },
   skullceble: { env: 'tar', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, smell: true, shellUser: true, skullShell: true, mimic: 'skull', hp: 62, mv: { climb: false, swim: false, fly: false },
     stages: { 1: { look: { crab: true, hue: 30, sat: 8, lig: 86, hue2: 30 } }, 2: { look: { crab: true, hue: 26, sat: 22, lig: 26, hue2: 26 } } } },
+  sandwyvern: { env: 'halo', growAdapts: { 3: 'heat' }, tempMax: 64, tempMin: 8, scaleArmor: true, longFlight: true, deco: 'wyvern', mv: { climb: true, swim: false, fly: true } },
   archelidite: { env: 'pit', growAdapts: { 3: 'water' }, tempMax: 66, tempMin: 6, ult: 'sanderupt', favPrey: 'duskreaper', bigLungs: true, slowMeta: true, hardShell: 0.7, mimic: 'rock', hpK: 1.4, spdK: 0.6, mv: { climb: false, swim: false, fly: false } },
   bouldron: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 58, tempMin: 2, sleepy: true, hardShell: 0.75, deco: 'bouldron', hpK: 1.5, spdK: 0.7, mv: { climb: true, swim: false, fly: false } },
   spirewalker: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 60, tempMin: 2, ringWall: true, ult: 'rocktoss', slowMeta: true, hardShell: 0.5, hpK: 2.4, spdK: 0.5, mv: { climb: false, swim: false, fly: false } },
@@ -1727,13 +1733,13 @@ const DESERT_EXTRA = {
     stages: { 1: { look: { sp: 'greatwhiteshark', hue: 52, sat: 100, lig: 60, hue2: 48 } }, 2: { look: { sp: 'greatwhiteshark', hue: 36, sat: 100, lig: 55, hue2: 28 } } } },
 }; // environment, body temperature limits (°C), traits and life stages // environment, body temperature limits (°C) and traits
 const STARTER_IDS = ['sandskink', 'ceble', 'sandfly', 'spark'];
-const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
+const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
 const DEFAULT_ID = STARTER_IDS[0];
 function applyDesign(d, m) { // give a creature a hand-made look (used by the desert roster)
   const L = d.look, k = m.look; delete L.mut; delete L.sig; delete L.an; L.rainbow = false;
   if (k.sp) { const S = SPECIES[k.sp]; L.sp = k.sp; L.feats = S.feats.concat(k.extraFeats || []); L.spf = Object.assign({}, S.f); L.theme = { k: 'animal', s: S.tpl }; L.humanoid = S.arch === 'humanoid'; L.body = 7; L.wings = 0; L.heads = S.f.heads || 1; L.noMark = S.pat < 0; if (S.pat >= 0) { L.pattern = S.pat; L.markCol = S.mark || 'dark'; } }
   else { delete L.sp; delete L.feats; delete L.spf; L.theme = null; L.humanoid = false; if (k.arch === 'lizard') L.body = 1; }
-  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody']) if (k[f] !== undefined) L[f] = k[f];
+  for (const f of ['arch', 'hue', 'sat', 'lig', 'hue2', 'frill', 'popEars', 'rockScales', 'geckoToes', 'eyes', 'eyeStyle', 'eyeHue', 'eyeGlow', 'horns', 'wings', 'legs', 'tail', 'noMark', 'cyclops', 'rocky', 'crab', 'dull', 'noHorn', 'tadpole', 'jelly', 'spire', 'turtleBody', 'wyvern']) if (k[f] !== undefined) L[f] = k[f];
   if (k.hue2 === undefined) L.hue2 = L.hue; L.trait = null; L.myth = null; d._mv = null;
 }
 (function buildDesert() {
@@ -1851,8 +1857,8 @@ const AB_COL = { mutagen: '#9dff3a', splice: '#9dff3a', regrow: '#9dff3a', blood
 Object.assign(CAST_KIND, { hide: 'vanish', mothercall: 'roar', zigzag: 'dash', sprint: 'dash', pounce: 'dash', stalk: 'vanish', maul: 'chomp', venombite: 'chomp', constrict: 'spin', deathroll: 'spin', snap: 'chomp', kick: 'slam', talondive: 'dash', swoop: 'vanish', howl: 'roar', sting: 'lash', curl: 'glow', stampede: 'dash', chestbeat: 'roar', trumpet: 'roar', spray: 'breath', ink: 'vanish', shock: 'spin', camo: 'vanish', tailshed: 'vanish', toxin: 'glow', breach: 'dash', leap: 'dash', spit: 'breath', dig: 'vanish' });
 Object.assign(AB_COL, { hide: '#9aae6a', mothercall: '#ffe7a8', zigzag: '#ffffff', sprint: '#fff2c8', pounce: '#ffd27a', stalk: '#5a6a3a', maul: '#ff5a4a', venombite: '#b6ff4a', constrict: '#c8a85a', deathroll: '#5ab0e0', snap: '#ff4a5a', kick: '#e8d6b0', talondive: '#ffe08a', swoop: '#d8d0ff', howl: '#cfd8ff', sting: '#e8ff7a', curl: '#c8b090', stampede: '#d8b07a', chestbeat: '#ffb05a', trumpet: '#ffd77a', spray: '#c8d86a', ink: '#3a2a4a', shock: '#9fe3ff', camo: '#7ab05a', tailshed: '#c8b88a', toxin: '#b6ff4a', breach: '#9fe3ff', leap: '#e8d6b0', spit: '#e8e8c8', dig: '#9a7a5a' });
 // the new creature skills borrow their colour and cast style from the skill they're built on
-Object.assign(AB_COL, { vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
-Object.assign(CAST_KIND, { vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
+Object.assign(AB_COL, { fireblast: '#ff7a2a', soar: '#e0c890', vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
+Object.assign(CAST_KIND, { fireblast: 'breath', soar: CAST_KIND.dash, vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
 function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${clamp(a, 0, 1)})`; }
 function drawFormInner(c, form, L, r, t) { // inside body clip
   if (form === 'eclipse') { c.fillStyle = 'rgba(12,0,24,.72)'; c.fillRect(-r * 2.5, -r * 2, r * 5, r * 4); }
@@ -3898,7 +3904,8 @@ const TN = (() => {
   const n2 = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf), X = xi & 255, Y = yi & 255;
     const a = V[P[P[X] + Y]], b = V[P[P[X + 1] + Y]], c = V[P[P[X] + Y + 1]], d = V[P[P[X + 1] + Y + 1]]; return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v; };
   const fbm = (x, y, o) => { let s = 0, a = 0.5, f = 1, t = 0; for (let i = 0; i < o; i++) { s += a * n2(x * f + i * 17.3, y * f - i * 9.1); t += a; a *= 0.5; f *= 2.03; } return s / t; };
-  return { reseed, n2, fbm };
+  const fbmR = (x, y, o) => { let s = 0, a = 0.5, f = 1, t = 0, X = x, Y = y; for (let i = 0; i < o; i++) { s += a * n2(X * f + i * 17.3, Y * f - i * 9.1); t += a; a *= 0.5; f *= 2.03; const nx = X * 0.8 - Y * 0.6; Y = X * 0.6 + Y * 0.8; X = nx; } return s / t; }; // each octave turned a little so the noise grid never shows on mountains
+  return { reseed, n2, fbm, fbmR };
 })();
 const SS = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 function buildTerrainFields() { // influence grids: lava, water and valleys, sampled per ground pixel
@@ -3930,13 +3937,16 @@ function groundColor(x, y, out) {
   const ash = SS(0.45, 0.6, fbm(x * 0.004 - 7, y * 0.004 + 2, 3)), rk = 0.85 + 0.3 * fbm(x * 0.02, y * 0.02, 2) + (grain - 0.5) * 0.12;
   const rR = (88 + (70 - 88) * ash) * rk, rG = (52 + (64 - 52) * ash) * rk, rB = (40 + (66 - 40) * ash) * rk;
   // the Heart: moss, dark wet soil and a crystal glow
-  const moss = SS(0.35, 0.6, fbm(x * 0.01, y * 0.01, 3)), hrR = (66 + 24 * moss) * (0.9 + 0.2 * f), hrG = (60 + 62 * moss) * (0.9 + 0.2 * f), hrB = (44 + 18 * moss) * (0.9 + 0.2 * f);
+  const moss = SS(0.35, 0.6, fbm(x * 0.01, y * 0.01, 3)), hrR = (70 + 22 * moss) * (0.88 + 0.24 * f), hrG = (62 + 44 * moss) * (0.88 + 0.24 * f), hrB = (46 + 12 * moss) * (0.88 + 0.24 * f);
   let r = sr * pitW + outR * outW + rR * ringW + hrR * heartW, gg = sg * pitW + outG * outW + rG * ringW + hrG * heartW, b = sb * pitW + outB * outW + rB * ringW + hrB * heartW;
   const tot = pitW + outW + ringW + heartW || 1; r /= tot; gg /= tot; b /= tot;
+  // special grounds: glassy Shard Forest floors, oily tar fields and grassy Rebirth groves
+  const mixTo = (lst, pad, R0, G0, B0, k0, nz) => { if (!lst) return; for (const z of lst) { const dd = Math.hypot(x - z.x, y - z.y); if (dd > z.r + pad) continue; const k = SS(z.r + pad, z.r * 0.7, dd) * k0 * (0.8 + 0.4 * nz); r += (R0 - r) * k; gg += (G0 - gg) * k; b += (B0 - b) * k; } };
+  mixTo(g.forests, 200, 150 + 20 * f, 158 + 22 * f, 168 + 26 * f, 0.5, m); mixTo(g.tars, 260, 64 + 20 * m, 52 + 16 * m, 42 + 12 * m, 0.7, f); mixTo(g.groves, 300, 96 + 30 * m, 100 + 34 * f, 52 + 10 * m, 0.6, f);
   // valleys: deep shaded floors
   const vv = tfAt(g.tf.val, x, y); if (vv > 0) { const k = 1 - 0.32 * SS(0, 1, vv); r *= k; gg *= k * 0.98; b *= k * 0.96; }
   // damp sand and plants around water
-  const w = tfAt(g.tf.wet, x, y); if (w > 0) { const k = SS(0, 1, w), green = k * SS(0.4, 0.7, f + k * 0.3); r = r * (1 - k * 0.3) - green * 60; gg = gg * (1 - k * 0.15) + green * 10; b = b * (1 - k * 0.25) - green * 30; }
+  const w = tfAt(g.tf.wet, x, y); if (w > 0) { const k = SS(0, 1, w), green = k * SS(0.4, 0.7, f + k * 0.3); r = r * (1 - k * 0.3) - green * 38; gg = gg * (1 - k * 0.15) + green * 6; b = b * (1 - k * 0.25) - green * 16; }
   // scorched ground and ember glow near lava
   const L = tfAt(g.tf.lava, x, y); if (L > 0) { const k = SS(0, 1, L); r = r + (34 - r) * k * 0.85; gg = gg + (24 - gg) * k * 0.85; b = b + (22 - b) * k * 0.85; if (L > 0.7) { const e = (L - 0.7) / 0.3 * (0.6 + 0.4 * f); r += 140 * e; gg += 40 * e; } }
   out[0] = r; out[1] = gg; out[2] = b;
@@ -3948,14 +3958,42 @@ function* chunkJob(ch, cx, cy) {
   const W = CHUNK * CRES, small = document.createElement('canvas'); small.width = small.height = W; const sc = small.getContext('2d'), im = sc.createImageData(W, W), D = im.data, col = [0, 0, 0];
   for (let py = 0; py < W; py++) { for (let px = 0; px < W; px++) { groundColor(cx * CHUNK + (px + 0.5) / CRES, cy * CHUNK + (py + 0.5) / CRES, col); const i = (py * W + px) * 4; D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255; } if (py % 6 === 5) yield; }
   sc.putImageData(im, 0, 0); const F = CHUNK * CFIN, cv = document.createElement('canvas'); cv.width = cv.height = F; const c = cv.getContext('2d'); c.imageSmoothingEnabled = true; c.drawImage(small, 0, 0, F, F); yield;
-  // fine detail: pebbles, gravel and grains, chosen by what ground lies under each spot
-  const g = G.sol, R = solRng(cx * 7919 + cy * 104729 + 13), wx0 = cx * CHUNK, wy0 = cy * CHUNK;
-  for (let i = 0; i < 520; i++) { const lx = R() * CHUNK, ly = R() * CHUNK, wx = wx0 + lx, wy = wy0 + ly, d = Math.hypot(wx - g.c, wy - g.c), out = d > g.ringOut, ring = d > g.ringIn && !out, heart = d < g.heart;
-    const hard = SS(0.42, 0.62, TN.fbm(wx * 0.0022 + 5, wy * 0.0022 - 3, 3)), p = heart ? 0.25 : ring ? 0.9 : out ? 0.25 + 0.7 * hard : 0.12; if (R() > p) continue;
-    const s = (ring ? 1.4 + R() * 4.5 : 1 + R() * 3.4) * CFIN, x = lx * CFIN, y = ly * CFIN, tone = ring ? 40 + R() * 50 : 110 + R() * 90, warm = ring ? 0.85 : 0.68;
-    c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(x + s * 0.35, y + s * 0.45, s, s * 0.75, 0, 0, 7); c.fill();
-    c.fillStyle = `rgb(${tone | 0},${tone * warm | 0},${tone * warm * 0.8 | 0})`; c.beginPath(); c.ellipse(x, y, s, s * (0.6 + R() * 0.35), R() * 3, 0, 7); c.fill();
-    c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.3, s * 0.45, s * 0.3, 0, 0, 7); c.fill(); if (i % 40 === 39) yield; }
+  // fine detail, chosen by the ground under each spot: wind streaks and dry grass on sand, mud cracks and scrub on hardpan, ash, obsidian and embers on the Ring,
+  // moss, crystal chips and flowers in the Heart, glass glints in the Shard Forest, grass in the groves, oily spots and bone chips in the tar fields
+  const g = G.sol, R = solRng(cx * 7919 + cy * 104729 + 13), wx0 = cx * CHUNK, wy0 = cy * CHUNK; c.lineCap = 'round';
+  const inL = (lst, wx, wy, pad) => lst && lst.some(z => (wx - z.x) ** 2 + (wy - z.y) ** 2 < (z.r + pad) ** 2);
+  const pebble = (x, y, s, tone, warm) => { c.fillStyle = 'rgba(0,0,0,.26)'; c.beginPath(); c.ellipse(x + s * 0.35, y + s * 0.45, s, s * 0.75, 0, 0, 7); c.fill(); c.fillStyle = `rgb(${tone | 0},${tone * warm | 0},${tone * warm * 0.8 | 0})`; c.beginPath(); c.ellipse(x, y, s, s * (0.6 + R() * 0.35), R() * 3, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.2)'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.3, s * 0.45, s * 0.3, 0, 0, 7); c.fill(); };
+  const tuft = (x, y, s, col) => { c.strokeStyle = col; c.lineWidth = Math.max(0.8, s * 0.12); for (let k = 0; k < 6; k++) { const a = -1.57 + (k - 2.5) * 0.35 + (R() - 0.5) * 0.3; c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * s * (0.7 + R() * 0.5), y + Math.sin(a) * s * (0.7 + R() * 0.5)); c.stroke(); } };
+  for (let i = 0; i < 700; i++) { const lx = R() * CHUNK, ly = R() * CHUNK, wx = wx0 + lx, wy = wy0 + ly, d = Math.hypot(wx - g.c, wy - g.c), x = lx * CFIN, y = ly * CFIN, q = R();
+    if (i % 40 === 39) yield;
+    if (d < g.heart * 1.05) { // the Heart
+      if (q < 0.18) { const s = (6 + R() * 14) * CFIN; c.fillStyle = `rgba(${50 + R() * 30 | 0},${90 + R() * 50 | 0},${40 + R() * 20 | 0},.55)`; for (let k = 0; k < 4; k++) { c.beginPath(); c.arc(x + (R() - 0.5) * s, y + (R() - 0.5) * s, s * (0.35 + R() * 0.3), 0, 7); c.fill(); } }
+      else if (q < 0.24) { const s = (2 + R() * 3) * CFIN, h = 150 + R() * 40; c.fillStyle = `hsla(${h},80%,70%,.85)`; c.beginPath(); c.moveTo(x, y - s * 1.6); c.lineTo(x + s * 0.6, y); c.lineTo(x, y + s * 0.5); c.lineTo(x - s * 0.6, y); c.fill(); }
+      else if (q < 0.27) { const s = 2.4 * CFIN; c.fillStyle = ['#ff8ab0', '#ffe070', '#c0a0ff'][i % 3]; for (let k = 0; k < 5; k++) { const a = k * 1.257; c.beginPath(); c.arc(x + Math.cos(a) * s, y + Math.sin(a) * s, s * 0.7, 0, 7); c.fill(); } c.fillStyle = '#fff6c0'; c.beginPath(); c.arc(x, y, s * 0.5, 0, 7); c.fill(); }
+      continue; }
+    if (inL(g.forests, wx, wy, 60)) { if (q < 0.3) { const s = (2 + R() * 5) * CFIN, a = R() * 6.283; c.fillStyle = `rgba(${200 + R() * 55 | 0},235,255,${0.35 + R() * 0.4})`; c.beginPath(); c.moveTo(x + Math.cos(a) * s * 1.6, y + Math.sin(a) * s * 1.6); c.lineTo(x + Math.cos(a + 2.2) * s, y + Math.sin(a + 2.2) * s); c.lineTo(x + Math.cos(a + 4) * s * 0.7, y + Math.sin(a + 4) * s * 0.7); c.fill(); if (R() < 0.3) { c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(x - 1, y - 1, 2, 2); } } continue; }
+    if (inL(g.tars, wx, wy, 120)) { if (q < 0.045) { const s = (4 + R() * 10) * CFIN; c.fillStyle = 'rgba(16,12,10,.55)'; c.beginPath(); c.ellipse(x, y, s, s * (0.5 + R() * 0.4), R() * 3, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); c.ellipse(x - s * 0.3, y - s * 0.2, s * 0.4, s * 0.12, -0.4, 0, 7); c.fill(); }
+      else if (q < 0.2) { const s = (3 + R() * 6) * CFIN, a = R() * 6.283; c.strokeStyle = '#e4d8bc'; c.lineWidth = Math.max(1, s * 0.3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); c.stroke(); } continue; }
+    if (inL(g.groves, wx, wy, 120)) { if (q < 0.4) tuft(x, y, (5 + R() * 7) * CFIN, `rgba(${70 + R() * 50 | 0},${120 + R() * 50 | 0},${40 + R() * 20 | 0},.8)`); else if (q < 0.5) { c.fillStyle = `rgba(${120 + R() * 60 | 0},${100 + R() * 40 | 0},40,.6)`; c.beginPath(); c.ellipse(x, y, 3 * CFIN, 1.6 * CFIN, R() * 3, 0, 7); c.fill(); } continue; }
+    const wet = tfAt(g.tf.wet, wx, wy), lav = tfAt(g.tf.lava, wx, wy);
+    if (wet > 0.25 && q < 0.35 * wet) { tuft(x, y, (4 + R() * 7) * CFIN, `rgba(${60 + R() * 40 | 0},${110 + R() * 50 | 0},${40 + R() * 20 | 0},.85)`); continue; }
+    if (lav > 0.45 && q < 0.25) { let px = x, py = y, a = R() * 6.283; c.strokeStyle = `rgba(255,${90 + R() * 80 | 0},20,${0.4 + lav * 0.4})`; c.lineWidth = 1.2; c.beginPath(); c.moveTo(px, py); for (let k = 0; k < 5; k++) { a += (R() - 0.5) * 1.4; px += Math.cos(a) * 6; py += Math.sin(a) * 6; c.lineTo(px, py); } c.stroke(); continue; } // glowing cracks by the lava
+    if (d > g.ringIn && d < g.ringOut) { // the Ring
+      if (q < 0.55) pebble(x, y, (1.4 + R() * 4.5) * CFIN, 40 + R() * 50, 0.85);
+      else if (q < 0.7) { c.fillStyle = `rgba(${120 + R() * 40 | 0},${120 + R() * 40 | 0},${125 + R() * 40 | 0},.3)`; c.beginPath(); c.ellipse(x, y, (2 + R() * 4) * CFIN, (1 + R() * 2) * CFIN, R() * 3, 0, 7); c.fill(); } // ash
+      else if (q < 0.76) { const s = (2 + R() * 3) * CFIN; c.fillStyle = '#121014'; c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y + s * 0.3); c.lineTo(x - s * 0.7, y + s * 0.6); c.fill(); c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(x - s * 0.2, y - s * 0.5, 1.5, 1.5); } // obsidian glints
+      continue; }
+    if (d > g.ringOut) { // the Outskirts
+      const hard = SS(0.42, 0.62, TN.fbm(wx * 0.0022 + 5, wy * 0.0022 - 3, 3));
+      if (hard > 0.5 && q < 0.08) { let px = x, py = y, a = R() * 6.283; c.strokeStyle = 'rgba(60,30,16,.32)'; c.lineWidth = 0.9; c.beginPath(); c.moveTo(px, py); for (let k = 0; k < 6; k++) { a += (R() - 0.5) * 1.1; px += Math.cos(a) * (4 + R() * 6); py += Math.sin(a) * (4 + R() * 6); c.lineTo(px, py); if (R() < 0.3) { const b = a + (R() < 0.5 ? 1 : -1) * (0.9 + R() * 0.6); c.moveTo(px, py); c.lineTo(px + Math.cos(b) * 7, py + Math.sin(b) * 7); c.moveTo(px, py); } } c.stroke(); } // hairline cracks in the hardpan
+      else if (q < 0.12 + 0.4 * hard) pebble(x, y, (1 + R() * 3.4) * CFIN, 110 + R() * 90, 0.68);
+      else if (q < 0.15 + 0.4 * hard) tuft(x, y, (4 + R() * 6) * CFIN, `rgba(${130 + R() * 40 | 0},${110 + R() * 30 | 0},${60 + R() * 20 | 0},.75)`); // dry scrub
+      continue; }
+    // the Sand Pit: a few pebbles, wind streaks and the odd tuft of dry grass
+    if (q < 0.05) pebble(x, y, (1 + R() * 3) * CFIN, 140 + R() * 80, 0.7);
+    else if (q < 0.2) { const L = (8 + R() * 22) * CFIN; c.strokeStyle = R() < 0.5 ? 'rgba(255,240,210,.22)' : 'rgba(150,110,60,.16)'; c.lineWidth = 1 + R() * 1.5; c.beginPath(); c.moveTo(x - L * 0.75, y - L * 0.66); c.lineTo(x + L * 0.75, y + L * 0.66); c.stroke(); }
+    else if (q < 0.207) tuft(x, y, (4 + R() * 5) * CFIN, 'rgba(170,140,80,.8)');
+  }
   ch.cv = cv;
 }
 let GRAIN = null;
@@ -3965,7 +4003,7 @@ function grainPattern() { // a neutral grain texture laid over all the ground: i
   c.putImageData(im, 0, 0); return GRAIN = ctx.createPattern(cv, 'repeat');
 }
 function drawSolTerrain(vx0, vy0, vx1, vy1) {
-  const g = G.sol; if (!g.tf) buildTerrainFields(); const C = g.chunks;
+  const g = G.sol; if (!g.tf) buildTerrainFields(); const C = g.chunks; G.view = { x0: vx0, y0: vy0, x1: vx1, y1: vy1 };
   const x0 = Math.max(0, Math.floor(vx0 / CHUNK)), x1 = Math.min(Math.ceil(WORLD / CHUNK) - 1, Math.floor(vx1 / CHUNK)), y0 = Math.max(0, Math.floor(vy0 / CHUNK)), y1 = Math.min(Math.ceil(WORLD / CHUNK) - 1, Math.floor(vy1 / CHUNK));
   const pcx = (vx0 + vx1) / 2, pcy = (vy0 + vy1) / 2; ctx.imageSmoothingEnabled = true;
   for (let cx = x0 - 1; cx <= x1 + 1; cx++) for (let cy = y0 - 1; cy <= y1 + 1; cy++) { if (cx < 0 || cy < 0 || cx * CHUNK >= WORLD || cy * CHUNK >= WORLD) continue; const k = cx + cy * 1000; let ch = C.get(k);
@@ -3985,9 +4023,9 @@ function reliefShape(o) {
 }
 function* reliefJob(o) {
   o.R = o.pts ? Math.max(...o.pts.map(p => p[1])) : o.sh ? Math.max(...o.sh) : o.r;
-  const kind = o.k, big = o.R > 300, pad = 40, res = Math.min(kind === 'meteor' ? 0.7 : big ? 0.32 : o.R > 160 ? 0.45 : 0.55, 400 / (o.R * 2 + pad * 2)), S = Math.ceil((o.R * 2 + pad * 2) * res), H = new Float32Array(S * S), shape = reliefShape(o), sd = (o.seed || (o.x * 13 + o.y * 7)) % 997;
+  const kind = o.k, big = o.R > 300, pad = 40, res = Math.min(kind === 'meteor' ? 0.7 : big ? 0.32 : o.R > 160 ? 0.45 : 0.55, 720 / (o.R * 2 + pad * 2)), S = Math.ceil((o.R * 2 + pad * 2) * res), H = new Float32Array(S * S), shape = reliefShape(o), sd = (o.seed || (o.x * 13 + o.y * 7)) % 997;
   for (let py = 0; py < S; py++) { for (let px = 0; px < S; px++) { const wx = (px + 0.5) / res - pad - o.R, wy = (py + 0.5) / res - pad - o.R, d = Math.hypot(wx, wy), a = Math.atan2(wy, wx), u = d / Math.max(1, shape(a) * o.R);
-      let h = 0; if (u < 1) { const f = 1 / Math.max(60, o.R * 0.35), nz = TN.fbm(wx * f + sd, wy * f - sd, 4), rid = 1 - Math.abs(TN.fbm(wx * f * 1.7 + sd, wy * f * 1.7, 4) * 2 - 1), fine = TN.n2(wx * 0.05, wy * 0.05);
+      let h = 0; if (u < 1) { const f = 1 / Math.max(60, o.R * 0.35), nz = TN.fbmR(wx * f + sd, wy * f - sd, 4), rid = 1 - Math.abs(TN.fbmR(wx * f * 1.7 + sd, wy * f * 1.7, 4) * 2 - 1), fine = TN.n2(wx * Math.min(0.05, res * 0.25), wy * Math.min(0.05, res * 0.25));
         if (kind === 'spire') h = Math.pow(1 - u, 1.15) * (0.55 + 0.45 * nz) + 0.35 * Math.pow(rid, 2.2) * (1 - u) + 0.03 * fine; // ridged mountain
         else if (kind === 'volcano') h = u < 0.28 ? 0.62 - (0.28 - u) * 1.2 : Math.pow((1 - u) / 0.72, 1.2) * 0.8 * (0.85 + 0.25 * nz) + 0.12 * rid * (1 - u);
         else if (kind === 'mesa') h = SS(1, 0.8, u) * (0.7 + 0.06 * nz) + 0.04 * rid * SS(1, 0.8, u);
@@ -4000,18 +4038,29 @@ function* reliefJob(o) {
   for (let py = 0; py < S; py++) { for (let px = 0; px < S; px++) { const i = py * S + px, h = H[i], o4 = i * 4; if (h <= 0) continue;
       const hx = (H[i + 1] || 0) - (H[i - 1] || 0), hy = (H[i + S] || 0) - (H[i - S] || 0), nx = -hx * hk, ny = -hy * hk, nl = Math.hypot(nx, ny, 1), lam = clamp((-nx * 0.55 - ny * 0.55 + 0.7) / nl, 0, 1.3), slope = 1 - 1 / nl;
       // self shadow: march toward the light (upper left)
-      let sh = 1; for (let k = 2; k <= 14; k += 3) { const qx = px - k, qy = py - k; if (qx < 0 || qy < 0) break; if (H[qy * S + qx] > h + k * 0.012 * (big ? 1.6 : 1)) { sh = 0.62; break; } }
-      const wx = px / res, wy = py / res, n = TN.n2(wx * 0.06 + sd, wy * 0.06), strata = Math.sin(h * 46 + n * 4) * 0.05; let r, g, b;
+      let occ = 0; if (res > 0.2) for (let k = 2; k <= 20; k += 2) { const qx = px - k, qy = py - k; if (qx < 0 || qy < 0) break; occ = Math.max(occ, clamp((H[qy * S + qx] - h - k * 0.008 * (big ? 1.6 : 1)) * 9, 0, 1)); } const sh = 1 - 0.4 * occ;
+      const wx = px / res, wy = py / res, n = TN.n2(wx * Math.min(0.06, res * 0.35) + sd, wy * Math.min(0.06, res * 0.35)), strata = Math.sin(h * 46 + n * 4) * 0.05; let r, g, b;
       if (kind === 'spire') { const t = clamp(h, 0, 1); r = 110 + 70 * t - 40 * slope; g = 66 + 40 * t - 26 * slope; b = 46 + 30 * t - 18 * slope; if (slope < 0.25 && t < 0.35) { r += 30; g += 22; b += 14; } } // talus and scree at the foot
       else if (kind === 'volcano') { r = 62 + 40 * h - 20 * slope; g = 40 + 22 * h - 12 * slope; b = 36 + 16 * h; if (Math.hypot(px - S / 2, py - S / 2) / res < o.R * 0.27) { r = 34; g = 20; b = 16; } }
       else if (kind === 'mesa') { r = (o.red ? 152 : 178) + 34 * h; g = (o.red ? 72 : 110) + 22 * h; b = (o.red ? 48 : 68) + 16 * h; }
       else if (kind === 'boulder' || kind === 'monolith') { r = (o.red ? 146 : 160) + 50 * h; g = (o.red ? 86 : 118) + 36 * h; b = (o.red ? 62 : 86) + 26 * h; }
       else { r = 50 + 30 * h; g = 48 + 28 * h; b = 56 + 30 * h; }
-      const L = (0.38 + 0.8 * lam) * sh * (1 + strata + (n - 0.5) * 0.2); D[o4] = clamp(r * L, 0, 255); D[o4 + 1] = clamp(g * L, 0, 255); D[o4 + 2] = clamp(b * L, 0, 255); D[o4 + 3] = h < 0.03 ? 255 * h / 0.03 : 255; }
+      const fineOk = res > 0.2, cr = fineOk ? Math.abs(TN.n2(wx * 0.022 + sd, wy * 0.022 - sd) - 0.5) : 1, crk = 1 - (1 - SS(0, 0.025, cr)) * (0.18 + 0.3 * slope), gr2 = fineOk ? (TN.n2(wx * 0.21 + sd, wy * 0.21) - 0.5) * 0.14 : 0; const L = (0.38 + 0.8 * lam) * sh * crk * (1 + strata + (n - 0.5) * 0.2 + gr2); D[o4] = clamp(r * L, 0, 255); D[o4 + 1] = clamp(g * L, 0, 255); D[o4 + 2] = clamp(b * L, 0, 255); D[o4 + 3] = h < 0.03 ? 255 * h / 0.03 : 255; }
     if (py % (big ? 6 : 14) === 0) yield; }
   c.putImageData(im, 0, 0); o._img = { cv, x: -o.R - pad, w: (o.R + pad) * 2 };
 }
-function drawRelief(o) { o._used = G.t; if (!o._img) { if (!o._job) { o._job = true; const p = G.player; TJOBS.jobs.push({ g: G.sol, it: reliefJob(o), d: p ? Math.max(0, Math.hypot(o.x - p.x, o.y - p.y) - o.r) : 0 }); TJOBS.jobs.sort((a, b) => a.d - b.d); } return false; } const I = o._img; ctx.drawImage(I.cv, o.x + I.x, o.y + I.x, I.w, I.w); return true; }
+function drawRelief(o) { o._used = G.t; if (!o._img) { if (!o._job) { o._job = true; const p = G.player; TJOBS.jobs.push({ g: G.sol, it: reliefJob(o), d: p ? Math.max(0, Math.hypot(o.x - p.x, o.y - p.y) - o.r) : 0 }); TJOBS.jobs.sort((a, b) => a.d - b.d); } return false; } const I = o._img; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(I.cv, o.x + I.x, o.y + I.x, I.w, I.w); if (I.w / I.cv.width > 2.5) reliefDetail(o); return true; }
+let ROCKPAT = null;
+function rockPattern() { // a tileable rock surface: blotches, strata, cracks and pebbles, neutral grey so it can be blended over any rock colour
+  if (ROCKPAT) return ROCKPAT; const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), im = c.createImageData(S, S), D = im.data, r = mulberry32(4242);
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const u = x / S * 6.283, v = y / S * 6.283, b = Math.sin(u * 3 + Math.sin(v * 2) * 1.5) * Math.cos(v * 4 + Math.sin(u * 3)) * 0.5 + Math.sin(u * 7 + v * 5) * 0.25 + Math.sin((u + v) * 11) * 0.12, st = Math.sin(v * 9 + Math.sin(u * 2) * 2) * 0.12, val = 128 + (b + st) * 26 + (r() - 0.5) * 30, i = (y * S + x) * 4; D[i] = D[i + 1] = D[i + 2] = clamp(val, 0, 255); D[i + 3] = 255; }
+  c.putImageData(im, 0, 0); c.lineCap = 'round';
+  for (let k = 0; k < 26; k++) { let x = r() * S, y = r() * S, a = r() * 6.283; c.strokeStyle = `rgba(20,20,20,${0.35 + r() * 0.35})`; c.lineWidth = 1 + r() * 2.2; c.beginPath(); c.moveTo(x, y); for (let j = 0; j < 9; j++) { a += (r() - 0.5) * 1.2; x += Math.cos(a) * 14; y += Math.sin(a) * 14; c.lineTo(x, y); } c.stroke(); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 1; c.stroke(); } // cracks
+  for (let k = 0; k < 160; k++) { const x = r() * S, y = r() * S, q = 2 + r() * 7; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(x + q * 0.35, y + q * 0.45, q, q * 0.75, 0, 0, 7); c.fill(); c.fillStyle = `rgb(${150 + r() * 70 | 0},${150 + r() * 70 | 0},${150 + r() * 70 | 0})`; c.beginPath(); c.ellipse(x, y, q, q * (0.6 + r() * 0.35), r() * 3, 0, 7); c.fill(); } // pebbles and loose stones
+  return ROCKPAT = ctx.createPattern(cv, 'repeat');
+}
+function reliefDetail(o) { if (!o._path) { const sh = reliefShape(o), P = new Path2D(); for (let i = 0; i <= 96; i++) { const a = i / 96 * 6.283, rr = sh(a) * o.R * 0.97; i ? P.lineTo(o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr) : P.moveTo(o.x + Math.cos(a) * rr, o.y + Math.sin(a) * rr); } P.closePath(); o._path = P; }
+  ctx.save(); ctx.clip(o._path); ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.55; ctx.fillStyle = rockPattern(); const v = G.view || { x0: o.x - o.R, y0: o.y - o.R, x1: o.x + o.R, y1: o.y + o.R }; ctx.fillRect(Math.max(o.x - o.R, v.x0), Math.max(o.y - o.R, v.y0), Math.min(o.x + o.R, v.x1) - Math.max(o.x - o.R, v.x0), Math.min(o.y + o.R, v.y1) - Math.max(o.y - o.R, v.y0)); ctx.restore(); }
 // ---- the sun casts real shadows: they swing round with the time of day, and standing in one keeps you cool
 function sunDir() { const u = ((G.t + 40) % (DAY_LEN + NIGHT_LEN)) / DAY_LEN, az = Math.PI * clamp(u, 0, 1), elev = Math.max(0.12, Math.sin(Math.PI * clamp(u, 0, 1))) * 1.15; return { dx: -Math.cos(az) * 0.9, dy: 0.45 + 0.1 * Math.sin(az), k: 1 / Math.tan(elev) }; } // shadows fall west in the morning, east in the evening
 function casterH(o) { return (RELIEF_H[o.k] || 0) * (o.R || o.r); }
@@ -4259,7 +4308,7 @@ function drawSolObstacle(o) {
 function drawSolZone(z) {
   const t = G.t;
   switch (z.k) {
-    case 'heartglow': { const g = ctx.createRadialGradient(z.x, z.y, z.r * 0.4, z.x, z.y, z.r); g.addColorStop(0, 'rgba(70,160,90,.45)'); g.addColorStop(0.75, `rgba(90,255,210,${0.12 + 0.05 * Math.sin(t)})`); g.addColorStop(1, 'rgba(90,255,210,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill(); return true; }
+    case 'heartglow': { const g = ctx.createRadialGradient(z.x, z.y, z.r * 0.4, z.x, z.y, z.r); g.addColorStop(0, 'rgba(60,110,70,.22)'); g.addColorStop(0.75, `rgba(90,230,200,${0.07 + 0.03 * Math.sin(t)})`); g.addColorStop(1, 'rgba(90,255,210,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill(); return true; }
     case 'shardmeadow': case 'shardforest': { const R = solRng(z.seed || (z.x * 7 + z.y) | 0); ctx.fillStyle = z.k === 'shardforest' ? 'rgba(40,60,80,.28)' : 'rgba(180,220,255,.10)'; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill();
       const n = z.k === 'shardforest' ? 40 : 60; for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * z.r, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, s = 3 + R() * 6, tw = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + i));
         ctx.fillStyle = `rgba(210,240,255,${0.35 + 0.4 * tw})`; ctx.beginPath(); ctx.moveTo(x, y - s); ctx.lineTo(x + s * 0.5, y); ctx.lineTo(x, y + s * 0.6); ctx.lineTo(x - s * 0.4, y); ctx.fill(); } return true; }
@@ -4271,8 +4320,8 @@ function drawSolZone(z) {
     case 'tarfield': { const R = solRng(z.seed); const gr = ctx.createRadialGradient(z.x, z.y, z.r * 0.3, z.x, z.y, z.r); gr.addColorStop(0, 'rgba(40,30,24,.45)'); gr.addColorStop(1, 'rgba(40,30,24,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill();
       ctx.strokeStyle = '#e8dcc0'; ctx.lineCap = 'round'; for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * z.r * 0.9, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, b = R() * 6.283, L = 8 + R() * 22; ctx.lineWidth = 2 + R() * 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(b) * L, y + Math.sin(b) * L); ctx.stroke(); }
       for (let i = 0; i < 5; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * z.r * 0.85, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, s = 12 + R() * 12; ctx.fillStyle = '#e0d4b4'; ctx.beginPath(); ctx.ellipse(x, y, s, s * 0.8, a, 0, 7); ctx.fill(); ctx.fillStyle = '#2a1a10'; ctx.beginPath(); ctx.arc(x + s * 0.2, y - s * 0.25, s * 0.18, 0, 7); ctx.arc(x + s * 0.2, y + s * 0.25, s * 0.18, 0, 7); ctx.fill(); } return true; }
-    case 'tar': { const g2 = ctx.createRadialGradient(z.x - z.r * 0.3, z.y - z.r * 0.3, z.r * 0.1, z.x, z.y, z.r); g2.addColorStop(0, '#3a3230'); g2.addColorStop(0.7, '#141010'); g2.addColorStop(1, '#0a0808'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(z.x - z.r * 0.3, z.y - z.r * 0.35, z.r * 0.35, z.r * 0.12, -0.5, 0, 7); ctx.fill(); const k = (G.t * 0.3 + (z.seed % 7) / 7) % 1; ctx.strokeStyle = `rgba(120,110,100,${0.4 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(z.x + z.r * 0.2, z.y + z.r * 0.1, 4 + k * 16, 0, 7); ctx.stroke(); return true; } // glossy tar with a slow bubble
+    case 'tar': { drawTarRim(z); const g2 = ctx.createRadialGradient(z.x - z.r * 0.3, z.y - z.r * 0.3, z.r * 0.1, z.x, z.y, z.r); g2.addColorStop(0, '#3a3230'); g2.addColorStop(0.7, '#141010'); g2.addColorStop(1, '#0a0808'); ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(z.x - z.r * 0.3, z.y - z.r * 0.35, z.r * 0.35, z.r * 0.12, -0.5, 0, 7); ctx.fill(); const k = (G.t * 0.3 + (z.seed % 7) / 7) % 1; ctx.strokeStyle = `rgba(120,110,100,${0.4 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(z.x + z.r * 0.2, z.y + z.r * 0.1, 4 + k * 16, 0, 7); ctx.stroke(); drawTarBubbles(z); return true; } // glossy tar with a slow bubble
     case 'rebirth': { const h = z.grove ? z.grove.health : 1, gr = ctx.createRadialGradient(z.x, z.y, z.r * 0.2, z.x, z.y, z.r); gr.addColorStop(0, h > 0.5 ? 'rgba(70,90,40,.35)' : 'rgba(110,90,60,.3)'); gr.addColorStop(1, 'rgba(70,90,40,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(z.x, z.y, z.r, 0, 7); ctx.fill(); return true; }
     case 'brush': { const R = solRng(z.seed); ctx.lineCap = 'round'; for (let i = 0; i < 14; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * z.r, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, s = 10 + R() * 16;
       ctx.fillStyle = 'rgba(60,40,20,.2)'; ctx.beginPath(); ctx.ellipse(x + 4, y + 5, s, s * 0.7, 0, 0, 7); ctx.fill(); ctx.strokeStyle = R() < 0.5 ? '#7a8a3a' : '#9a8a4a'; ctx.lineWidth = 2; for (let k = 0; k < 7; k++) { const b = k * 0.9 + R(); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(b) * s, y + Math.sin(b) * s); ctx.stroke(); } } return true; }
@@ -4290,6 +4339,12 @@ function drawLavaLake(L) { // a big lava lake: a scorched rim, molten lava and d
   for (let i = 0; i < 6; i++) { const k = (t * 0.5 + i / 6) % 1, a0 = R() * 6.283, d = R() * L.r * 0.8; ctx.strokeStyle = `rgba(255,240,180,${0.5 * (1 - k)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(L.x + Math.cos(a0) * d, L.y + Math.sin(a0) * d, 6 + k * 30, 0, 7); ctx.stroke(); } // bubbles
   ctx.restore();
 }
+function drawTarRim(z) { // sticky brown edge, stuck pebbles and bubbles that swell and pop
+  const R = solRng(z.seed || 7); ctx.fillStyle = 'rgba(50,34,22,.75)'; ctx.beginPath(); for (let i = 0; i <= 24; i++) { const a = i / 24 * 6.283, rr = z.r * (1.1 + 0.05 * Math.sin(i * 2.3 + (z.seed || 0))); i ? ctx.lineTo(z.x + Math.cos(a) * rr, z.y + Math.sin(a) * rr) : ctx.moveTo(z.x + Math.cos(a) * rr, z.y + Math.sin(a) * rr); } ctx.fill();
+  for (let i = 0; i < 10; i++) { const a = R() * 6.283, d = z.r * (1.02 + R() * 0.08), q = 2 + R() * 4; ctx.fillStyle = '#8a7a66'; ctx.beginPath(); ctx.arc(z.x + Math.cos(a) * d, z.y + Math.sin(a) * d, q, 0, 7); ctx.fill(); }
+}
+function drawTarBubbles(z) { const R = solRng((z.seed || 7) + 99); for (let i = 0; i < 3; i++) { const k = (G.t * (0.25 + R() * 0.2) + R()) % 1, a = R() * 6.283, d = R() * z.r * 0.6, x = z.x + Math.cos(a) * d, y = z.y + Math.sin(a) * d, s = z.r * 0.08 * k;
+  if (k < 0.9) { ctx.fillStyle = '#1a1412'; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(x - s * 0.3, y - s * 0.35, s * 0.3, 0, 7); ctx.fill(); } else { ctx.strokeStyle = 'rgba(120,110,100,.5)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, y, z.r * 0.08 * (1 + (k - 0.9) * 8), 0, 7); ctx.stroke(); } } }
 function drawSpringPool(x, y, r) { // clear water in a rock basin, with light dancing on it
   ctx.fillStyle = '#6a5040'; ctx.beginPath(); ctx.ellipse(x, y, r * 1.08, r * 0.92, 0, 0, 7); ctx.fill();
   const g = ctx.createRadialGradient(x - r * 0.2, y - r * 0.2, r * 0.1, x, y, r); g.addColorStop(0, '#7fe0f0'); g.addColorStop(0.6, '#2a90b8'); g.addColorStop(1, '#165a78'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y, r * 0.95, r * 0.8, 0, 0, 7); ctx.fill();
@@ -4472,6 +4527,7 @@ function drawLongTail(e, k) { // one smooth tapering tail that bends in a travel
 function drawDecoUnder(e) {
   const k = e.def.deco; if (!k) return; const { r, a, at } = decoFrame(e), t = G.t;
   if (k === 'sailrunner' || k === 'sailhunter' || k === 'teraspix') drawLongTail(e, k);
+  if (k === 'wyvern') drawWyvernWings(e, r, a, at);
   if (k === 'krongero') { // a third pair of legs in the middle of the body, same hide as the rest, stepping out of time with the others
     const L = stageDef(e).look, col = `hsl(${L.hue},${L.sat}%,${Math.max(10, L.lig * 0.82)}%)`, dk = `hsl(${L.hue},${L.sat}%,${Math.max(6, L.lig * 0.5)}%)`, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 30), ph = (e.animT || t) * 5.5 + Math.PI / 2;
     for (const s of [-1, 1]) { const sw = Math.sin(ph + (s > 0 ? Math.PI : 0)) * 0.12 * mv, [x0, y0] = at(-0.06, s * 0.3), [x1, y1] = at(-0.04 + sw * 0.6, s * 0.66), [x2, y2] = at(-0.08 + sw, s * 0.92);
@@ -4536,6 +4592,7 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   if (!ult && (e.cdAb > 0)) return base(e, ult);
   if (a === 'gulp') { let best = null, bd = (e.r * 1.9) ** 2; const fx = Math.cos(e.ang), fy = Math.sin(e.ang); for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy; if (d < bd && dx * fx + dy * fy > 0) { bd = d; best = o; } }
     if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing small in reach', '#ffcf8a'); return; } best.swallowed = true; kill(best, e); e.digest = 3; e.cdAb = AB.gulp.cd; if (e.food != null) e.food = Math.min(100, e.food + (best.def.id === e.def.favPrey ? 50 : 30)); if (e === G.player) banner('🔥 You gulped a ' + best.def.name + ' whole!', '#ff9a50'); return; }
+  if (a === 'fireblast') { e.cast = { a, t: 0, d: 0.5 }; fireBlast(e); e.cdAb = AB.fireblast.cd; return; }
   if (a === 'vacuum') { e.vacT = 2.2; e.cast = { a, t: 0, d: 0.6 }; e.cdAb = AB.vacuum.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'VACUUM!', '#e0c890'); return; }
   if (a === 'sanderupt') { if (e.cdUlt > 0) return; if (e.lvl < 4) { if (e === G.player) banner('Sand Eruption unlocks when you grow into an Elder.', '#ffcf8a'); return; } e.cast = { a, t: 0, d: 0.6 }; sandEruption(e); e.cdUlt = AB.sanderupt.cd; return; }
   if (a === 'rockthrow' || a === 'rocktoss') { if (ult && e.cdUlt > 0) return; e.cast = { a, t: 0, d: 0.6 }; rockThrow(e, a === 'rocktoss'); if (ult) e.cdUlt = AB[a].cd; else e.cdAb = AB[a].cd; return; }
@@ -4622,17 +4679,30 @@ function updateGroves(dt) { const g = G.sol; if (!g.groves) return; const W = g.
     if (before > 0.5 && v.health <= 0.5 && G.player && Math.hypot(G.player.x - v.x, G.player.y - v.y) < 3000) banner('🍂 The rebirth trees are dying back in the heat…', '#c8a070');
     if (before < 0.55 && v.health >= 0.55 && G.player && Math.hypot(G.player.x - v.x, G.player.y - v.y) < 3000) banner('🌳 The rebirth trees are blooming again!', '#9be36a');
     if (v.health > 0.8 && Math.random() < dt * 0.6) { const t = pick(v.trees); const a = Math.random() * 6.283, d = t.r * (0.6 + Math.random() * 0.9); G.food.push({ x: t.x + Math.cos(a) * d, y: t.y + Math.sin(a) * d, r: 9, type: Math.random() < 0.65 ? 'plant' : 'meat', kind: Math.random() < 0.65 ? 'fruit' : 'insect', v: (Math.random() * 1000) | 0, xp: 5, ph: 0, life: 120, pid: 'dune' }); } } }
+function treeCrown(o, h) { // paints the crown into its own canvas: branches, then leaf clusters in three layers, lit from the upper left, then fruit
+  const S = Math.min(640, Math.ceil(o.r * 2.7)), k = S / (o.r * 2.7), cv = document.createElement('canvas'); cv.width = cv.height = S; const c = cv.getContext('2d'), R = solRng(o.seed), C = S / 2, r = o.r * k; c.lineCap = 'round';
+  const reach = h > 0.5 ? 0.85 : 1.15; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + R(), L = r * (0.7 + R() * 0.3) * reach, mx = C + Math.cos(a + 0.2) * L * 0.55, my = C + Math.sin(a + 0.2) * L * 0.55, ex = C + Math.cos(a) * L, ey = C + Math.sin(a) * L;
+    c.strokeStyle = '#4a3226'; c.lineWidth = r * 0.11; c.beginPath(); c.moveTo(C, C); c.quadraticCurveTo(mx, my, ex, ey); c.stroke(); c.strokeStyle = 'rgba(160,120,90,.35)'; c.lineWidth = r * 0.03; c.beginPath(); c.moveTo(C - r * 0.02, C - r * 0.02); c.quadraticCurveTo(mx - r * 0.02, my - r * 0.02, ex, ey); c.stroke();
+    c.strokeStyle = '#4a3226'; c.lineWidth = r * 0.045; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a + s * 0.8) * L * 0.38, my + Math.sin(a + s * 0.8) * L * 0.38); c.stroke(); } }
+  const leaf = clamp((h - 0.35) / 0.4, 0, 1), lush = h > 0.7, hue = lush ? 95 + h * 10 : 55, sat = lush ? 45 : 40;
+  if (leaf > 0) { c.globalAlpha = 0.35 + 0.65 * leaf;
+    for (const [n, rr, lt] of [[60, 1.0, 20], [44, 0.75, 30], [28, 0.45, 40]]) for (let i = 0; i < n * leaf + 3; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r * rr * 0.9, x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, s = r * (0.08 + R() * 0.09);
+      c.fillStyle = 'rgba(10,20,5,.28)'; c.beginPath(); c.arc(x + s * 0.25, y + s * 0.3, s, 0, 7); c.fill(); // each cluster shades the leaves below it
+      for (let q = 0; q < 12; q++) { const b = R() * 6.283, e = R() * s * 0.7, px = x + Math.cos(b) * e, py = y + Math.sin(b) * e, ps = s * (0.2 + R() * 0.22), gr = c.createRadialGradient(px - ps * 0.35, py - ps * 0.35, ps * 0.1, px, py, ps);
+        gr.addColorStop(0, `hsl(${hue + R() * 12},${sat + 10}%,${lt + 16 + R() * 6}%)`); gr.addColorStop(1, `hsl(${hue},${sat}%,${lt - 6}%)`); c.fillStyle = gr; c.beginPath(); c.arc(px, py, ps, 0, 7); c.fill(); } }
+    c.globalAlpha = 1; c.globalCompositeOperation = 'source-atop'; const sh = c.createLinearGradient(C - r, C - r, C + r, C + r); sh.addColorStop(0, 'rgba(255,250,200,.18)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(0,20,0,.3)'); c.fillStyle = sh; c.fillRect(0, 0, S, S); c.globalCompositeOperation = 'source-over'; // light from the upper left over the whole crown
+    for (let i = 0; i < 1400 * leaf; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r * 0.95; c.fillStyle = R() < 0.5 ? `hsla(${hue},60%,${lt0()}%,.5)` : 'rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(C + Math.cos(a) * d, C + Math.sin(a) * d, 2.2, 1.2, a, 0, 7); c.fill(); } // single leaves
+    if (h > 0.8) for (let i = 0; i < 18; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r * 0.88, x = C + Math.cos(a) * d, y = C + Math.sin(a) * d, fs = r * 0.04; c.fillStyle = ['#ff7a3a', '#ffcf3a', '#e8405a'][i % 3]; c.beginPath(); c.arc(x, y, fs, 0, 7); c.fill(); c.fillStyle = 'rgba(255,255,255,.6)'; c.beginPath(); c.arc(x - fs * 0.3, y - fs * 0.3, fs * 0.35, 0, 7); c.fill(); } }
+  else for (let i = 0; i < 40; i++) { const a = R() * 6.283, d = R() * r * 1.1; c.fillStyle = `rgba(${150 + R() * 40 | 0},${120 + R() * 30 | 0},${80 + R() * 20 | 0},.5)`; c.beginPath(); c.ellipse(C + Math.cos(a) * d, C + Math.sin(a) * d, r * 0.02, r * 0.012, a, 0, 7); c.fill(); } // dry leaves lying around
+  function lt0() { return 50 + R() * 20; }
+  c.fillStyle = '#3a2a1e'; c.beginPath(); c.arc(C, C, r * 0.15, 0, 7); c.fill(); c.fillStyle = 'rgba(0,0,0,.55)'; c.beginPath(); c.arc(C + r * 0.03, C + r * 0.03, r * 0.07, 0, 7); c.fill(); // the hollow trunk
+  return { cv, w: o.r * 2.7 };
+}
 function drawRebirthTree(o) { // seen from above: a huge crown that is lush and fruiting, or bare and grey, depending on the grove's health
-  const v = o.grove, h = v ? v.health : 1, R = solRng(o.seed), t = G.t;
+  const h = o.grove ? o.grove.health : 1, hb = Math.round(h * 10) / 10;
   ctx.fillStyle = 'rgba(30,18,8,.35)'; ctx.beginPath(); ctx.ellipse(o.x + o.r * 0.25, o.y + o.r * 0.32, o.r * 1.2, o.r * 1.05, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#5a4030'; ctx.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + R(), L = o.r * (0.8 + R() * 0.45); ctx.lineWidth = o.r * 0.1; ctx.beginPath(); ctx.moveTo(o.x, o.y); const mx = o.x + Math.cos(a + 0.2) * L * 0.55, my = o.y + Math.sin(a + 0.2) * L * 0.55; ctx.quadraticCurveTo(mx, my, o.x + Math.cos(a) * L, o.y + Math.sin(a) * L); ctx.stroke();
-    ctx.lineWidth = o.r * 0.04; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(a + s * 0.8) * L * 0.35, my + Math.sin(a + s * 0.8) * L * 0.35); ctx.stroke(); } }
-  const leaf = clamp((h - 0.35) / 0.4, 0, 1);
-  if (leaf > 0) { ctx.globalAlpha = leaf; for (let i = 0; i < 22; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * o.r * 0.95, x = o.x + Math.cos(a) * d, y = o.y + Math.sin(a) * d, s = o.r * (0.22 + R() * 0.2), gr = ctx.createRadialGradient(x - s * 0.3, y - s * 0.3, s * 0.1, x, y, s);
-      gr.addColorStop(0, h > 0.7 ? '#8ad050' : '#b8b050'); gr.addColorStop(1, h > 0.7 ? '#3a6a24' : '#6a5a28'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, s, 0, 7); ctx.fill(); }
-    if (h > 0.8) { for (let i = 0; i < 14; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * o.r * 0.9; ctx.fillStyle = ['#ff7a3a', '#ffcf3a', '#e8405a'][i % 3]; ctx.beginPath(); ctx.arc(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, o.r * 0.045, 0, 7); ctx.fill(); } } ctx.globalAlpha = 1; }
-  else { ctx.fillStyle = 'rgba(160,140,110,.35)'; for (let i = 0; i < 10; i++) { const a = R() * 6.283, d = R() * o.r * 1.1; ctx.beginPath(); ctx.ellipse(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 5, 3, a, 0, 7); ctx.fill(); } } // fallen dry leaves
-  ctx.fillStyle = '#4a3424'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.16, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.arc(o.x + o.r * 0.03, o.y + o.r * 0.03, o.r * 0.07, 0, 7); ctx.fill(); // a hollow in the trunk
+  if (!o._crown || o._crownH !== hb) { o._crown = treeCrown(o, hb); o._crownH = hb; }
+  const sway = Math.sin(G.t * 0.7 + o.seed) * o.r * 0.008, I = o._crown; ctx.drawImage(I.cv, o.x - I.w / 2 + sway, o.y - I.w / 2, I.w, I.w);
 }
 // ---- the full map (M)
 let BIGMAP = false;
@@ -4673,17 +4743,51 @@ function drawZzz(e) { if (!e.asleep) return; ctx.fillStyle = 'rgba(255,255,255,.
 function snatch(e) { let best = null, bd = (e.r + 220) ** 2; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const d = d2(o, e); if (d < bd && frontCone(e, o, e.r + 220, 0.3)) { bd = d; best = o; } }
   if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'no small prey in reach', '#ccc'); return false; } best.fx.stun = Math.max(best.fx.stun || 0, 2.5); best.fx.slow = Math.max(best.fx.slow || 0, 10); best.crippled = 10; hurt(best, e.dmg * 1.4, e); best.x = e.x + Math.cos(e.ang) * e.r * 1.05; best.y = e.y + Math.sin(e.ang) * e.r * 1.05;
   if (e === G.player) floatText(e.x, e.y - e.r, 'crushed and crippled!', '#ffb36a'); return true; }
-function drawSpireWalker(e, L) {
-  const r = e.r, a = e.ang, t = (e.animT || G.t) * 3, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 30), ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
-  ctx.fillStyle = 'rgba(30,15,6,.35)'; ctx.beginPath(); ctx.ellipse(e.x + r * 0.2, e.y + r * 0.28, r * 1.3, r * 1.1, a, 0, 7); ctx.fill();
-  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const ph = Math.sin(t + i * 2.1 + (s > 0 ? Math.PI : 0)) * 0.12 * mv, [x0, y0] = at(0.3 - i * 0.32, s * 0.45), [x1, y1] = at(0.38 - i * 0.36 + ph, s * 1.05), [x2, y2] = at(0.2 - i * 0.36 + ph * 1.5, s * 1.55);
-    for (const [ax, ay, bx, by, w] of [[x0, y0, x1, y1, 0.16], [x1, y1, x2, y2, 0.11]]) { const dx = bx - ax, dy = by - ay, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl * r * w, ny = dx / dl * r * w; ctx.fillStyle = '#6a4630'; ctx.beginPath(); ctx.moveTo(ax + nx, ay + ny); ctx.lineTo(bx, by); ctx.lineTo(ax - nx, ay - ny); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(30,15,8,.5)'; ctx.lineWidth = Math.max(1, r * 0.02); ctx.stroke(); ctx.fillStyle = 'rgba(200,150,110,.25)'; ctx.beginPath(); ctx.moveTo(ax + nx, ay + ny); ctx.lineTo(bx, by); ctx.lineTo(ax, ay); ctx.closePath(); ctx.fill(); } } // six spire-shaped legs
-  for (const s of [-1, 1]) { const [cx, cy] = at(1.0, s * 0.42), snap = e.cast ? 0.1 : 0.35; ctx.fillStyle = '#7a5038'; ctx.beginPath(); ctx.ellipse(cx, cy, r * 0.32, r * 0.2, a, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(30,15,8,.5)'; ctx.stroke();
-    for (const j of [-1, 1]) { const [px, py] = at(1.3, s * 0.42 + j * snap * 0.4); ctx.fillStyle = '#5a3828'; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.lineTo(cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.1); ctx.fill(); } } // two heavy claws
-  drawRockChunk(e.x, e.y, r * 0.88, e.id * 31 + 7, '#a0704a', '#4a2a18', true); // the mountain on its back
-  const R = solRng(e.id * 13 + 5); for (let i = 0; i < 7; i++) { const q = R() * 6.283, d = R() * r * 0.45, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, h = r * (0.25 + R() * 0.3); ctx.fillStyle = i % 2 ? '#8a5a3a' : '#6a4028'; ctx.beginPath(); ctx.moveTo(x - h * 0.3, y); ctx.lineTo(x - h * 0.15, y - h); ctx.lineTo(x + h * 0.3, y); ctx.closePath(); ctx.fill(); }
-  for (const s of [-1, 1]) { const [ex, ey] = at(0.78, s * 0.16); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, r * 0.05), 0, 7); ctx.fill(); }
+function spireFaces(x, y, R, seed, peakX, peakY, k) { // a faceted mountain seen from above: sharp ridges run from an off-centre peak, each face lit or shaded by the sun in the upper left
+  const Rn = solRng(seed), n = 14, pts = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + (Rn() - 0.5) * 0.25, rr = R * (i % 2 ? 0.72 + Rn() * 0.12 : 0.95 + Rn() * 0.12); pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr, a]); }
+  ctx.fillStyle = 'rgba(25,10,4,.4)'; ctx.beginPath(); pts.forEach(([px, py], i) => { const sx = px + R * 0.14, sy = py + R * 0.18; i ? ctx.lineTo(sx, sy) : ctx.moveTo(sx, sy); }); ctx.closePath(); ctx.fill();
+  for (let i = 0; i < n; i++) { const [ax, ay, aa] = pts[i], [bx, by, ba] = pts[(i + 1) % n], lit = Math.cos((aa + ba) / 2 + 2.36), dust = k.dust || 0;
+    ctx.fillStyle = `rgb(${k.r + 46 * lit | 0},${k.g + 28 * lit | 0},${k.b + 18 * lit | 0})`; ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(ax, ay); ctx.lineTo(bx, by); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = `rgba(${lit > 0 ? '240,190,140' : '30,14,8'},${0.3 + 0.2 * Math.abs(lit)})`; ctx.lineWidth = Math.max(1, R * 0.018); ctx.beginPath(); ctx.moveTo(peakX, peakY); ctx.lineTo(ax, ay); ctx.stroke();
+    for (let q = 1; q < 4; q++) { const u = q / 4 + (Rn() - 0.5) * 0.06; ctx.strokeStyle = 'rgba(40,18,8,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(peakX + (ax - peakX) * u, peakY + (ay - peakY) * u); ctx.lineTo(peakX + (bx - peakX) * u, peakY + (by - peakY) * u); ctx.stroke(); } } // rock strata
+  for (let i = 0; i < 10; i++) { const a = Rn() * 6.283, d = R * (0.75 + Rn() * 0.3), q = R * (0.025 + Rn() * 0.03); ctx.fillStyle = `rgb(${k.r + 20 | 0},${k.g + 10 | 0},${k.b + 6 | 0})`; ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, q, 0, 7); ctx.fill(); } // scree at the foot
+  ctx.fillStyle = 'rgba(240,210,170,.75)'; ctx.beginPath(); ctx.arc(peakX, peakY, R * 0.06, 0, 7); ctx.fill(); // the sun-bleached peak
 }
+function drawSpireWalker(e, L) {
+  const r = e.r, a = e.ang, t = (G.t + e.id) * 4, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 30), ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
+  ctx.fillStyle = 'rgba(30,15,6,.3)'; ctx.beginPath(); ctx.ellipse(e.x + r * 0.2, e.y + r * 0.28, r * 1.5, r * 1.25, a, 0, 7); ctx.fill();
+  const spike = (x0, y0, x1, y1, w0, w1) => { const dx = x1 - x0, dy = y1 - y0, dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl, lit = nx * -0.7 + ny * -0.7;
+    ctx.fillStyle = '#5e3e2a'; ctx.beginPath(); ctx.moveTo(x0 + nx * w0, y0 + ny * w0); ctx.lineTo(x1 + nx * w1, y1 + ny * w1); ctx.lineTo(x1 - nx * w1, y1 - ny * w1); ctx.lineTo(x0 - nx * w0, y0 - ny * w0); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = lit > 0 ? 'rgba(210,160,115,.4)' : 'rgba(20,10,5,.3)'; ctx.beginPath(); ctx.moveTo(x0 + nx * w0, y0 + ny * w0); ctx.lineTo(x1 + nx * w1, y1 + ny * w1); ctx.lineTo(x1, y1); ctx.lineTo(x0, y0); ctx.closePath(); ctx.fill();
+    for (let q = 1; q < 4; q++) { const u = q / 4, w = w0 + (w1 - w0) * u; ctx.strokeStyle = 'rgba(35,18,10,.45)'; ctx.lineWidth = Math.max(1, r * 0.012); ctx.beginPath(); ctx.moveTo(x0 + dx * u + nx * w, y0 + dy * u + ny * w); ctx.lineTo(x0 + dx * u - nx * w, y0 + dy * u - ny * w); ctx.stroke(); } }; // ringed, earthy segments
+  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) { const ph = t + i * 2.1 + (s > 0 ? Math.PI : 0), step = Math.sin(ph) * 0.16 * mv, lift = Math.max(0, Math.cos(ph)) * mv,
+      [x0, y0] = at(0.32 - i * 0.34, s * 0.5), [x1, y1] = at(0.42 - i * 0.4 + step, s * (1.05 + 0.08 * lift)), [x2, y2] = at(0.3 - i * 0.5 + step * 1.6, s * (1.75 + 0.1 * lift));
+    spike(x0, y0, x1, y1, r * 0.13, r * 0.1); spike(x1, y1, x2, y2, r * 0.1, r * 0.005); ctx.fillStyle = '#4a2e1e'; ctx.beginPath(); ctx.arc(x1, y1, r * 0.1, 0, 7); ctx.fill(); } // six spire legs, each ending in a sharp point
+  const open = e.cast ? 0.05 : 0.3 + 0.05 * Math.sin(G.t * 2 + e.id);
+  for (const s of [-1, 1]) { const [bx, by] = at(0.72, s * 0.5), [cx, cy] = at(1.12, s * 0.48);
+    spike(bx, by, cx, cy, r * 0.12, r * 0.11); const ang = a + s * 0.15; ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+    ctx.fillStyle = '#8a5a3c'; ctx.beginPath(); ctx.ellipse(r * 0.12, 0, r * 0.34, r * 0.22, 0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(30,15,8,.55)'; ctx.lineWidth = Math.max(1, r * 0.015); ctx.stroke();
+    ctx.fillStyle = 'rgba(220,170,120,.3)'; ctx.beginPath(); ctx.ellipse(r * 0.08, -r * 0.07, r * 0.18, r * 0.07, 0, 0, 7); ctx.fill();
+    for (const [sgn, o2] of [[1, 0], [-1, open]]) { ctx.fillStyle = '#7a4a2e'; ctx.beginPath(); ctx.moveTo(r * 0.36, sgn * r * 0.02); ctx.quadraticCurveTo(r * 0.7, sgn * r * (0.18 + o2 * 0.5), r * 0.9, sgn * r * (0.01 + o2 * 0.55)); ctx.quadraticCurveTo(r * 0.6, sgn * r * (0.1 + o2 * 0.3), r * 0.4, sgn * r * 0.17); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(25,10,4,.65)'; ctx.lineWidth = Math.max(1, r * 0.015); ctx.stroke(); ctx.fillStyle = '#e8d8b8'; ctx.beginPath(); ctx.arc(r * 0.88, sgn * r * (0.01 + o2 * 0.55), r * 0.022, 0, 7); ctx.fill(); } // pincer fingers
+    for (let q = 0; q < 4; q++) { ctx.fillStyle = '#3a2216'; ctx.beginPath(); ctx.arc(r * (0.0 + q * 0.08), -r * 0.12 + (q % 2) * r * 0.05, r * 0.025, 0, 7); ctx.fill(); } // bumps on the claw
+    ctx.restore(); }
+  for (const s of [-1, 1]) { const [sx, sy] = at(0.82, s * 0.18), [ex, ey] = at(1.0, s * 0.22); ctx.strokeStyle = '#4a2e1e'; ctx.lineWidth = Math.max(2, r * 0.04); ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, r * 0.05), 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex - r * 0.015, ey - r * 0.015, Math.max(1, r * 0.015), 0, 7); ctx.fill(); } // eyes on stalks
+  ctx.fillStyle = '#4a2c1c'; ctx.beginPath(); ctx.ellipse(e.x, e.y, r * 0.95, r * 0.82, a, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(25,10,4,.6)'; ctx.lineWidth = Math.max(1, r * 0.03); ctx.stroke(); // the carapace rim under the mountain
+  const [px, py] = at(-0.08, -0.1); spireFaces(e.x, e.y, r * 0.88, e.id * 31 + 7, px - r * 0.06, py - r * 0.08, { r: 128, g: 82, b: 56 }); // the mountain on its back
+}
+function drawSpireMimic(e) { const r = e.r, R = solRng(e.id * 17); spireFaces(e.x, e.y, r * 1.2, e.id * 31 + 7, e.x - r * 0.12, e.y - r * 0.16, { r: 120, g: 70, b: 46 }); for (let i = 0; i < 6; i++) { const a = R() * 6.283, d = r * (1.05 + R() * 0.25), [x, y] = [e.x + Math.cos(a) * d, e.y + Math.sin(a) * d], h = r * (0.18 + R() * 0.15); ctx.fillStyle = i % 2 ? '#7a4a30' : '#5a3420'; ctx.beginPath(); ctx.moveTo(x - h * 0.3, y + h * 0.2); ctx.lineTo(x, y - h * 0.6); ctx.lineTo(x + h * 0.3, y + h * 0.2); ctx.closePath(); ctx.fill(); } } // the tips of its legs poke out like spikes
+// ---- Sand Wyvern: webbed wings that spread and beat in flight and fold along the body on the ground, and a small fire blast
+function drawWyvernWings(e, r, a, at) {
+  const L = e.def.look, fly = (e.alt || 0) > 0.3, beat = fly ? Math.sin(G.t * 7 + e.id) : 0, spread = fly ? 2.1 + 0.45 * beat : 0.75;
+  for (const s of [-1, 1]) { const [sx, sy] = at(0.25, s * 0.3), base = a + s * 1.57, fing = [[-0.5, 1.0], [-0.95, 1.25], [-1.35, 0.95]].map(([da, len]) => { const q = base + s * da * (fly ? 0.55 : 0.25) - s * (fly ? 0 : 1.1), d = r * len * spread; return [sx + Math.cos(q) * d, sy + Math.sin(q) * d]; }), [tx, ty] = at(-0.5, s * 0.15);
+    ctx.fillStyle = `hsla(${L.hue2 ?? L.hue},${L.sat}%,${L.lig - 12}%,.82)`; ctx.beginPath(); ctx.moveTo(sx, sy); for (let i = 0; i < 3; i++) { const [fx, fy] = fing[i], [nx, ny] = i < 2 ? fing[i + 1] : [tx, ty]; ctx.lineTo(fx, fy); ctx.quadraticCurveTo((fx + nx) / 2 + (sx - (fx + nx) / 2) * 0.25, (fy + ny) / 2 + (sy - (fy + ny) / 2) * 0.25, nx, ny); } ctx.closePath(); ctx.fill(); // the web between the finger bones
+    ctx.fillStyle = 'rgba(255,220,170,.12)'; ctx.fill(); ctx.strokeStyle = `hsl(${L.hue},${L.sat}%,${L.lig - 26}%)`; ctx.lineWidth = Math.max(1.5, r * 0.06); ctx.lineCap = 'round'; for (const [fx, fy] of fing) { ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(fx, fy); ctx.stroke(); } // finger bones
+    ctx.fillStyle = '#efe0c0'; const [cx, cy] = fing[0]; ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, r * 0.05), 0, 7); ctx.fill(); } // the claw on each wing
+}
+function fireBlast(e) { const fx = Math.cos(e.ang), fy = Math.sin(e.ang), range = 150 + e.r * 1.5;
+  for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug) continue; const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy) || 1; if (d < range + o.r && (dx * fx + dy * fy) / d > 0.78) { hurt(o, e.dmg * 1.15, e); o.fx.burn = Math.max(o.fx.burn || 0, 2.5); } }
+  for (let i = 0; i < 34; i++) { const q = e.ang + (Math.random() - 0.5) * 0.6, sp = 260 + Math.random() * 260; G.parts.push({ x: e.x + fx * e.r, y: e.y + fy * e.r, vx: Math.cos(q) * sp, vy: Math.sin(q) * sp, life: range / sp, c: Math.random() < 0.5 ? '#ff7a1e' : Math.random() < 0.5 ? '#ffd040' : '#ff3a10', s: 4 + Math.random() * 7 }); }
+  if (e === G.player) floatText(e.x, e.y - e.r, 'FIRE BLAST!', '#ff9a4a'); }
 // ---- the Archelidite's body: a huge domed turtle with vents in its shell
 function drawArchelidite(e, L) {
   const r = e.r, a = e.ang, t = G.t * 3 + e.id, mv = Math.min(1, Math.hypot(e.vx, e.vy) / 20), ca = Math.cos(a), sa = Math.sin(a), at = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s], vac = e.vacT > 0;
@@ -4702,7 +4806,6 @@ function drawArchelidite(e, L) {
   for (const s of [-1, 1]) { ctx.fillStyle = '#3a2618'; ctx.beginPath(); ctx.ellipse(-r * 0.62, s * r * 0.3, r * 0.08, r * 0.05, 0, 0, 7); ctx.fill(); } // vents the sand blows out of
   ctx.restore();
 }
-function drawSpireMimic(e) { const r = e.r; drawRockChunk(e.x, e.y, r * 1.15, e.id * 31 + 7, '#9a5a3a', '#3a1a10', true); const R = solRng(e.id * 13 + 5); for (let i = 0; i < 9; i++) { const q = R() * 6.283, d = R() * r * 0.7, x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d, h = r * (0.3 + R() * 0.4); ctx.fillStyle = i % 2 ? '#9a6040' : '#6a3a24'; ctx.beginPath(); ctx.moveTo(x - h * 0.28, y); ctx.lineTo(x, y - h); ctx.lineTo(x + h * 0.28, y); ctx.closePath(); ctx.fill(); } }
 // =====================================================================
 //  DUSKREAPERS, NIGHT JACKALS, BLOODTONGUES AND DRIFTING DUST CLOUDS
 // =====================================================================
@@ -8734,6 +8837,12 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '1.3', date: '2026-11-14', title: 'Sand Wyverns and a better-looking Solkar', items: [
+    'New creature: the Sand Wyvern, an epic, medium-sized subclass of dragon with tough scales and webbed wings that fly a long way. It lives by the lava rivers below the Ring and uses Flight and Fire Blast',
+    'The Spire Walker has been redrawn: a faceted mountain on its back, ringed spire legs, real crab pincers and eyes on stalks',
+    'Every biome has new ground detail: wind streaks and dry grass in the Sand Pit, hairline cracks and scrub in the Outskirts, ash, obsidian and glowing cracks on the Ring, moss, crystal chips and flowers in the Heart, glass glints in the Shard Forest, grass under the Rebirth Trees and oily tar fields',
+    'Mountains stay crisp up close, with rock cracks and loose stones; Rebirth Trees have layered, sunlit crowns; tar pits have sticky rims and bubbles',
+  ] },
   { v: '1.2', date: '2026-11-15', title: 'Turtles, golems and walking mountains', items: [
     'New creatures: the Archelidite (a huge turtle that vacuums up Duskreapers and blows sand clouds out of its shell), the Bouldron (a sleepy rock golem that throws rocks) and the Spire Walker (a ginormous crab with a mountain on its back that hides as a spire)',
     'Dust clouds now come big and small, and only some of them drift',
