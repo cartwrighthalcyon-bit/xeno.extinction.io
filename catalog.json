@@ -144,6 +144,11 @@
    "id": "sandtitan",
    "name": "Sandstorm Titan",
    "cents": 999
+  },
+  {
+   "id": "solvaris",
+   "name": "Solvaris, the God of Light",
+   "cents": 1299
   }
  ],
  "codes": {
