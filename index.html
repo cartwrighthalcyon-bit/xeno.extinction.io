@@ -1384,6 +1384,8 @@ Object.assign(AB, {
   wallscurry:  Object.assign({}, AB.scurry, { name: 'Wall Scurry', as: 'scurry' }),
   run:         Object.assign({}, AB.sprint, { name: 'Run', as: 'sprint', desc: 'Runs flat out on its legs: almost double speed for 3s.' }),
   gulp:        Object.assign({}, AB.shield, { name: 'Gulp', as: 'shield', cd: 8, desc: 'Gulps a Tiny or Small creature in front of it whole; its hot body digests it fast.' }),
+  rollout:     Object.assign({}, AB.shield, { name: 'Rollout', as: 'shield', cd: 10, desc: 'Curls up into a rolling boulder and rolls away from danger: much faster, and blows do less than half the damage.' }),
+  stinkbomb:   Object.assign({}, AB.shield, { name: 'Stink Bomb', as: 'shield', cd: 12, desc: 'Lets off a terrible stink all around it that stuns and slows every creature nearby.' }),
   fireblast:   Object.assign({}, AB.shield, { name: 'Fire Blast', as: 'shield', cd: 5, desc: 'A small blast of fire from its mouth that scorches and burns whatever is in front of it.' }),
   soar:        Object.assign({}, AB.dash, { name: 'Flight', as: 'dash', cd: 6, desc: 'Beats its webbed wings and soars a long way through the air.' }),
   vacuum:      Object.assign({}, AB.shield, { name: 'Vacuum', as: 'shield', cd: 9, desc: 'Sucks in sand, small and light creatures in front of its mouth and gulps them down, then blows the sand out of its shell as a dust cloud.' }),
@@ -1412,7 +1414,7 @@ Object.assign(AB, {
   dive:        Object.assign({}, AB.burrow, { name: 'Dive', as: 'burrow', desc: 'Dives under the lava (or the sand): unseen and untouchable for 2s.' }),
   sparkspit:   Object.assign({}, AB.acid, { name: 'Spark Spit', as: 'acid', desc: 'Spits a short burst of sparks. Several sparks spitting together look like one big predator and scare hunters off.' }),
 });
-Object.assign(DIETS, { blood: { name: 'Blood-drinker', eats: [] }, scavomni: { name: 'Scavenger (meat & plants)', eats: ['meat', 'plant'] }, carrion: { name: 'Carrion-eater', eats: ['meat'] }, lavaeater: { name: 'Lava pebbles & meat', eats: ['rock', 'meat'] }, insectivore: { name: 'Insect-eater', eats: ['meat'] }, herbinsect: { name: 'Herbivore & insect-eater', eats: ['plant', 'meat'] }, bonescav: { name: 'Scavenger (bones & carrion)', eats: ['meat'] }, lithovore: { name: 'Rock-eater', eats: ['rock'] }, shardeater: { name: 'Shards, rocks & meat', eats: ['rock', 'meat'] } });
+Object.assign(DIETS, { blood: { name: 'Blood-drinker', eats: [] }, scavomni: { name: 'Scavenger (meat & plants)', eats: ['meat', 'plant'] }, carrion: { name: 'Carrion-eater', eats: ['meat'] }, lavaeater: { name: 'Lava pebbles & meat', eats: ['rock', 'meat'] }, insectivore: { name: 'Insect-eater', eats: ['meat'] }, herbinsect: { name: 'Herbivore & insect-eater', eats: ['plant', 'meat'] }, bonescav: { name: 'Scavenger (bones & carrion)', eats: ['meat'] }, lithovore: { name: 'Rock-eater', eats: ['rock'] }, bugplant: { name: 'Bugs & plants', eats: ['meat', 'plant'] }, shardeater: { name: 'Shards, rocks & meat', eats: ['rock', 'meat'] } });
 const CUSTOM_CREATURES = {
   duneskink: { name: 'Dune Gecko', size: 13, ability: 'echoloc', body: ['wallscurry', 'Wall Scurry', 'its sticky toes', 2], diet: 'insectivore', behavior: 'grazer', home: 'Rock walls and dunes (climbs walls)',
     lore: 'A small dune-adapted gecko that runs up rock walls. Its ears pop out when it echolocates, like all its dune relatives, and rock scales cover it from head to tail.',
@@ -1601,6 +1603,9 @@ function applyCreatureMods() {
 //  [id, name, rarity, size, skill, body skill, diet, behaviour, built-in adaptations, home, underground?, look, story]
 // =====================================================================
 const DESERT_ROSTER = [
+  ['tumblestone', 'Tumblestone', 'rare', 28, 'rollout', ['stinkbomb', 'Stink Bomb', 'its gut', 2], 'bugplant', 'skittish', ['armor'], 'The scrublands and rocky valleys of the Outskirts', false,
+    { sp: 'ninebandedarmadillo', hue: 22, sat: 18, lig: 62, hue2: 20 },
+    'A rare, earthy rock monster that walks on four legs and looks like an armadillo. It eats bugs and plants. It transforms as it grows: the soft, pinkish baby turns into a sandy, pebble-studded juvenile, then a rocky adult covered in stone plates, and finally a mossy elder like a walking boulder with a crystal on its back. Its rock skin makes it immune to shard rain. When danger comes it curls up into a rolling boulder and rolls away, and it can let off a stink bomb that stuns everything around it.'],
   ['sandwyvern', 'Sand Wyvern', 'epic', 30, 'fireblast', ['soar', 'Flight', 'its webbed wings', 1], 'carnivore', 'predator', [], 'The lava rivers of the Devil\'s Halo, below the Ring', false,
     { sp: 'westerndragon', hue: 30, sat: 42, lig: 50, hue2: 16, wyvern: true },
     'A giant subclass of dragon, only medium in size, that lives near the Ring and its rivers of lava. It drinks water and eats meat. Tough scales cover its body and its webbed wings carry it a long way through the hot air without tiring. It takes to the sky in a powerful Flight and scorches prey with a small blast of fire.'],
@@ -1714,11 +1719,13 @@ const DESERT_EXTRA = {
   magmaw: { env: 'halo', growAdapts: { 3: 'armor' }, tempMax: 120, tempMin: 30, lavaDweller: true, crystalWeak: true, bigLungs: true, lavaSwimmer: true, landSlow: true, favPrey: 'spark', glow: 'rgba(255,110,30,A)', deco: 'magmaw', hpK: 1.3, mv: { climb: false, swim: true, fly: false } },
   skullceble: { env: 'tar', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, smell: true, shellUser: true, skullShell: true, mimic: 'skull', hp: 62, mv: { climb: false, swim: false, fly: false },
     stages: { 1: { look: { crab: true, hue: 30, sat: 8, lig: 86, hue2: 30 } }, 2: { look: { crab: true, hue: 26, sat: 22, lig: 26, hue2: 26 } } } },
+  tumblestone: { env: 'out', growAdapts: { 3: 'heat' }, tempMax: 54, tempMin: 2, hardShell: 0.8, deco: 'tumblestone', mv: { climb: false, swim: false, fly: false },
+    stages: { 1: { look: { sp: 'ninebandedarmadillo', hue: 14, sat: 22, lig: 68, hue2: 12 } }, 2: { look: { sp: 'ninebandedarmadillo', hue: 30, sat: 28, lig: 54, hue2: 26 } }, 3: { look: { sp: 'ninebandedarmadillo', hue: 28, sat: 18, lig: 46, hue2: 24, rocky: true } }, 4: { look: { sp: 'ninebandedarmadillo', hue: 26, sat: 12, lig: 40, hue2: 90, rocky: true, dull: true } } } },
   sandwyvern: { env: 'halo', growAdapts: { 3: 'heat' }, tempMax: 64, tempMin: 8, scaleArmor: true, longFlight: true, mv: { climb: true, swim: false, fly: true } },
   archelidite: { env: 'pit', growAdapts: { 3: 'water' }, tempMax: 66, tempMin: 6, ult: 'sanderupt', favPrey: 'duskreaper', bigLungs: true, slowMeta: true, hardShell: 0.7, mimic: 'rock', hpK: 1.4, spdK: 0.6, mv: { climb: false, swim: false, fly: false } },
   bouldron: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 58, tempMin: 2, sleepy: true, hardShell: 0.75, deco: 'bouldron', hpK: 1.5, spdK: 0.7, mv: { climb: true, swim: false, fly: false } },
   spirewalker: { env: 'ring', growAdapts: { 3: 'heat' }, tempMax: 60, tempMin: 2, ringWall: true, ult: 'rocktoss', slowMeta: true, hardShell: 0.5, hpK: 2.4, spdK: 0.5, mv: { climb: false, swim: false, fly: false } },
-  duskreaper: { env: 'pit', growAdapts: { 2: 'heat', 4: 'night' }, tempMax: 58, tempMin: 6, featherweight: true, translucent: true, hpK: 0.6, spdK: 0.75, mv: { climb: false, swim: false, fly: true } },
+  duskreaper: { env: 'pit', floater: true, growAdapts: { 2: 'heat', 4: 'night' }, tempMax: 58, tempMin: 6, featherweight: true, translucent: true, hpK: 0.6, spdK: 0.75, mv: { climb: false, swim: false, fly: true } },
   nightjackal: { env: 'out', growAdapts: { 2: 'night', 3: 'ears' }, tempMax: 46, tempMin: 2, smell: true, nocturnal: true, packSize: 4 },
   bloodtongue: { env: 'out', growAdapts: { 2: 'armor', 3: 'night' }, tempMax: 52, tempMin: 6, ult: 'defcurl', bloodDrinker: true, sharpClaws: true, scaleArmor: true, curlDrain: true, deco: 'bloodtongue' },
   teraspix: { env: 'rebirth', growAdapts: { 2: 'night', 3: 'ears' }, tempMax: 40, tempMin: 4, oasisGuard: true, longFlight: true, openWingsClimb: true, deco: 'teraspix', mv: { climb: true, swim: false, fly: true } },
@@ -1728,12 +1735,12 @@ const DESERT_EXTRA = {
   gurgleguru: { env: 'forest', growAdapts: { 2: 'water', 3: 'armor', 4: 'ears' }, tempMax: 52, tempMin: 8, mimic: 'rock', qsSwim: true, hopper: true, spdK: 0.8, mv: { climb: false, swim: true, fly: false },
     stages: { 1: { look: { tadpole: true, hue: 0, sat: 0, lig: 52 } }, 2: { look: { sp: 'americanbullfrog', hue: 30, sat: 14, lig: 44, rocky: true } } } },
   skitter: { env: 'ring', growAdapts: { 2: 'night', 3: 'heat' }, tempMax: 50, tempMin: 4, mimic: 'branch', mv: { climb: true, swim: false, fly: false } },
-  krongero: { env: 'out', growAdapts: { 2: 'armor', 3: 'heat', 4: 'spines' }, tempMax: 56, tempMin: 6, facePlate: true, deco: 'krongero', favFood: 'cactus', hpK: 1.6, spdK: 0.7 },
+  krongero: { mv: { climb: false, swim: false, fly: false }, env: 'out', growAdapts: { 2: 'armor', 3: 'heat', 4: 'spines' }, tempMax: 56, tempMin: 6, facePlate: true, deco: 'krongero', favFood: 'cactus', hpK: 1.6, spdK: 0.7 },
   spark: { env: 'halo', growAdapts: { 2: 'night', 4: 'armor' }, tempMax: 95, tempMin: 30, lavaDweller: true, crystalWeak: true, glow: 'rgba(255,170,40,A)', hp: 64, mv: { climb: false, swim: true, fly: false },
     stages: { 1: { look: { sp: 'greatwhiteshark', hue: 52, sat: 100, lig: 60, hue2: 48 } }, 2: { look: { sp: 'greatwhiteshark', hue: 36, sat: 100, lig: 55, hue2: 28 } } } },
 }; // environment, body temperature limits (°C), traits and life stages // environment, body temperature limits (°C) and traits
 const STARTER_IDS = ['sandskink', 'ceble', 'sandfly', 'spark'];
-const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
+const DESERT_ACTIVE = new Set([...STARTER_IDS, 'sailrunner', 'gurgleguru', 'skitter', 'krongero', 'teraspix', 'sailhunter', 'nightcrawler', 'duskreaper', 'nightjackal', 'bloodtongue', 'magmaw', 'skullceble', 'archelidite', 'bouldron', 'spirewalker', 'sandwyvern', 'tumblestone']); // the creatures you have designed so far // every other desert design is removed: owners get their DNA back
 const DEFAULT_ID = STARTER_IDS[0];
 function applyDesign(d, m) { // give a creature a hand-made look (used by the desert roster)
   const L = d.look, k = m.look; delete L.mut; delete L.sig; delete L.an; L.rainbow = false;
@@ -1857,8 +1864,8 @@ const AB_COL = { mutagen: '#9dff3a', splice: '#9dff3a', regrow: '#9dff3a', blood
 Object.assign(CAST_KIND, { hide: 'vanish', mothercall: 'roar', zigzag: 'dash', sprint: 'dash', pounce: 'dash', stalk: 'vanish', maul: 'chomp', venombite: 'chomp', constrict: 'spin', deathroll: 'spin', snap: 'chomp', kick: 'slam', talondive: 'dash', swoop: 'vanish', howl: 'roar', sting: 'lash', curl: 'glow', stampede: 'dash', chestbeat: 'roar', trumpet: 'roar', spray: 'breath', ink: 'vanish', shock: 'spin', camo: 'vanish', tailshed: 'vanish', toxin: 'glow', breach: 'dash', leap: 'dash', spit: 'breath', dig: 'vanish' });
 Object.assign(AB_COL, { hide: '#9aae6a', mothercall: '#ffe7a8', zigzag: '#ffffff', sprint: '#fff2c8', pounce: '#ffd27a', stalk: '#5a6a3a', maul: '#ff5a4a', venombite: '#b6ff4a', constrict: '#c8a85a', deathroll: '#5ab0e0', snap: '#ff4a5a', kick: '#e8d6b0', talondive: '#ffe08a', swoop: '#d8d0ff', howl: '#cfd8ff', sting: '#e8ff7a', curl: '#c8b090', stampede: '#d8b07a', chestbeat: '#ffb05a', trumpet: '#ffd77a', spray: '#c8d86a', ink: '#3a2a4a', shock: '#9fe3ff', camo: '#7ab05a', tailshed: '#c8b88a', toxin: '#b6ff4a', breach: '#9fe3ff', leap: '#e8d6b0', spit: '#e8e8c8', dig: '#9a7a5a' });
 // the new creature skills borrow their colour and cast style from the skill they're built on
-Object.assign(AB_COL, { fireblast: '#ff7a2a', soar: '#e0c890', vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
-Object.assign(CAST_KIND, { fireblast: 'breath', soar: CAST_KIND.dash, vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
+Object.assign(AB_COL, { rollout: '#a08a6a', stinkbomb: '#a8d040', fireblast: '#ff7a2a', soar: '#e0c890', vacuum: '#e0c890', sanderupt: '#e0c890', boulderslam: AB_COL.tremor, rockthrow: '#9a8a72', clawslam: AB_COL.tremor, snatch: '#c87a4a', rocktoss: '#9a6a4a', gulp: '#ff7a30', abduct: '#e8d8b8', float: '#e8d8b8', bloodtongue: '#a01828', clawswipe: AB_COL.maul, defcurl: AB_COL.curl, acidspit: AB_COL.spit, quilllaunch: '#d8c8a0', websnare: '#ddd', grapple: '#aaa', ramcharge: AB_COL.charge, sprintboost: AB_COL.sprint, sandscreen: AB_COL.sandveil, tonguegrab: AB_COL.tonguesnatch, manthra: '#d8b070', bastion: AB_COL.shield, flyup: AB_COL.dash, dive: AB_COL.burrow, sparkspit: '#ffb030', run: AB_COL.sprint, echoloc: AB_COL.echo, vanish: AB_COL.shadow, poisonspray: '#b6ff4a', tonguesnatch: '#ff7a9a', clawsnap: '#ff7a4a', shellhide: '#e8d2a0', wallscurry: AB_COL.scurry || '#fff' });
+Object.assign(CAST_KIND, { rollout: CAST_KIND.dash, stinkbomb: 'roar', fireblast: 'breath', soar: CAST_KIND.dash, vacuum: 'roar', sanderupt: CAST_KIND.sandveil, boulderslam: CAST_KIND.tremor, rockthrow: CAST_KIND.charge, clawslam: CAST_KIND.tremor, snatch: 'chomp', rocktoss: CAST_KIND.charge, gulp: CAST_KIND.shield, abduct: CAST_KIND.shield, float: CAST_KIND.shield, bloodtongue: CAST_KIND.tonguesnatch, clawswipe: CAST_KIND.maul, defcurl: CAST_KIND.curl, acidspit: CAST_KIND.spit, quilllaunch: CAST_KIND.quills, websnare: CAST_KIND.web, grapple: CAST_KIND.web, ramcharge: CAST_KIND.charge, sprintboost: CAST_KIND.sprint, sandscreen: CAST_KIND.sandveil, tonguegrab: CAST_KIND.tonguesnatch, manthra: CAST_KIND.shield, bastion: CAST_KIND.shield, flyup: CAST_KIND.dash, dive: CAST_KIND.burrow, sparkspit: CAST_KIND.acid, run: CAST_KIND.sprint, echoloc: CAST_KIND.echo, vanish: CAST_KIND.shadow, poisonspray: CAST_KIND.acid, tonguesnatch: CAST_KIND.vinewhip, clawsnap: 'chomp', shellhide: CAST_KIND.curl, wallscurry: CAST_KIND.scurry });
 function hexA(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${clamp(a, 0, 1)})`; }
 function drawFormInner(c, form, L, r, t) { // inside body clip
   if (form === 'eclipse') { c.fillStyle = 'rgba(12,0,24,.72)'; c.fillRect(-r * 2.5, -r * 2, r * 5, r * 4); }
@@ -3694,7 +3701,7 @@ function updateNeeds(e, dt) {
   if (e.food == null) { const [h0, l0] = tempLimits(e); e.food = 80; e.water = 80; e.temp = clamp(30, l0 + 4, h0 - 4); e.stageT = 0; }
   e.stageT += dt;
   // temperature
-  e.onLava = false; if (G.lava.length && !moves(stageDef(e)).fly && !e.ug) for (const lv of sgNear(G.lava, G.lgrid, e.x, e.y)) if ((e.x - lv.x) ** 2 + (e.y - lv.y) ** 2 < lv.r * lv.r) { e.onLava = true; break; }
+  e.onLava = false; if (G.lava.length && !movesE(e).fly && !e.ug) for (const lv of sgNear(G.lava, G.lgrid, e.x, e.y)) if ((e.x - lv.x) ** 2 + (e.y - lv.y) ** 2 < lv.r * lv.r) { e.onLava = true; break; }
   const air = airTemp(e), k = clamp(0.06 * 16 / (e.r + 6), 0.015, 0.12) * (e.def.heatK || 1); e.temp += (air - e.temp) * Math.min(1, k * dt * (e.onLava ? 4 : 1)); e.airT = air;
   const [hi, lo] = tempLimits(e); e.tHi = hi; e.tLo = lo;
   if (e.temp > hi) { e.hp -= e.maxhp * 0.012 * Math.min(3, 1 + (e.temp - hi) / 4) * dt; e.overheat = 1; if (mine && Math.random() < dt * 0.6) floatText(e.x, e.y - e.r, 'overheating!', '#ff7a3d'); } else e.overheat = 0;
@@ -3761,6 +3768,7 @@ function startMatch(cfg) {
   else if (planetId === 'dune' && !cfg.net) { G.sol = solGeo(); G.nextDis = Infinity; regionExtras(planetId, wr); buildSolkar(wr); }
   else { regionExtras(planetId, wr); buildTerrain(planetId, wr); }
   if (!OPEN && !cfg.net) buildUnder(wr);
+  if (G.sol) { buildCaveGlow(wr); buildDecoys(wr); G.nests = []; G.stinks = []; } else { G.glow = null; G.decoys = null; G.nests = null; G.stinks = null; }
   for (let i = 0; i < Math.round(420 * CNTC * (OPEN ? 0.45 : 0.8)); i++) spawnFood(wr);
   if (G.under) for (let i = 0; i < Math.round(32 * CNTC); i++) spawnUnderFood(wr);
   for (let i = 0; i < Math.round((cfg.mode === 'tutorial' ? 7 : 4) * CNTC); i++) { let fx, fy; do { fx = 200 + wr() * (WORLD - 400); fy = 200 + wr() * (WORLD - 400); } while (inObstacle(fx, fy, 40)); G.fossils.push({ x: fx, y: fy, hp: cfg.mode === 'tutorial' ? 3 : 6, r: 26 }); }
@@ -3922,7 +3930,7 @@ function tfAt(arr, x, y) { const T = G.sol.tf, gx = clamp(x / T.cell - 0.5, 0, T
 let GC_NEAR = null; // the special grounds that touch the chunk being painted, so each pixel only checks those
 function groundColor(x, y, out) {
   const g = G.sol, n2 = TN.n2, fbm = TN.fbm, d = Math.hypot(x - g.c, y - g.c);
-  const heartW = SS(g.heart * 1.12, g.heart * 0.8, d), ringW = SS(g.ringIn - 300, g.ringIn + 80, d) * SS(g.ringOut + 320, g.ringOut - 40, d), outW = SS(g.ringOut - 40, g.ringOut + 380, d) * (1 - ringW * 0), pitW = Math.max(0, 1 - heartW - ringW - outW);
+  const wob = (TN.fbm(x * 0.0009 + 3, y * 0.0009 - 5, 3) - 0.5) * 900, dw = d + wob, heartW = SS(g.heart * 1.3, g.heart * 0.75, d + wob * 0.3), ringW = SS(g.ringIn - 650, g.ringIn + 220, dw) * SS(g.ringOut + 650, g.ringOut - 150, dw), outW = SS(g.ringOut - 150, g.ringOut + 750, dw), pitW = Math.max(0, 1 - heartW - ringW - outW); // wide, wavy blends between the big regions
   // dunes: a long wavy height field, lit from the upper left
   const sx = x * 0.0016, sy = y * 0.0016, h = fbm(sx + 0.3 * n2(sy * 2, sx * 2), sy * 0.6, 3), h2 = fbm(sx + 0.006 + 0.3 * n2(sy * 2 + 0.012, sx * 2 + 0.012), sy * 0.6 + 0.004, 3);
   const dune = clamp((h - h2) * 55, -0.32, 0.32), m = fbm(x * 0.006, y * 0.006, 3), f = n2(x * 0.06, y * 0.06), grain = n2(x * 0.14, y * 0.14);
@@ -3935,7 +3943,7 @@ function groundColor(x, y, out) {
   const oS = 1 + dune * 0.4; hr *= oS; hg *= oS; hb *= oS;
   const outR = sr + (hr - sr) * hard, outG = sg + (hg - sg) * hard, outB = sb + (hb - sb) * hard;
   // the Ring: dark volcanic rock and ash
-  const ash = SS(0.45, 0.6, fbm(x * 0.004 - 7, y * 0.004 + 2, 3)), rk = 0.85 + 0.3 * fbm(x * 0.02, y * 0.02, 2) + (grain - 0.5) * 0.12;
+  const ash = SS(0.45, 0.6, fbm(x * 0.004 - 7, y * 0.004 + 2, 3)), rk = 0.85 + 0.3 * TN.fbmR(x * 0.011, y * 0.011, 3) + (grain - 0.5) * 0.12;
   const rR = (88 + (70 - 88) * ash) * rk, rG = (52 + (64 - 52) * ash) * rk, rB = (40 + (66 - 40) * ash) * rk;
   // the Heart: moss, dark wet soil and a crystal glow
   const moss = SS(0.35, 0.6, fbm(x * 0.01, y * 0.01, 3)), hrR = (70 + 22 * moss) * (0.88 + 0.24 * f), hrG = (62 + 44 * moss) * (0.88 + 0.24 * f), hrB = (46 + 12 * moss) * (0.88 + 0.24 * f);
@@ -4028,7 +4036,7 @@ function* reliefJob(o) {
   o.R = o.pts ? Math.max(...o.pts.map(p => p[1])) : o.sh ? Math.max(...o.sh) : o.r;
   const kind = o.k, big = o.R > 300, pad = 40, res = Math.min(kind === 'meteor' ? 0.7 : big ? 0.32 : o.R > 160 ? 0.45 : 0.55, 720 / (o.R * 2 + pad * 2)), S = Math.ceil((o.R * 2 + pad * 2) * res), H = new Float32Array(S * S), shape = reliefShape(o), sd = (o.seed || (o.x * 13 + o.y * 7)) % 997;
   for (let py = 0; py < S; py++) { for (let px = 0; px < S; px++) { const wx = (px + 0.5) / res - pad - o.R, wy = (py + 0.5) / res - pad - o.R, d = Math.hypot(wx, wy), a = Math.atan2(wy, wx), u = d / Math.max(1, shape(a) * o.R);
-      let h = 0; if (u < 1) { const f = 1 / Math.max(60, o.R * 0.35), nz = TN.fbmR(wx * f + sd, wy * f - sd, 4), rid = 1 - Math.abs(TN.fbmR(wx * f * 1.7 + sd, wy * f * 1.7, 4) * 2 - 1), fine = TN.n2(wx * Math.min(0.05, res * 0.25), wy * Math.min(0.05, res * 0.25));
+      let h = 0; if (u < 1) { const f = 1 / Math.max(60, o.R * 0.35), nz = TN.fbmR(wx * f + sd, wy * f - sd, 4), rid = 1 - Math.abs(TN.fbmR(wx * f * 1.7 + sd, wy * f * 1.7, 4) * 2 - 1), fine = TN.n2(wx * Math.min(0.05, res * 0.06), wy * Math.min(0.05, res * 0.06));
         if (kind === 'spire') h = Math.pow(1 - u, 1.15) * (0.55 + 0.45 * nz) + 0.35 * Math.pow(rid, 2.2) * (1 - u) + 0.03 * fine; // ridged mountain
         else if (kind === 'volcano') h = u < 0.28 ? 0.62 - (0.28 - u) * 1.2 : Math.pow((1 - u) / 0.72, 1.2) * 0.8 * (0.85 + 0.25 * nz) + 0.12 * rid * (1 - u);
         else if (kind === 'mesa') h = SS(1, 0.8, u) * (0.7 + 0.06 * nz) + 0.04 * rid * SS(1, 0.8, u);
@@ -4042,7 +4050,7 @@ function* reliefJob(o) {
       const hx = (H[i + 1] || 0) - (H[i - 1] || 0), hy = (H[i + S] || 0) - (H[i - S] || 0), nx = -hx * hk, ny = -hy * hk, nl = Math.hypot(nx, ny, 1), lam = clamp((-nx * 0.55 - ny * 0.55 + 0.7) / nl, 0, 1.3), slope = 1 - 1 / nl;
       // self shadow: march toward the light (upper left)
       let occ = 0; if (res > 0.2) for (let k = 2; k <= 20; k += 2) { const qx = px - k, qy = py - k; if (qx < 0 || qy < 0) break; occ = Math.max(occ, clamp((H[qy * S + qx] - h - k * 0.008 * (big ? 1.6 : 1)) * 9, 0, 1)); } const sh = 1 - 0.4 * occ;
-      const wx = px / res, wy = py / res, n = TN.n2(wx * Math.min(0.06, res * 0.35) + sd, wy * Math.min(0.06, res * 0.35)), strata = Math.sin(h * 46 + n * 4) * 0.05; let r, g, b;
+      const wx = px / res, wy = py / res, n = TN.n2(wx * Math.min(0.06, res * 0.08) + sd, wy * Math.min(0.06, res * 0.08)), strata = Math.sin(h * (res > 0.2 ? 46 : 12) + n * 4) * (res > 0.2 ? 0.05 : 0.03); let r, g, b;
       if (kind === 'spire') { const t = clamp(h, 0, 1); r = 110 + 70 * t - 40 * slope; g = 66 + 40 * t - 26 * slope; b = 46 + 30 * t - 18 * slope; if (slope < 0.25 && t < 0.35) { r += 30; g += 22; b += 14; } } // talus and scree at the foot
       else if (kind === 'volcano') { r = 62 + 40 * h - 20 * slope; g = 40 + 22 * h - 12 * slope; b = 36 + 16 * h; if (Math.hypot(px - S / 2, py - S / 2) / res < o.R * 0.27) { r = 34; g = 20; b = 16; } }
       else if (kind === 'mesa') { r = (o.red ? 152 : 178) + 34 * h; g = (o.red ? 72 : 110) + 22 * h; b = (o.red ? 48 : 68) + 16 * h; }
@@ -4110,10 +4118,10 @@ function buildSolkar(wr) {
   const blob = (r, n = 11, j = 0.22) => Array.from({ length: n }, () => r * (1 - j + wr() * j * 2));
   const clear = (x, y, r, pad = 60) => x > 150 && y > 150 && x < WORLD - 150 && y < WORLD - 150 && !O.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + pad) && !Z.some(z => Math.hypot(z.x - x, z.y - y) < z.r + r + pad * 0.5);
   const spotIn = (d0, d1, r, pad) => { for (let k = 0; k < 60; k++) { const a = wr() * 6.283, d = d0 + wr() * (d1 - d0), [x, y] = at(d, a); if (clear(x, y, r, pad)) return [x, y]; } return null; };
-  const cave = (x, y, R, deep) => G.caves.push({ pid: 'dune', x, y, R: R * 1.75 * Math.max(1, S * 0.3), ent: wr() * 6.283, sh: (ph => Array.from({ length: 22 }, (_, k) => 1 + 0.14 * Math.sin(k * 0.57 + ph) + 0.08 * Math.sin(k * 1.9 + ph * 2) + (wr() - 0.5) * 0.12))(wr() * 6), bumps: Array.from({ length: 7 }, () => [wr() * 6.283, wr() * 0.6, 0.18 + wr() * 0.2]), sol: true, deep });
+  const cave = (x, y, R, deep) => G.caves.push({ pid: 'dune', x, y, R: R * 2.2 * Math.max(1, S * 0.3), ent: wr() * 6.283, sh: (ph => Array.from({ length: 22 }, (_, k) => 1 + 0.14 * Math.sin(k * 0.57 + ph) + 0.08 * Math.sin(k * 1.9 + ph * 2) + (wr() - 0.5) * 0.12))(wr() * 6), bumps: Array.from({ length: 7 }, () => [wr() * 6.283, wr() * 0.6, 0.18 + wr() * 0.2]), sol: true, deep });
   g.forests = []; g.shade = []; g.sky = []; G.caves = G.caves || []; G.cover = G.cover || []; G.lava = G.lava || [];
   // ---- THE HEART: the meteor that made the crater
-  Z.push({ x: C, y: C, r: g.heart * 0.62, k: 'oasis', pond: true, heart: true, palms: Array.from({ length: 9 }, () => wr() * 6.28) });
+  Z.push({ x: C, y: C, r: g.heart * 0.62, k: 'oasis', pond: true, nat: true, heart: true, palms: Array.from({ length: 9 }, () => wr() * 6.28) });
   Z.push({ x: C, y: C, r: g.heart * 0.98, k: 'heartglow' });
   for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.4 + wr() * 0.5, [x, y] = at(g.heart * 0.45, a); O.push({ x, y, r: 70 * S + wr() * 40 * S, k: 'meteor', sh: blob(90 * S, 12, 0.25), seed: (wr() * 1e6) | 0 }); }
   for (let i = 0, n = 30; i < n; i++) { const a = i / n * 6.283 + wr() * 0.1; if (i % 7 === 3) continue; const [x, y] = at(g.heart * (0.84 + wr() * 0.14), a); O.push({ x, y, r: 26 + wr() * 30, k: 'crystal', rot: wr() * 6.28, sol: true, hue: wr() < 0.6 ? 175 : 195 }); G.lights.push({ x, y, r: 160, noDraw: true }); }
@@ -4256,7 +4264,7 @@ function solEffects(e, dt) { // what Solkar does to every creature
   if (e.quillRegrow > 0) { e.quillRegrow -= dt; if (e.quillRegrow <= 0) { e.quills = 3; if (mine) banner('🦔 Your quills have grown back.', '#c8c0b0'); } }
   if (e.def.size >= 22 && g.inner) for (const c of g.inner) { let dx = e.x - c.x, dy = e.y - c.y, d = Math.hypot(dx, dy); const lim = c.R + e.r * 0.6; if (d < 1) { dx = Math.cos(e.ang); dy = Math.sin(e.ang); d = 1; } if (d < lim) { e.x = c.x + dx / d * lim; e.y = c.y + dy / d * lim; if (mine && Math.random() < dt) floatText(e.x, e.y - e.r, 'too big to fit in there', '#ccc'); } } // inner caves are only for small creatures
   if (e.bleed > 0) { e.bleed -= dt; e.hp -= e.maxhp * 0.012 * dt; if (Math.random() < dt * 6) G.parts.push({ x: e.x + rand(-e.r, e.r) * 0.5, y: e.y + rand(-e.r, e.r) * 0.5, vx: 0, vy: 20, life: 0.6, c: '#c01828', s: 3 }); }
-  if (e.ug) return; const reg = solRegion(e.x, e.y), mv = moves(stageDef(e)), sheltered = e.inCave || e.fx.burrow > 0;
+  if (e.ug) return; const reg = solRegion(e.x, e.y), mv = movesE(e), sheltered = e.inCave || e.fx.burrow > 0;
   if (mine && reg !== e.solReg) { e.solReg = reg; const R = SOL_REGIONS[reg]; if (G.t > 2) banner(R.name + ': ' + R.sub, R.col); }
   if (e.def.crystalWeak) for (const o of sgNear(G.obstacles, G.ogrid, e.x, e.y)) if (o.k === 'crystal' && (e.x - o.x) ** 2 + (e.y - o.y) ** 2 < (o.r + 160) ** 2) { e.hp -= e.maxhp * 0.025 * dt; if (mine && Math.random() < dt) floatText(e.x, e.y - e.r, 'crystals burn your lava blood!', '#7affd8'); break; }
   if (reg === 'heart' && !hasAd(e, 'crystal')) { const k = Math.max(0.15, 1 - (e.lvl - 1) * 0.2) * (e.def.crystalWeak ? 3 : 1); e.hp -= e.maxhp * 0.006 * k * dt; if (mine && Math.random() < dt * 0.25) floatText(e.x, e.y - e.r, 'crystal energy', '#7affd8'); }
@@ -4469,30 +4477,30 @@ function stageDef(e) {
 function addCorpse(t) {
   if (t.swallowed) return true; if (!G.sol || t.minion || t.remote) return false; G.corpses = G.corpses || [];
   const onLava = G.lava.some(l => (t.x - l.x) ** 2 + (t.y - l.y) ** 2 < l.r * l.r), reg = solRegion(t.x, t.y);
-  G.corpses.push({ x: t.x, y: t.y, ug: !!t.ug, ang: t.ang, def: stageDef(t), lvl: t.lvl, r: t.r, meat: 25 + t.maxhp * 0.6, max: 25 + t.maxhp * 0.6, age: 0, life: onLava ? 25 : t.ug || reg === 'heart' ? 420 : reg === 'pit' || reg === 'halo' ? 170 : 260, lava: onLava, seed: Math.random() * 6 });
+  G.corpses.push({ body: corpseBody(t), x: t.x, y: t.y, ug: !!t.ug, ang: t.ang, def: stageDef(t), lvl: t.lvl, r: t.r, meat: 25 + t.maxhp * 0.6, max: 25 + t.maxhp * 0.6, age: 0, life: onLava ? 25 : t.ug || reg === 'heart' ? 420 : reg === 'pit' || reg === 'halo' ? 170 : 260, lava: onLava, seed: Math.random() * 6 });
   if (G.corpses.length > 140) G.corpses.shift(); return true;
 }
 function updateCorpses(dt) {
   const C = G.corpses; if (!C || !C.length) return;
-  for (let i = C.length - 1; i >= 0; i--) { const c = C[i]; c.age += dt; c.fed = false;
+  for (let i = C.length - 1; i >= 0; i--) { const c = C[i]; if (c.bones) { c.boneAge += dt; if (c.boneAge >= c.boneLife) C.splice(i, 1); continue; } c.age += dt; c.fed = false;
     for (const e of G.creatures) { if (!e.alive || !!e.ug !== c.ug || e.remote || (e.x - c.x) ** 2 + (e.y - c.y) ** 2 > (e.r + c.r * 0.9) ** 2 || !DIETS[e.def.diet].eats.includes('meat')) continue;
       const bite = (6 + e.r * 0.5) * dt; c.meat -= bite; c.fed = true; addXP(e, bite * 0.45); e.hp = Math.min(e.maxhp, e.hp + bite * 0.3); if (e.food != null) e.food = Math.min(100, e.food + bite * 1.1);
       if (e === G.player && Math.random() < dt * 2) floatText(e.x, e.y - e.r, 'feeding', '#ffcf8a'); }
-    if (c.meat <= 0 || c.age >= c.life) { C.splice(i, 1); if (!c.lava) for (let k = 0; k < 2; k++) G.food.push({ ug: c.ug, x: c.x + rand(-c.r, c.r), y: c.y + rand(-c.r, c.r), r: 8, type: 'meat', kind: 'bone', v: k, xp: foodKindXp('meat', 'bone'), ph: 0, life: 200 }); }
+    if (c.meat <= 0 || c.age >= c.life) { if (c.lava) C.splice(i, 1); else { c.bones = true; c.boneAge = 0; c.boneLife = 200 + Math.random() * 160; } if (!c.lava) for (let k = 0; k < 2; k++) G.food.push({ ug: c.ug, x: c.x + rand(-c.r, c.r), y: c.y + rand(-c.r, c.r), r: 8, type: 'meat', kind: 'bone', v: k, xp: foodKindXp('meat', 'bone'), ph: 0, life: 200 }); }
   }
 }
 function drawCorpses(vx0, vy0, vx1, vy1, p) {
   const C = G.corpses; if (!C) return;
-  for (const c of C) { if (!!c.ug !== !!p.ug || c.x < vx0 - 100 || c.x > vx1 + 100 || c.y < vy0 - 100 || c.y > vy1 + 100) continue; const k = c.age / c.life, left = c.meat / c.max;
-    if (k < 0.75 && left > 0.25) { ctx.save(); ctx.globalAlpha = 0.9 - k * 0.5; ctx.filter = c.lava ? 'brightness(.35) sepia(1) saturate(3)' : `grayscale(${0.3 + k * 0.6}) brightness(${0.75 - k * 0.3})`; drawAlien(ctx, c.def, c.x, c.y, c.r * (0.9 + 0.1 * left), c.ang + 1.4, 0, { lvl: c.lvl, moving: false, lod: 40 }); ctx.restore(); }
-    if (k > 0.4 || left < 0.6) { ctx.save(); ctx.globalAlpha = clamp((k - 0.3) * 2 + (0.6 - left), 0.2, 1); ctx.strokeStyle = '#e8dcc0'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, c.r * 0.12); ctx.translate(c.x, c.y); ctx.rotate(c.ang);
-      ctx.beginPath(); ctx.moveTo(-c.r * 0.8, 0); ctx.lineTo(c.r * 0.6, 0); ctx.stroke(); ctx.lineWidth = Math.max(1, c.r * 0.07); for (let i = -2; i <= 2; i++) { ctx.beginPath(); ctx.moveTo(i * c.r * 0.2, 0); ctx.quadraticCurveTo(i * c.r * 0.2 + c.r * 0.1, -c.r * 0.4, i * c.r * 0.2, -c.r * 0.55); ctx.moveTo(i * c.r * 0.2, 0); ctx.quadraticCurveTo(i * c.r * 0.2 + c.r * 0.1, c.r * 0.4, i * c.r * 0.2, c.r * 0.55); ctx.stroke(); }
-      ctx.fillStyle = '#e8dcc0'; ctx.beginPath(); ctx.arc(c.r * 0.75, 0, c.r * 0.22, 0, 7); ctx.fill(); ctx.restore(); }
+  for (const c of C) { if (!!c.ug !== !!p.ug || c.x < vx0 - 200 || c.x > vx1 + 200 || c.y < vy0 - 200 || c.y > vy1 + 200) continue;
+    if (c.bones) { const k = c.boneAge / c.boneLife; drawSkeleton(c, k > 0.75 ? (1 - k) / 0.25 : 1, k); continue; } // bones left after the meat is gone, slowly breaking down
+    const k = c.age / c.life, left = c.meat / c.max, eaten = 1 - left;
+    if (eaten > 0.15) drawSkeleton(c, Math.min(1, eaten * 1.4), 0); // bones show through as it is eaten
+    drawCorpseBody(c, clamp(left * 1.15, 0, 1) * (k > 0.85 ? (1 - k) / 0.15 : 1)); // the creature that died, exactly as it looked
     if (!c.lava && k < 0.9) { ctx.fillStyle = 'rgba(20,20,20,.7)'; for (let i = 0; i < 5; i++) { const a = G.t * (3 + i) + c.seed * i, d = c.r * (0.6 + 0.3 * Math.sin(G.t * 2 + i)); ctx.fillRect(c.x + Math.cos(a) * d, c.y + Math.sin(a * 1.3) * d, 2, 2); } } // flies
     if (c.lava) { ctx.fillStyle = 'rgba(255,120,30,.35)'; ctx.beginPath(); ctx.arc(c.x, c.y, c.r * 1.2, 0, 7); ctx.fill(); }
   }
 }
-function nearestCorpse(e, maxD) { let best = null, bd = maxD * maxD; for (const c of G.corpses || []) { if (!!c.ug !== !!e.ug) continue; const d = (c.x - e.x) ** 2 + (c.y - e.y) ** 2; if (d < bd) { bd = d; best = c; } } return best; }
+function nearestCorpse(e, maxD) { let best = null, bd = maxD * maxD; for (const c of G.corpses || []) { if (!!c.ug !== !!e.ug || c.bones) continue; const d = (c.x - e.x) ** 2 + (c.y - e.y) ** 2; if (d < bd) { bd = d; best = c; } } return best; }
 function drawSmellHUD(p, x, y, w) { if (!p.def.smell || G.noHazard) return 0; const c = nearestCorpse(p, 9000); ctx.fillStyle = 'rgba(10,6,20,.6)'; ctx.fillRect(x, y, w, 20); ctx.font = '11px system-ui';
   if (!c) { ctx.fillStyle = '#aaa'; ctx.fillText('👃 No corpse in smelling range', x + 8, y + 14); return 24; }
   const d = Math.hypot(c.x - p.x, c.y - p.y), a = Math.atan2(c.y - p.y, c.x - p.x), dir = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'][(Math.round(a / (Math.PI / 4)) + 8) % 8];
@@ -4568,6 +4576,7 @@ function drawTongue(e) { // a sticky pink tongue shooting out to the prey and sn
   ctx.strokeStyle = '#e8708a'; ctx.lineWidth = Math.max(1, e.r * 0.1); ctx.stroke(); ctx.fillStyle = '#d04a6a'; ctx.beginPath(); ctx.arc(ex, ey, Math.max(3, e.r * 0.2), 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.arc(ex - 1, ey - 1, Math.max(1, e.r * 0.06), 0, 7); ctx.fill(); }
 function drawDecoOver(e) {
   const k = e.def.deco; if (!k) return; const { r, a, at } = decoFrame(e);
+  if (k === 'tumblestone') drawTumbleDeco(e, r, a, at);
   if (k === 'bouldron') { const R = solRng(e.id * 7 + 3); for (let i = 0; i < 5; i++) { const [x, y] = at(-0.3 + R() * 0.6, (R() - 0.5) * 0.8); drawRockChunk(x, y, r * (0.14 + R() * 0.1), e.id * 5 + i, '#8a8478', '#3a3630', false); } drawZzz(e); }
   if (k === 'bloodtongue') drawBloodtongue(e);
   if (k === 'magmaw') { const t = G.t + e.id; ctx.strokeStyle = '#ff9a40'; ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1, r * 0.03); for (const sg of [-1, 1]) for (const j of [0, 1]) { const [x0, y0] = at(0.85, sg * (0.1 + j * 0.08)); ctx.beginPath(); ctx.moveTo(x0, y0); for (let i = 1; i <= 6; i++) { const u = i / 6, [x, y] = at(0.85 + u * (0.5 - j * 0.15), sg * (0.1 + j * 0.08 + u * 0.35) + Math.sin(t * 4 + u * 4) * 0.04); ctx.lineTo(x, y); } ctx.stroke(); } } // long catfish whiskers
@@ -4591,6 +4600,7 @@ function drawTadpole(e, L) { // a round grey head-body and a long wriggling tail
   ctx.restore(); }
 function drawMimic(e) {
   if (e.def.look.turtleBody && !(e.def.mimic && e.stillT > 1.2)) { drawArchelidite(e, e.def.look); return true; }
+  if (e.rollT > 0) { drawRollBall(e); return true; }
   if (e.def.look.wyvern) { drawWyvern(e, e.def.look); return true; }
   if (e.def.look.spire) { if (e.stillT > 1.2) drawSpireMimic(e); else drawSpireWalker(e, e.def.look); return true; }
   { const sd = stageDef(e); if (sd && sd.look.tadpole) { drawTadpole(e, sd.look); return true; } if (sd && sd.look.jelly) { drawJelly(e, sd.look); return true; } }
@@ -4619,6 +4629,9 @@ const SKILL_SMALL = 22; // Tiny and Small creatures only
   if (!ult && (e.cdAb > 0)) return base(e, ult);
   if (a === 'gulp') { let best = null, bd = (e.r * 1.9) ** 2; const fx = Math.cos(e.ang), fy = Math.sin(e.ang); for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug || o.def.size >= 22) continue; const dx = o.x - e.x, dy = o.y - e.y, d = dx * dx + dy * dy; if (d < bd && dx * fx + dy * fy > 0) { bd = d; best = o; } }
     if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing small in reach', '#ffcf8a'); return; } best.swallowed = true; kill(best, e); e.digest = 3; e.cdAb = AB.gulp.cd; if (e.food != null) e.food = Math.min(100, e.food + (best.def.id === e.def.favPrey ? 50 : 30)); if (e === G.player) banner('🔥 You gulped a ' + best.def.name + ' whole!', '#ff9a50'); return; }
+  if ((a === 'flyup' || a === 'soar') && G.sol && moves(stageDef(e)).fly && !e.def.floater) { if (e.flyT > 0) { e.flyT = 0.01; } else if (startFlight(e)) e.cdAb = AB[a].cd; return; } // flight is a skill: take off, or land early
+  if (a === 'rollout') { e.rollT = 4; e.cdAb = AB.rollout.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'ROLLOUT!', '#e0c890'); return; }
+  if (a === 'stinkbomb') { e.cast = { a, t: 0, d: 0.5 }; stinkBomb(e); e.cdAb = AB.stinkbomb.cd; return; }
   if (a === 'fireblast') { e.cast = { a, t: 0, d: 0.5 }; fireBlast(e); e.cdAb = AB.fireblast.cd; return; }
   if (a === 'vacuum') { e.vacT = 2.2; e.cast = { a, t: 0, d: 0.6 }; e.cdAb = AB.vacuum.cd; if (e === G.player) floatText(e.x, e.y - e.r, 'VACUUM!', '#e0c890'); return; }
   if (a === 'sanderupt') { if (e.cdUlt > 0) return; if (e.lvl < 4) { if (e === G.player) banner('Sand Eruption unlocks when you grow into an Elder.', '#ffcf8a'); return; } e.cast = { a, t: 0, d: 0.6 }; sandEruption(e); e.cdUlt = AB.sanderupt.cd; return; }
@@ -4747,6 +4760,96 @@ function drawBigMap(p) {
   for (const f of g.forests) lab('SHARD FOREST', mx + f.x * sc, my + f.y * sc, '#bfe8ff'); for (const v of g.tars || []) lab('BONES & TAR', mx + v.x * sc, my + v.y * sc - 8, '#d8c8a8'); for (const v of g.groves || []) lab('REBIRTH TREES', mx + v.x * sc, my + v.y * sc - 8, '#9be36a');
   ctx.font = '13px system-ui'; lab('You · your herd’s route (gold) · press M or tap to close', VW / 2, my + S + 26, '#ddd'); ctx.restore();
 }
+// =====================================================================
+//  CORPSES & BONES, FLIGHT BY SKILL, PERCHES & NESTS, DARK CAVES, CAMO DECOYS, TUMBLESTONES
+// =====================================================================
+// ---- a corpse is drawn exactly like the creature that died; once eaten (or rotten) only its bones remain, and those break down too
+function corpseBody(t) { return Object.assign({}, t, { vx: 0, vy: 0, alt: 0, air: 0, cast: null, vacT: 0, asleep: false, stillT: 0, runK: 0, crawlK: 0, turnK: 0, mvK: 0, trail: null, alive: true, isPlayer: false, fx: {}, digest: 0, perch: null, climbT: 0, elder: false, flyT: 0, rollT: 0, takeoffT: 0 }); }
+function drawCorpseBody(c, alpha) { const b = c.body; if (!b) return; ctx.save(); ctx.globalAlpha = alpha; const k = c.age / c.life; ctx.filter = c.lava ? 'brightness(.35) sepia(1) saturate(3)' : `saturate(${(0.85 - k * 0.5).toFixed(2)}) brightness(${(0.9 - k * 0.25).toFixed(2)})`;
+  if (!drawMimic(b)) { drawDecoUnder(b); drawAlien(ctx, stageDef(b), b.x, b.y, b.r, b.ang, b.animT || 0, { lvl: b.lvl, moving: false, lod: 40 }); drawDecoOver(b); } ctx.restore(); }
+function drawSkeleton(c, alpha, crumble) { // skull, spine, ribs and leg bones laid out where the body lay; they crack, scatter and fade as they break down
+  const r = c.r, R = solRng(((c.seed || 1) * 1e5) | 0), gap = crumble * r * 0.3; ctx.save(); ctx.globalAlpha = alpha; ctx.translate(c.x, c.y); ctx.rotate(c.ang); ctx.lineCap = 'round';
+  const bone = crumble > 0.6 ? '#cfc2a4' : '#e8dcc0'; ctx.strokeStyle = 'rgba(40,25,10,.2)'; ctx.lineWidth = Math.max(2, r * 0.14); ctx.beginPath(); ctx.moveTo(-r * 0.95, r * 0.06); ctx.lineTo(r * 0.7, r * 0.06); ctx.stroke();
+  ctx.strokeStyle = bone; ctx.lineWidth = Math.max(1.5, r * 0.1);
+  for (let i = 0; i < 6; i++) { const q = R(), jx = (R() - 0.5) * gap, jy = (R() - 0.5) * gap; if (q < crumble - 0.35) continue; const x0 = -r * 1.0 + i * r * 0.28; ctx.beginPath(); ctx.moveTo(x0 + jx, jy); ctx.lineTo(x0 + r * 0.2 + jx, jy); ctx.stroke(); } // vertebrae
+  ctx.lineWidth = Math.max(1, r * 0.06); for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { const q = R(), j1 = R() - 0.5, j2 = R() - 0.5; if (q < crumble * 0.8) continue; const x = -r * 0.3 + i * r * 0.17; ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x - r * 0.05, s * r * 0.35, x - r * 0.15 + j1 * gap, s * r * (0.45 + j2 * crumble * 0.3)); ctx.stroke(); } // ribs
+  for (const [fx, s] of [[0.25, 1], [0.25, -1], [-0.55, 1], [-0.55, -1]]) { const q = R(), j = R() - 0.5; if (q < crumble * 0.7) continue; ctx.beginPath(); ctx.moveTo(r * fx, s * r * 0.15); ctx.lineTo(r * (fx + 0.1) + j * gap, s * r * 0.6); ctx.stroke(); } // leg bones
+  ctx.fillStyle = 'rgba(40,25,10,.2)'; ctx.beginPath(); ctx.ellipse(r * 0.9, r * 0.05, r * 0.26, r * 0.2, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = bone; ctx.beginPath(); ctx.ellipse(r * 0.85, 0, r * 0.24, r * 0.18, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(r * 1.08, 0, r * 0.14, r * 0.1, 0, 0, 7); ctx.fill(); // the skull
+  ctx.fillStyle = '#2a1a10'; for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(r * 0.9, s * r * 0.08, r * 0.055, 0, 7); ctx.fill(); }
+  if (crumble > 0.3) { ctx.strokeStyle = 'rgba(70,50,30,.65)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(r * 0.68, -r * 0.12); ctx.lineTo(r * 0.82, r * 0.04); ctx.lineTo(r * 0.94, -r * 0.06); ctx.stroke(); } // cracks
+  if (crumble > 0.5) { ctx.fillStyle = bone; for (let i = 0; i < 8; i++) { ctx.beginPath(); ctx.arc((R() - 0.5) * r * 2, (R() - 0.5) * r * 1.2, Math.max(1, r * 0.03), 0, 7); ctx.fill(); } } // bone dust
+  ctx.restore();
+}
+// ---- flying only happens with a flight skill: take off, fly for a while, then land
+function movesE(e) { const m = moves(stageDef(e)); if (!m.fly || !G.sol || e.def.floater || (e.air || 0) > 0.5 || e.flyT > 0) return m; return m._walk || (m._walk = Object.assign({}, m, { fly: false, list: m.list.filter(k => k !== 'fly') })); }
+function liftDust(e) { for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, sp = 110 + Math.random() * 120; G.parts.push({ x: e.x + Math.cos(a) * e.r * 0.6, y: e.y + Math.sin(a) * e.r * 0.6, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.6, c: 'rgba(214,190,150,.6)', s: 4 + Math.random() * 6 }); } }
+function startFlight(e) { if (e.exhausted) { if (e === G.player) floatText(e.x, e.y - e.r, 'too tired to fly', '#ccc'); return false; } e.flyT = e.def.longFlight ? 16 : 8; e.takeoffT = 0.6; liftDust(e); if (e === G.player) floatText(e.x, e.y - e.r, 'TAKE OFF!', '#bfe8ff'); return true; }
+function flightStep(e, dt, canFly) {
+  if (e.takeoffT > 0) e.takeoffT -= dt;
+  if (e.flyT > 0) { e.flyT -= dt; if (e.flyT <= 0 || e.exhausted) { e.flyT = 0; liftDust(e); if (e === G.player) floatText(e.x, e.y - e.r, 'LANDED', '#ffe6b0'); } }
+  if (!canFly || e.isPlayer || e.def.floater || e.flyT > 0 || e.ug) return; e.flyCd = (e.flyCd || 0) - dt;
+  if (e.flyCd <= 0 && Math.hypot(e.vx, e.vy) > 30 && (e.hp < e.maxhp * 0.6 || Math.random() < dt * 0.03)) { startFlight(e); e.flyCd = 20 + Math.random() * 20; } // wild fliers take to the air when hurt, or now and then on the move
+}
+// ---- perches and nests: up on a mountain, a giant skeleton or a tree, a climber or flier is out of reach of ground hunters and rests faster
+function canReachPerch(s) { return !s.def || s.perch || (s.air || 0) > 0.5 || moves(stageDef(s)).climb; }
+function perchSafe(t, src) { return G.sol && t.perch && src && src !== t && src.def && !src.remote && !canReachPerch(src) && (t.x - src.x) ** 2 + (t.y - src.y) ** 2 < (t.r + src.r + 100) ** 2; }
+function perchRest(e, dt) {
+  if (!G.sol || !e.perch || e.ug || (e.stillT || 0) < 1.5) { e.restT = 0; return; } e.restT = (e.restT || 0) + dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); if (e.sta != null) e.sta = Math.min(100, e.sta + 12 * dt);
+  if (e.restT > 4 && !e.nested) { e.nested = true; G.nests = G.nests || []; if (!G.nests.some(n => (n.x - e.x) ** 2 + (n.y - e.y) ** 2 < 120 * 120)) { G.nests.push({ x: e.x, y: e.y, r: Math.max(16, e.r * 0.9), sp: e.def.id, seed: (Math.random() * 1e6) | 0 }); if (G.nests.length > 60) G.nests.shift(); if (e === G.player) banner('🪺 You made a nest up here: a safe place to rest from danger.', '#ffe6b0'); } }
+  if (Math.hypot(e.vx, e.vy) > 30) e.nested = false;
+}
+function drawNests(vx0, vy0, vx1, vy1) { if (!G.nests) return; for (const n of G.nests) { if (n.x < vx0 - 60 || n.x > vx1 + 60 || n.y < vy0 - 60 || n.y > vy1 + 60) continue; const R = solRng(n.seed); ctx.lineCap = 'round';
+  ctx.fillStyle = 'rgba(30,18,8,.35)'; ctx.beginPath(); ctx.ellipse(n.x + 3, n.y + 4, n.r, n.r * 0.85, 0, 0, 7); ctx.fill(); ctx.fillStyle = '#5a4026'; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 0.7, 0, 7); ctx.fill();
+  for (let i = 0; i < 26; i++) { const a = R() * 6.283, d = n.r * (0.55 + R() * 0.4), b = a + 1.57 + (R() - 0.5); ctx.strokeStyle = i % 3 ? '#8a6a40' : '#a8885a'; ctx.lineWidth = 1.5 + R() * 1.5; ctx.beginPath(); ctx.moveTo(n.x + Math.cos(a) * d - Math.cos(b) * n.r * 0.3, n.y + Math.sin(a) * d - Math.sin(b) * n.r * 0.3); ctx.lineTo(n.x + Math.cos(a) * d + Math.cos(b) * n.r * 0.3, n.y + Math.sin(a) * d + Math.sin(b) * n.r * 0.3); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.arc(n.x, n.y, n.r * 0.38, 0, 7); ctx.fill(); } }
+// ---- caves: glowing crystals and mushrooms, and real darkness
+function buildCaveGlow(wr) { const L = []; G.glow = L; const add = (x, y, ug) => L.push({ x, y, ug, k: wr() < 0.5 ? 'crystal' : 'shroom', hue: [170, 195, 280, 120, 320][(wr() * 5) | 0], s: 10 + wr() * 14, seed: (wr() * 1e6) | 0 });
+  if (G.under) { for (const c of G.under.caverns) for (let i = 0, n = 3 + (wr() * 6 | 0); i < n; i++) { const a = wr() * 6.283, d = c.R * (0.45 + wr() * 0.45); add(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, true); }
+    for (const t of G.under.tunnels) if (wr() < 0.55) { const u = wr(), nx = -(t.y2 - t.y1), ny = t.x2 - t.x1, nl = Math.hypot(nx, ny) || 1, s = (wr() < 0.5 ? -1 : 1) * t.w * 0.38; add(t.x1 + (t.x2 - t.x1) * u + nx / nl * s, t.y1 + (t.y2 - t.y1) * u + ny / nl * s, true); } }
+  for (const c of G.caves) for (let i = 0, n = 2 + (wr() * 4 | 0); i < n; i++) { const a = wr() * 6.283, d = c.R * (0.4 + wr() * 0.45); add(c.x + Math.cos(a) * d, c.y + Math.sin(a) * d, false); } }
+function drawCaveGlow(vx0, vy0, vx1, vy1, ug) { if (!G.glow) return; const t = G.t; for (const o of G.glow) { if (o.ug !== ug || o.x < vx0 - 80 || o.x > vx1 + 80 || o.y < vy0 - 80 || o.y > vy1 + 80) continue; const R = solRng(o.seed), pulse = 0.75 + 0.25 * Math.sin(t * 1.6 + o.seed);
+  const h = ctx.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.s * 5); h.addColorStop(0, `hsla(${o.hue},90%,65%,${0.32 * pulse})`); h.addColorStop(1, `hsla(${o.hue},90%,65%,0)`); ctx.fillStyle = h; ctx.beginPath(); ctx.arc(o.x, o.y, o.s * 5, 0, 7); ctx.fill(); // its glow on the cave floor
+  if (o.k === 'crystal') for (let i = 0; i < 5; i++) { const a = -1.57 + (R() - 0.5) * 2.2, L = o.s * (0.7 + R() * 0.9), w = o.s * (0.18 + R() * 0.12), bx = o.x + (R() - 0.5) * o.s * 0.6, by = o.y + (R() - 0.5) * o.s * 0.4, tx = bx + Math.cos(a) * L, ty = by + Math.sin(a) * L, nx = -Math.sin(a) * w, ny = Math.cos(a) * w;
+    ctx.fillStyle = `hsla(${o.hue},80%,${55 + 15 * pulse}%,.9)`; ctx.beginPath(); ctx.moveTo(bx + nx, by + ny); ctx.lineTo(tx, ty); ctx.lineTo(bx - nx, by - ny); ctx.closePath(); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.beginPath(); ctx.moveTo(bx + nx * 0.2, by + ny * 0.2); ctx.lineTo(tx, ty); ctx.lineTo(bx + nx, by + ny); ctx.closePath(); ctx.fill(); }
+  else for (let i = 0; i < 5; i++) { const x = o.x + (R() - 0.5) * o.s * 1.6, y = o.y + (R() - 0.5) * o.s * 1.2, cs = o.s * (0.25 + R() * 0.3); ctx.fillStyle = '#d8d0c0'; ctx.fillRect(x - cs * 0.15, y, cs * 0.3, cs * 0.7); ctx.fillStyle = `hsla(${o.hue},85%,${50 + 18 * pulse}%,.95)`; ctx.beginPath(); ctx.ellipse(x, y, cs, cs * 0.7, 0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.arc(x - cs * 0.3, y - cs * 0.2, cs * 0.18, 0, 7); ctx.arc(x + cs * 0.25, y - cs * 0.1, cs * 0.12, 0, 7); ctx.fill(); } } }
+let DARK = null;
+function drawLightMask(p, lights, base, clip) { // a light mask: everything is dark except around the lights
+  const cv = ctx.canvas, W = cv.width, H = cv.height, sc = 0.5, m = ctx.getTransform(); if (!DARK) DARK = document.createElement('canvas'); if (DARK.width !== Math.ceil(W * sc) || DARK.height !== Math.ceil(H * sc)) { DARK.width = Math.ceil(W * sc); DARK.height = Math.ceil(H * sc); }
+  const d = DARK.getContext('2d'); d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, DARK.width, DARK.height); d.fillStyle = `rgba(2,2,6,${base})`; d.fillRect(0, 0, DARK.width, DARK.height); d.globalCompositeOperation = 'destination-out';
+  for (const L of lights) { const sx = (m.a * L.x + m.c * L.y + m.e) * sc, sy = (m.b * L.x + m.d * L.y + m.f) * sc, sr = L.r * Math.hypot(m.a, m.b) * sc; if (sx + sr < 0 || sy + sr < 0 || sx - sr > DARK.width || sy - sr > DARK.height) continue; const g = d.createRadialGradient(sx, sy, 0, sx, sy, sr); g.addColorStop(0, `rgba(0,0,0,${L.k})`); g.addColorStop(0.55, `rgba(0,0,0,${L.k * 0.7})`); g.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = g; d.beginPath(); d.arc(sx, sy, sr, 0, 7); d.fill(); }
+  ctx.save(); if (clip) { clip(); ctx.clip(); } ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.drawImage(DARK, 0, 0, W, H); ctx.restore(); }
+function caveLights(p, ug, vx0, vy0, vx1, vy1) { const night = hasAd(p, 'night'), L = [{ x: p.x, y: p.y, r: (night ? 460 : 230) + p.r * 2.5, k: 1 }];
+  for (const o of G.glow || []) if (o.ug === ug && o.x > vx0 - 300 && o.x < vx1 + 300 && o.y > vy0 - 300 && o.y < vy1 + 300) L.push({ x: o.x, y: o.y, r: o.s * 9, k: 0.85 });
+  if (ug && G.under) for (const s of G.under.shafts) if (s.x > vx0 - 400 && s.x < vx1 + 400 && s.y > vy0 - 400 && s.y < vy1 + 400) L.push({ x: s.x, y: s.y, r: 380, k: 1 });
+  for (const e of G.creatures) if (e.alive && !!e.ug === ug && e.x > vx0 && e.x < vx1 && e.y > vy0 && e.y < vy1 && (e.def.glows || e.def.lavaDweller)) L.push({ x: e.x, y: e.y, r: 160 + e.r * 2, k: 0.7 });
+  return L; }
+// ---- camouflage decoys: harmless rocks, skulls, branches and spires that look exactly like the mimics hiding in each area
+function buildDecoys(wr) { const g = G.sol, D = []; G.decoys = D; const C = g.c, mk = (id, x, y, lvl) => { const def = ALIEN[id]; if (!def) return; const e = newEntity(def, x, y, lvl); if (!e) return; D.push(Object.assign(e, { ang: wr() * 6.283, stillT: 9, vx: 0, vy: 0, alive: false, decoy: true })); };
+  const free = (x, y, r) => !G.obstacles.some(o => (o.x - x) ** 2 + (o.y - y) ** 2 < (o.r + r + 20) ** 2) && !G.lava.some(l => (l.x - x) ** 2 + (l.y - y) ** 2 < (l.r + r + 60) ** 2);
+  const ring = (d0, d1, n, id) => { for (let i = 0; i < n; i++) for (let k = 0; k < 10; k++) { const a = wr() * 6.283, d = d0 + wr() * (d1 - d0), x = C + Math.cos(a) * d, y = C + Math.sin(a) * d; if (free(x, y, 60)) { mk(id, x, y, 2 + (wr() * 3 | 0)); break; } } };
+  ring(g.heart + 500, g.ringIn - 300, Math.round(26 * CNT / 12.46 + 10), 'archelidite'); // rocks in the Sand Pit like resting Archelidites
+  ring(g.ringIn - 520, g.ringIn - 120, Math.round(10 * CNT / 12.46 + 6), 'spirewalker'); // spires under the Ring wall like Spire Walkers
+  ring(g.ringIn + 100, g.ringOut - 100, Math.round(14 * CNT / 12.46 + 6), 'skitter'); // dead branches on the Ring like Skitters
+  for (const v of g.tars || []) for (let i = 0; i < 4; i++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * v.r * 0.85, x = v.x + Math.cos(a) * d, y = v.y + Math.sin(a) * d; if (free(x, y, 30)) mk('skullceble', x, y, 2 + (wr() * 3 | 0)); } // skulls in the tar fields like Skull Cebles
+  for (const f of g.forests || []) for (let i = 0; i < 8; i++) { const a = wr() * 6.283, d = Math.sqrt(wr()) * f.r * 0.9, x = f.x + Math.cos(a) * d, y = f.y + Math.sin(a) * d; if (free(x, y, 30)) mk('gurgleguru', x, y, 3); } // rocks in the Shard Forest like Gurgle Gurus
+}
+// ---- the Tumblestone: an earthy, armadillo-like rock monster that rolls away from danger and lets off stink bombs
+function drawRollBall(e) { const r = e.r * 0.95, rot = (e.odo || G.t * 3) * 0.05, t = G.t; ctx.fillStyle = 'rgba(30,18,8,.35)'; ctx.beginPath(); ctx.ellipse(e.x + r * 0.2, e.y + r * 0.3, r, r * 0.8, 0, 0, 7); ctx.fill();
+  const L = stageDef(e).look, g = ctx.createRadialGradient(e.x - r * 0.35, e.y - r * 0.35, r * 0.1, e.x, e.y, r); g.addColorStop(0, `hsl(${L.hue},${L.sat}%,${L.lig + 16}%)`); g.addColorStop(1, `hsl(${L.hue},${L.sat}%,${L.lig - 20}%)`); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(e.x, e.y, r, 0, 7); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(e.x, e.y, r, 0, 7); ctx.clip(); ctx.translate(e.x, e.y); ctx.rotate(e.ang + 1.57); ctx.strokeStyle = `hsla(${L.hue},${L.sat}%,${L.lig - 30}%,.8)`; ctx.lineWidth = Math.max(1.5, r * 0.07);
+  for (let i = -4; i <= 4; i++) { const y = ((i * r * 0.32 + rot * r) % (r * 2.9) + r * 2.9) % (r * 2.9) - r * 1.45; ctx.beginPath(); ctx.ellipse(0, y, r * 1.1, r * 0.25, 0, Math.PI, 2 * Math.PI); ctx.stroke(); } ctx.restore(); // armour bands rolling past
+  ctx.strokeStyle = 'rgba(30,18,8,.5)'; ctx.lineWidth = Math.max(1, r * 0.04); ctx.beginPath(); ctx.arc(e.x, e.y, r, 0, 7); ctx.stroke();
+  if (Math.random() < 0.5) G.parts.push({ x: e.x - Math.cos(e.ang) * r, y: e.y - Math.sin(e.ang) * r, vx: (Math.random() - 0.5) * 60, vy: (Math.random() - 0.5) * 60, life: 0.5, c: 'rgba(214,190,150,.5)', s: 3 + Math.random() * 5 }); }
+function drawTumbleDeco(e, r, a, at) { const st = e.lvl || 1; if (e.rollT > 0) return; const R = solRng(e.id * 11 + 2);
+  if (st >= 2) for (let i = 0; i < (st >= 4 ? 7 : st >= 3 ? 5 : 3); i++) { const [x, y] = at(-0.4 + R() * 0.75, (R() - 0.5) * 0.7); drawRockChunk(x, y, r * (st >= 3 ? 0.17 + R() * 0.1 : 0.09 + R() * 0.05), e.id * 7 + i, st >= 4 ? '#8a8270' : '#a08a6a', '#3a3026', false); } // pebbles grow into stone plates
+  if (st >= 4) { for (let i = 0; i < 4; i++) { const [x, y] = at(-0.3 + R() * 0.5, (R() - 0.5) * 0.5); ctx.fillStyle = 'rgba(90,130,60,.6)'; ctx.beginPath(); ctx.arc(x, y, r * 0.08, 0, 7); ctx.fill(); } const [cx, cy] = at(-0.05, 0); ctx.fillStyle = 'rgba(150,230,210,.85)'; ctx.beginPath(); ctx.moveTo(cx, cy - r * 0.2); ctx.lineTo(cx + r * 0.07, cy); ctx.lineTo(cx, cy + r * 0.05); ctx.lineTo(cx - r * 0.07, cy); ctx.fill(); } } // the elder: moss and a crystal
+function stinkBomb(e) { G.stinks = G.stinks || []; G.stinks.push({ x: e.x, y: e.y, r: 230 + e.r, t0: G.t, t: 0, max: 4 });
+  for (const o of G.creatures) if (o !== e && o.alive && !allied(o, e) && !!o.ug === !!e.ug && d2(o, e) < (240 + e.r) ** 2) { o.fx.stun = Math.max(o.fx.stun || 0, 2); o.fx.slow = Math.max(o.fx.slow || 0, 4); }
+  for (let i = 0; i < 40; i++) { const a = Math.random() * 6.283, sp = 60 + Math.random() * 200; G.parts.push({ x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1.2, c: Math.random() < 0.5 ? 'rgba(150,190,60,.6)' : 'rgba(120,150,40,.5)', s: 8 + Math.random() * 12 }); }
+  }
+function drawStinks() { if (!G.stinks) return; for (let i = G.stinks.length - 1; i >= 0; i--) { const s = G.stinks[i]; s.t = G.t - s.t0; if (s.t > s.max) { G.stinks.splice(i, 1); continue; } const k = 1 - s.t / s.max, R = solRng(i * 7 + 3);
+  for (let j = 0; j < 7; j++) { const a = R() * 6.283 + s.t * 0.3, d = R() * s.r * 0.6, x = s.x + Math.cos(a) * d, y = s.y + Math.sin(a) * d, q = s.r * (0.3 + R() * 0.25) * (0.8 + s.t * 0.1), g = ctx.createRadialGradient(x, y, 0, x, y, q); g.addColorStop(0, `rgba(150,190,60,${0.35 * k})`); g.addColorStop(1, 'rgba(150,190,60,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, q, 0, 7); ctx.fill(); } } }
 // =====================================================================
 //  ARCHELIDITES, BOULDRONS AND SPIRE WALKERS
 // =====================================================================
@@ -6109,6 +6212,8 @@ function tryRebirth(t) {
 function hurt(t, amt, src) {
   if (!t.alive || t.fx.burrow > 0) return;
   amt = facePlate(t, src, amt); if (amt <= 0) return;
+  if (perchSafe(t, src)) { if (t === G.player && Math.random() < 0.3) floatText(t.x, t.y - t.r, 'safe up here', '#9fe3ff'); return; }
+  if (t.rollT > 0) amt *= 0.45;
   if (t.def.hardShell) amt *= t.def.hardShell; // hard shells and rock bodies take less damage
   if (t.def.scaleArmor && Math.random() < 0.25) { if (t === G.player) floatText(t.x, t.y - t.r, 'glanced off your scales', '#c8c0b0'); return; }
   if (src && src.def && src.def.poisonFangs && src !== t) t.poisonT = Math.max(t.poisonT || 0, 3);
@@ -6258,7 +6363,7 @@ function sgBuild(arr, M) { const g = new Map(); for (const o of arr) { const R =
 function sgNear(arr, g, x, y) { return g ? g.get(Math.floor(x / SG_CELL) + Math.floor(y / SG_CELL) * 65536) || SG_EMPTY : arr; }
 function aiBlocked(e, x, y) {
   if (x < 40 || y < 40 || x > WORLD - 40 || y > WORLD - 40) return 2;
-  { const mv = moves(stageDef(e)); for (const o of sgNear(G.obstacles, G.ogrid, x, y)) { const rr = o.r + e.r * 0.8; if ((x - o.x) ** 2 + (y - o.y) ** 2 < rr * rr && obstacleBlocks(e, o, mv)) return 2; } }
+  { const mv = movesE(e); for (const o of sgNear(G.obstacles, G.ogrid, x, y)) { const rr = o.r + e.r * 0.8; if ((x - o.x) ** 2 + (y - o.y) ** 2 < rr * rr && obstacleBlocks(e, o, mv)) return 2; } }
   for (const z of sgNear(G.zones, G.zgrid, x, y)) { const hz = AI_HAZ[z.k]; if (!hz || (z.owner && allied(e, z.owner)) || resists(e, hz)) continue; if ((x - z.x) ** 2 + (y - z.y) ** 2 < (z.r + e.r * 0.5) ** 2) return 1; }
   if (G.lava && !resists(e, 'hell') && !hasAd(e, 'lava')) for (const lv of sgNear(G.lava, G.lgrid, x, y)) if ((x - lv.x) ** 2 + (y - lv.y) ** 2 < lv.r * lv.r) return 1;
   return 0;
@@ -6378,7 +6483,7 @@ function update(dt) {
     else { e.think -= dt; if (e.think <= 0) thinkAI(e); dir = moveAI(e, dt); }
     if (e.fx.charge > 0) dir = { x: Math.cos(e.chargeAng), y: Math.sin(e.chargeAng) };
     let sp = e.spd;
-    const mv = moves(stageDef(e)); e.waterZone = null; sp *= envPre(e, dt);
+    const mv = movesE(e); e.waterZone = null; sp *= envPre(e, dt);
     if (e.fx.haste > 0) sp *= 1.35;
     if (e.fx.sprint > 0) sp *= 1.45;
     if (e.fx.slowSelf > 0) sp *= 0.6;
@@ -6387,7 +6492,7 @@ function update(dt) {
     if (e.fx.slow > 0) sp *= 0.45;
     if (e.fx.stun > 0) sp = 0;
     if (e.fx.burrow > 0) sp *= 0.7;
-    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
+    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
     if (e.fx.invis > 0) sp *= 1.15;
     if (e.fx.dash > 0) sp *= 3;
     // planet hazards
@@ -6929,16 +7034,16 @@ function ugNativeBase(def) { // creatures that belong underground
 }
 function buildUnder(wr) {
   const U = { caverns: [], tunnels: [], shafts: [] };
-  for (const c of G.caves) { if (c.inner) continue; const cv = { spring: !!c.spring, x: c.x, y: c.y, R: c.R * 1.25 + 40, sh: Array.from({ length: 14 }, () => 1 + (wr() - 0.5) * 0.18) }; U.caverns.push(cv); U.shafts.push({ x: c.x, y: c.y, r: 46, cave: c, cv }); c.shaft = true; }
+  for (const c of G.caves) { if (c.inner) continue; const cv = { spring: !!c.spring, x: c.x, y: c.y, R: c.R * (G.sol ? 1.6 : 1.25) + (G.sol ? 80 : 40), sh: Array.from({ length: 14 }, () => 1 + (wr() - 0.5) * 0.18) }; U.caverns.push(cv); U.shafts.push({ x: c.x, y: c.y, r: 46, cave: c, cv }); c.shaft = true; }
   if (G.sol) U.caverns.push({ x: G.sol.c, y: G.sol.c, R: G.sol.heart * 0.9, deep: true, sh: Array.from({ length: 14 }, () => 1 + (wr() - 0.5) * 0.18) });
   const extra = Math.min(40, Math.round(3 * CNT));
-  for (let i = 0; i < extra; i++) { let x, y, R = 170 + wr() * 170, ok = false; for (let k = 0; k < 30 && !ok; k++) { x = 300 + wr() * (WORLD - 600); y = 300 + wr() * (WORLD - 600); ok = !U.caverns.some(c => Math.hypot(c.x - x, c.y - y) < c.R + R + 260); } if (ok) U.caverns.push({ x, y, R, sh: Array.from({ length: 14 }, () => 1 + (wr() - 0.5) * 0.22) }); }
+  for (let i = 0; i < extra; i++) { let x, y, R = (170 + wr() * 170) * (G.sol ? 1.5 : 1), ok = false; for (let k = 0; k < 30 && !ok; k++) { x = 300 + wr() * (WORLD - 600); y = 300 + wr() * (WORLD - 600); ok = !U.caverns.some(c => Math.hypot(c.x - x, c.y - y) < c.R + R + 260); } if (ok) U.caverns.push({ x, y, R, sh: Array.from({ length: 14 }, () => 1 + (wr() - 0.5) * 0.22) }); }
   // join every cavern into one network (nearest-neighbour tree), plus a few loops
   const C = U.caverns, inT = [0], E = [];
   { const N = C.length, inS = new Uint8Array(N), bd = new Float64Array(N).fill(Infinity), from = new Int32Array(N); inS[0] = 1; for (let j = 1; j < N; j++) { bd[j] = Math.hypot(C[0].x - C[j].x, C[0].y - C[j].y); from[j] = 0; } // Prim's tree, fast for many caverns
     for (let k = 1; k < N; k++) { let b = -1; for (let j = 0; j < N; j++) if (!inS[j] && (b < 0 || bd[j] < bd[b])) b = j; inS[b] = 1; inT.push(b); E.push([from[b], b, bd[b]]); for (let j = 0; j < N; j++) if (!inS[j]) { const d = Math.hypot(C[b].x - C[j].x, C[b].y - C[j].y); if (d < bd[j]) { bd[j] = d; from[j] = b; } } } }
   for (let i = 0; i < C.length; i++) { const near = C.map((c, j) => [j, Math.hypot(c.x - C[i].x, c.y - C[i].y)]).filter(([j]) => j !== i).sort((a, b) => a[1] - b[1])[1]; if (near && wr() < 0.35 && near[1] < 2600) E.push([i, near[0], near[1]]); }
-  for (const [i, j] of E) { const a = C[i], b = C[j], n = Math.max(3, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 420)), w = (64 + wr() * 34) * (G.sol ? 1.6 : 1), nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1, pts = [];
+  for (const [i, j] of E) { const a = C[i], b = C[j], n = Math.max(3, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 420)), w = (64 + wr() * 34) * (G.sol ? 2.3 : 1), nx = -(b.y - a.y), ny = b.x - a.x, nl = Math.hypot(nx, ny) || 1, pts = [];
     for (let k = 0; k <= n; k++) { const u = k / n, wob = k && k < n ? (wr() - 0.5) * 300 : 0; pts.push([a.x + (b.x - a.x) * u + nx / nl * wob, a.y + (b.y - a.y) * u + ny / nl * wob]); }
     for (let k = 0; k < n; k++) U.tunnels.push({ x1: pts[k][0], y1: pts[k][1], x2: pts[k + 1][0], y2: pts[k + 1][1], w }); }
   if (G.sol) addCaveLobes(U, wr);
@@ -6976,6 +7081,7 @@ function drawUnderground(vx0, vy0, vx1, vy1) {
     for (const c of U.caverns) if (vis(c)) { const n = c.sh.length; ctx.beginPath(); for (let i = 0; i <= n; i++) { const a = i / n * 6.283, rr = (c.R + grow) * c.sh[i % n]; i ? ctx.lineTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr) : ctx.moveTo(c.x + Math.cos(a) * rr, c.y + Math.sin(a) * rr); } ctx.fill(); } };
   pass(26, S.rock); pass(10, 'rgba(0,0,0,.35)'); pass(0, S.floor2); pass(-16, S.floor);
   if (G.sol) for (const c of U.caverns) if (vis(c)) drawCaveInterior(c, true);
+  if (G.sol) drawCaveGlow(vx0, vy0, vx1, vy1, true);
   if (LOD_HI) for (const c of U.caverns) if (vis(c)) { const rr = mulberry32((c.x * 3 + c.y) | 0); for (let i = 0; i < 9; i++) { const a = rr() * 6.283, d = rr() * c.R * 0.8, x = c.x + Math.cos(a) * d, y = c.y + Math.sin(a) * d;
       if (S.glow && i % 3 === 0) { ctx.fillStyle = S.glow; ctx.globalAlpha = 0.55 + 0.25 * Math.sin(G.t * 2 + i); ctx.shadowColor = S.glow; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(x, y, 5 + rr() * 5, 0, 7); ctx.fill(); ctx.shadowBlur = 0; ctx.globalAlpha = 1; }
       else { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, y, 10 + rr() * 22, 7 + rr() * 12, rr() * 3, 0, 7); ctx.fill(); } } }
@@ -6991,13 +7097,14 @@ function drawShaftHole(c) { // the way down, in the middle of each surface cave
   ctx.fillStyle = '#e8d2a0'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText('▼ underground', c.x, c.y - r - 10);
 }
 function drawUnderDark(p) { // darkness underground, lifting near the player and the shafts
+  if (G.sol) drawLightMask(p, caveLights(p, true, p.x - 3000, p.y - 2200, p.x + 3000, p.y + 2200), 0.96);
   const S = G.scr; if (!S) return; ctx.save(); ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   const g = ctx.createRadialGradient(S.x, S.y, 80, S.x, S.y, Math.max(VW, VH) * 0.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)'); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
   if (G.ugFade > 0) { ctx.fillStyle = `rgba(0,0,0,${G.ugFade})`; ctx.fillRect(0, 0, VW, VH); } ctx.restore();
 }
 function spawnUnderFood(r = Math.random) { const s = ugRandomSpot(25), type = r() < 0.45 ? 'rock' : r() < 0.65 ? 'plant' : 'meat', kind = pickFoodKind(type, G.planet, r, true); G.food.push({ x: s.x, y: s.y, r: 7 + r() * 4, type, kind, v: (r() * 1000) | 0, xp: foodKindXp(type, kind), ph: r() * 6, pid: G.planet, ug: true }); }
 function envPre(e, dt) {
-  const mv = moves(stageDef(e));
+  const mvc = moves(stageDef(e)), mv = movesE(e);
   if (e.shiftCd > 0) e.shiftCd -= dt;
   const wasPerch = e.perch;
   e.inCave = e.ug ? UG_SHELTER : caveAt(e.x, e.y); // the underground shelters from disasters like a cave
@@ -7007,12 +7114,12 @@ function envPre(e, dt) {
   if (e.def.forms && !e.remote) { const cur = e.form || e.def.planet;
     if (cur !== e.biome && e.def.forms.includes(e.biome)) { if (!e.isPlayer) shiftForm(e, e.biome); else if (e.formHint !== e.biome) { e.formHint = e.biome; banner('Press F to shift into your ' + HAB_NAME[e.biome] + ' form', '#9fe3ff'); } } }
   if (e.perch && !wasPerch && !(e.alt > 0.5)) { e.climbT = 0.45; if (G.player && d2(e, G.player) < 900 * 900) burst(e.x, e.y, '#b9a27a', 5); if (e === G.player) floatText(e.x, e.y - e.r, 'CLIMBING UP', '#ffcf8a'); }
-  { let over = null; if (mv.fly && !e.ug) for (const o of sgNear(G.obstacles, G.ogrid, e.x, e.y)) if ((e.x - o.x) ** 2 + (e.y - o.y) ** 2 < (o.r + e.r * 0.3) ** 2) { over = o; break; }
-    if (mv.fly) { // fliers land and tuck their wings when they stop, and take off again as soon as they move
+  { let over = null; if (mvc.fly && !e.ug) for (const o of sgNear(G.obstacles, G.ogrid, e.x, e.y)) if ((e.x - o.x) ** 2 + (e.y - o.y) ** 2 < (o.r + e.r * 0.3) ** 2) { over = o; break; }
+    if (mvc.fly) { // fliers land and tuck their wings when they stop, and take off again as soon as they move
       const mov = Math.hypot(e.vx || 0, e.vy || 0) > 25 || (e.cast && G.t - e.cast < 0.6); e.stillT = mov ? 0 : (e.stillT || 0) + dt;
-      const aloft = (G.sol && e.floatT > 0) || !(G.sol && e.exhausted) && (mov || e.stillT < 0.35) || (over && over.k === 'volcano'); e.air = (e.air == null ? 1 : e.air) + ((aloft ? 1 : 0) - (e.air == null ? 1 : e.air)) * Math.min(1, dt * (aloft ? 7 : 3.5));
-      if (e.air < 0.5 && over) e.perch = over; } // a landed flier over a rock or tree sits on top of it
-    e.overObst = !!over && !(e.air < 0.5); const tgt = mv.fly ? (e.air < 0.5 ? (over ? 0.75 : 0) : over ? 1 : 0.55) : e.perch ? 0.75 : 0; e.alt = (e.alt || 0) + (tgt - (e.alt || 0)) * Math.min(1, dt * (e.climbT > 0 ? 2.2 : 6)); }
+      const aloft = G.sol ? (e.floatT > 0 || e.def.floater || (e.flyT > 0 && !e.exhausted) || (over && over.k === 'volcano' && (e.air || 0) > 0.5)) : (mov || e.stillT < 0.35) || (over && over.k === 'volcano'); const air0 = e.air == null ? (G.sol && !e.def.floater ? 0 : 1) : e.air; e.air = air0 + ((aloft ? 1 : 0) - air0) * Math.min(1, dt * (aloft ? 7 : 3.5));
+      if (e.air < 0.5 && over) e.perch = over; } // a landed flier over a rock or tree sits on top of it; on Solkar a flier is only in the air while its flight skill lasts
+    e.overObst = !!over && !(e.air < 0.5); const tgt = mvc.fly ? (e.air < 0.5 ? (over ? 0.75 : 0) : over ? 1 : 0.55) : e.perch ? 0.75 : 0; e.alt = (e.alt || 0) + (tgt - (e.alt || 0)) * Math.min(1, dt * (e.climbT > 0 ? 2.2 : 6)); }
   if (wasPerch && !e.perch) { e.pounce = 1.6; if (e === G.player) floatText(e.x, e.y - e.r, 'POUNCE READY', '#ffcf8a'); }
   if (e.pounce > 0) e.pounce -= dt;
   if (e === G.player && G.mstat) { if (e.inCave) G.mstat.cave += dt; }
@@ -8375,6 +8482,8 @@ function render() {
   for (const f of G.food) if (inView(f) && !!f.ug === !!p.ug) drawFood(f, canEat(p, f));
   // orbs
   for (const o of G.orbs) if (inView(o) && !!o.ug === !!p.ug && !(o.life < 5 && (G.t * 6 | 0) % 2)) { ctx.fillStyle = o.type === 'dna' ? '#7dffb2' : o.type === 'mdna' ? '#e05cff' : o.type === 'tfrag' ? '#9fe3ff' : '#ffcf5a'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10; ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.ph); ctx.fillRect(-4, -4, 8, 8); ctx.restore(); ctx.shadowBlur = 0; }
+  if (G.sol && !p.ug) { drawCaveGlow(vx0, vy0, vx1, vy1, false); drawNests(vx0, vy0, vx1, vy1); if (G.decoys) for (const d of G.decoys) if (d.x > vx0 - 200 && d.x < vx1 + 200 && d.y > vy0 - 200 && d.y < vy1 + 200) drawMimic(d); }
+  if (G.stinks) drawStinks();
   // creatures
   const list = G.creatures.filter(e => (e.alive || e.isPlayer) && inView(e) && !!e.ug === !!p.ug);
   list.sort((a, b) => ((a.alt || 0) > 0.6) - ((b.alt || 0) > 0.6) || a.r - b.r);
@@ -8426,6 +8535,7 @@ function render() {
   if (G.sol) { drawSolSky(vx0, vy0, vx1, vy1); drawDust(vx0, vy0, vx1, vy1); }
   for (const c of G.cover) if (c.x + c.r > vx0 && c.x - c.r < vx1 && c.y + c.r > vy0 && c.y - c.r < vy1) drawCover(c, p.inCover === c);
   for (const c of G.caves) if (c.x + c.R + 40 > vx0 && c.x - c.R - 40 < vx1 && c.y + c.R + 40 > vy0 && c.y - c.R - 40 < vy1) drawCaveRoof(c, p.inCave === c || (!!p.inCave && p.inCave.parent === c));
+  if (G.sol && p.inCave && p.inCave.x != null && !p.ug) { const c = p.inCave.parent || p.inCave, L = caveLights(p, false, vx0, vy0, vx1, vy1); L.push({ x: c.x + Math.cos(c.ent) * c.R, y: c.y + Math.sin(c.ent) * c.R, r: c.R * 0.9, k: 0.95 }); drawLightMask(p, L, 0.85, () => caveRoofPath(c, 1.0)); } // inside a cave it is dark, except by the entrance and the glowing crystals
   drawDisasterWorld(vx0, vy0, vx1, vy1);
     drawNight(p); if (G.sol) { drawSolOverlay(p); drawMigrationArrow(p); }
   } else drawUnderDark(p);
@@ -8908,6 +9018,15 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '1.5', date: '2026-11-14', title: 'Tumblestones, nests and dark caves', items: [
+    'New creature: the Tumblestone, a rare, earthy rock monster like an armadillo that transforms as it grows (soft baby, pebbly juvenile, stone-plated adult, mossy elder with a crystal). Its rock skin shrugs off shard rain; it curls up and rolls away (Rollout) and lets off a Stink Bomb that stuns everything nearby',
+    'Corpses now look exactly like the creature that died; as they are eaten their bones show through, and the skeleton stays behind until it cracks and crumbles away',
+    'Flying now only happens with a flight skill: fliers take off in a cloud of dust, fly for a while (longer with long-flight wings) and land again. Wild fliers take off when hurt or now and then on the move',
+    'Mountains, giant skeletons and trees are safe places: up there, climbers and fliers are out of reach of ground hunters, rest faster, and build a nest if they stay',
+    'Caves and the underground are dark now: you only see around you, by the shafts and by glowing crystals and mushrooms. The underground caverns and tunnels are much wider',
+    'Harmless look-alikes match the camouflaged creatures in each area: rocks in the Sand Pit and Shard Forest, spires under the Ring wall, dead branches on the Ring and skulls in the tar fields',
+    'Wider, wavier blends between the Heart, the Sand Pit, the Ring and the Outskirts, smoother mountains, and a natural pool in the Heart',
+  ] },
   { v: '1.4', date: '2026-11-14', title: 'The Great Oasis and drying waters', items: [
     'The Sand Wyvern now looks like a real wyvern: its wings are its arms, it walks on two legs and its wing-wrists, and it has a long neck, a horned head and a barbed tail',
     'New: the Great Oasis, a huge lake ringed with palms and grassland far to the west',
