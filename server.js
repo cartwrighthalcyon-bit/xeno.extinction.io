@@ -145,9 +145,19 @@ function onMessage(c, m) {
     const dx = target.state.x - c.state.x, dy = target.state.y - c.state.y;
     if (dx * dx + dy * dy > 500 * 500) return;
     send(target, { t: 'hurt', from: c.id, dmg: Math.min(300, Math.max(0, +m.dmg || 0)) });
+  } else if (m.t === 'gulp') {
+    // a Sand Leviathan swallowed another player whole: they sit in its stomach for 2 minutes and cannot chat
+    const target = c.room.players.get(m.target);
+    if (!target || !c.state.alive || !target.state.alive || c.state.al !== 'sandleviathan') return;
+    const dx = target.state.x - c.state.x, dy = target.state.y - c.state.y;
+    if (dx * dx + dy * dy > 700 * 700) return;
+    target.gulpedUntil = Date.now() + 125000; send(target, { t: 'gulped', from: c.id });
+  } else if (m.t === 'free') {
+    c.gulpedUntil = 0;
   } else if (m.t === 'chat') {
     // room chat: rate limited and filtered on the server, so nobody can bypass the filter
     const now = Date.now(); c.chatT = (c.chatT || []).filter(t => now - t < 20000);
+    if (c.gulpedUntil > now) return send(c, { t: 'chat', id: 0, n: 'Server', text: 'You can\'t talk from inside a stomach!' });
     if (c.chatT.length >= 8 || now - (c.chatLast || 0) < 1200) return send(c, { t: 'chat', id: 0, n: 'Server', text: 'Slow down: you are sending messages too fast.' });
     const text = ChatFilter.clean(m.text, 80); if (!text || /^[*\s]+$/.test(text)) return;
     c.chatT.push(now); c.chatLast = now;
