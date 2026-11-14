@@ -103,7 +103,7 @@ input[type=text]{background:#140f22;border:2px solid #5a46a0;color:#fff;border-r
   <button class="btn big" id="bOffline">Open World</button>
   <button class="btn big gold" id="bLab">Alien Lab</button>
   <button class="btn big" id="bBoard">Leaderboards</button>
-  <div class="row"><button class="btn gold" id="bStore">Store</button><button class="btn" id="bBag" style="display:none">Bag</button><button class="btn" id="bMissions">Missions &amp; Daily</button><button class="btn" id="bSettings">Settings</button><button class="btn" id="bTrials" style="border-color:#ff4fd8;color:#ffb3f0">Elder Trials</button><button class="btn" id="bCodes" style="border-color:#5ae0ff;color:#bff3ff">Codes</button><button class="btn" id="bReport">Report</button></div>
+  <div class="row"><button class="btn gold" id="bStore">Store</button><button class="btn" id="bBag" style="display:none">Bag</button><button class="btn" id="bMissions">Missions &amp; Daily</button><button class="btn" id="bSettings">Settings</button><button class="btn" id="bTrials" style="border-color:#ffd25a;color:#ffe9a8;position:relative">God Trials <span style="font-size:10px;background:#ffd25a;color:#2a1a00;border-radius:6px;padding:1px 5px;margin-left:4px">SOON</span></button><button class="btn" id="bCodes" style="border-color:#5ae0ff;color:#bff3ff">Codes</button><button class="btn" id="bReport">Report</button></div>
   <div id="newsBox" style="max-width:560px;margin:8px auto 0;padding:8px 12px;border:1px solid #5a46a0;border-radius:12px;background:rgba(20,12,40,.75);font-size:13px;text-align:center"></div>
   <div class="row" style="margin-top:6px"><span class="sub" style="margin:0">Planet:</span><span id="planetPick" class="row"></span></div>
   <div class="note" id="eventNote"></div>
@@ -1612,6 +1612,29 @@ function applyCreatureMods() {
 //  world is home to these species, each built for a corner of the desert and born with its own adaptations.
 //  [id, name, rarity, size, skill, body skill, diet, behaviour, built-in adaptations, home, underground?, look, story]
 // =====================================================================
+// prices (DNA, Ancient DNA, Unknown DNA) and unlock requirements, set by each creature's rarity, size and power
+const SOL_PRICE = {
+  dunemouse: { dna: 80 }, skitter: { dna: 150 }, nightjackal: { dna: 250 },
+  gurgleguru: { dna: 450 }, skullceble: { dna: 500 }, teraspix: { dna: 650 }, sailrunner: { dna: 650 }, bloodtongue: { dna: 700 }, sailhunter: { dna: 800 }, krongero: { dna: 900 },
+  tumblestone: { dna: 1500 }, nightcrawler: { dna: 1600 }, cavelurker: { dna: 1800 }, magmaw: { dna: 2000, adna: 2 }, bouldron: { dna: 2000, adna: 2 }, archelidite: { dna: 2200, adna: 3 },
+  duskreaper: { dna: 4500, adna: 6 }, sandwyvern: { dna: 5500, adna: 8 }, spirewalker: { dna: 6500, adna: 10 }, spireconch: { dna: 6500, adna: 10 }, sandtyrant: { dna: 7500, adna: 12 }, stormchaser: { dna: 9000, adna: 15, mdna: 3 },
+};
+const SOL_REQ = {
+  nightjackal: [{ t: 'matches', n: 3 }], gurgleguru: [{ t: 'stage', n: 2 }], skullceble: [{ t: 'own', id: 'ceble' }, { t: 'stage', n: 2 }], teraspix: [{ t: 'stage', n: 2 }], sailrunner: [{ t: 'stage', n: 2 }],
+  bloodtongue: [{ t: 'kills', n: 10 }], sailhunter: [{ t: 'own', id: 'sailrunner' }], krongero: [{ t: 'stage', n: 3 }],
+  tumblestone: [{ t: 'stage', n: 3 }], nightcrawler: [{ t: 'own', id: 'skitter' }, { t: 'stage', n: 3 }], cavelurker: [{ t: 'own', id: 'nightjackal' }, { t: 'stage', n: 3 }], magmaw: [{ t: 'stageOf', id: 'spark', n: 3 }],
+  bouldron: [{ t: 'stage', n: 3 }, { t: 'kills', n: 15 }], archelidite: [{ t: 'stage', n: 3 }, { t: 'kills', n: 25 }],
+  duskreaper: [{ t: 'stage', n: 4 }], sandwyvern: [{ t: 'own', id: 'teraspix' }, { t: 'stage', n: 4 }], spirewalker: [{ t: 'own', id: 'bouldron' }, { t: 'stage', n: 4 }], spireconch: [{ t: 'own', id: 'archelidite' }, { t: 'stage', n: 4 }],
+  sandtyrant: [{ t: 'stage', n: 4 }, { t: 'kills', n: 60 }], stormchaser: [{ t: 'thunder', n: 1 }, { t: 'stage', n: 4 }],
+};
+function solProg() { return save.prog || (save.prog = { stage: {}, thunder: 0 }); }
+function reqProgress(q) { const P = solProg(), S = save.stats || {}, best = Math.max(0, ...Object.values(P.stage || {}));
+  switch (q.t) { case 'matches': return [Math.min(q.n, S.matches || 0), q.n]; case 'kills': return [Math.min(q.n, S.kills || 0), q.n]; case 'stage': return [Math.min(q.n, best), q.n]; case 'stageOf': return [Math.min(q.n, P.stage[q.id] || 0), q.n];
+    case 'own': return [save.owned.includes(q.id) ? 1 : 0, 1]; case 'thunder': return [Math.min(q.n, P.thunder || 0), q.n]; } return [1, 1]; }
+function reqText(q) { const stg = n => STAGE_NAME[n - 1] || 'Elder'; switch (q.t) { case 'matches': return 'Play ' + q.n + ' matches'; case 'kills': return 'Defeat ' + q.n + ' creatures'; case 'stage': return 'Grow any creature into ' + (n => n === 2 ? 'a Juvenile' : n === 3 ? 'an Adult' : 'an Elder')(q.n);
+  case 'stageOf': return 'Grow a ' + ALIEN[q.id].name + ' into ' + (q.n === 3 ? 'an Adult' : stg(q.n)); case 'own': return 'Unlock the ' + (ALIEN[q.id] ? ALIEN[q.id].name : q.id); case 'thunder': return 'Survive a Thunderstorm'; } return ''; }
+function reqsMet(a) { return (SOL_REQ[a.id] || []).every(q => { const [x, y] = reqProgress(q); return x >= y; }); }
+function reqsHTML(a) { const R = SOL_REQ[a.id]; if (!R) return ''; return R.map(q => { const [x, y] = reqProgress(q), ok = x >= y; return `<div style="color:${ok ? '#7dffb2' : '#ffb36a'};font-size:12px">${ok ? '✔' : '🔒'} ${reqText(q)}${y > 1 ? ` (${x}/${y})` : ''}</div>`; }).join(''); }
 const DESERT_ROSTER = [
   ['cavelurker', 'Cave Lurker', 'rare', 28, 'lunge', ['clamp', 'Clamp', 'its jaws', 2], 'carrion', 'predator', ['night'], 'Deep caves by day; it comes out at night to hunt', false,
     { sp: 'blackpanther', hue: 230, sat: 10, lig: 16, hue2: 220 },
@@ -1787,7 +1810,7 @@ function applyDesign(d, m) { // give a creature a hand-made look (used by the de
     if (!DESERT_ACTIVE.has(id)) { const c = tmpl[rarity].cost || {}; REMOVED_CUSTOM[id] = [rarity === 'common' && i <= 3 ? 0 : c.dna || 0, c.adna || 0]; return; }
     const d = JSON.parse(JSON.stringify(tmpl[rarity])); delete REMOVED_CUSTOM[id];
     Object.assign(d, { id, name, planet: 'dune', kind: STARTER_IDS.includes(id) ? 'basic' : 'wild', rarity, ability: AB[ability] ? ability : 'dash', lore, idx: i, res: ['dune'], forms: null, size, diet, behavior, home, ugHome: ug, adapts: adapts.slice(), custom: true, desert: true, seed: hashStr(id), myth: false, adapt: false });
-    if (STARTER_IDS.includes(id)) { d.cost = { dna: 0 }; d.starter = true; }
+    if (STARTER_IDS.includes(id)) { d.cost = { dna: 0 }; d.starter = true; } else if (SOL_PRICE[id]) d.cost = Object.assign({}, SOL_PRICE[id]);
     d.look.seed2 = hashStr(id + 'look'); d.look.habitat = 'dune'; d.look.habitats = ['dune'];
     if (body && AB[body[0]]) d.body2 = { ab: body[0], name: body[1], from: body[2], need: body[3], cd: AB[body[0]].cd };
     Object.assign(d, DESERT_EXTRA[id] || {}); if (d.hpK) d.hp = Math.round(d.hp * d.hpK); if (d.spdK) d.spd = Math.round(d.spd * d.spdK); d.sizeClass = sizeClassOf(size); applyDesign(d, { look });
@@ -3774,6 +3797,7 @@ function addXP(e, n) {
     e.lvl++; e.stageT = 0; recalc(e); e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.3);
     if (e === G.player && e.lvl === 5 && G.mode !== 'tutorial') { const S = tstat(); const pl = G.planet || e.def.planet; if (!S.alpha[pl]) { S.alpha[pl] = 1; persist(); setTimeout(trialCheck, 1500); } }
     if (e.lvl >= 2 && G.sol && G.mode !== 'tutorial') grantGrowthAdapt(e);
+    if (e === G.player && G.sol && G.mode !== 'tutorial') { const P = solProg(); if ((P.stage[e.def.id] || 0) < e.lvl) { P.stage[e.def.id] = e.lvl; persist(); } }
     if (false) { if (e === G.player) { e.adQ = (e.adQ || 0) + 1; if (e.adQ === 1) setTimeout(() => G && e.alive && offerAdaptation(e), 900); } else offerAdaptation(e); }
     if (e === G.player) { banner('Grew into ' + LEVELS[e.lvl - 1].n + '!', '#7dffb2'); sfx(660, 0.15); if (e.lvl === 5 && (save.titan || {})[e.def.id]) setTimeout(() => G && becomeTitan(e, 'Your awakened hidden evolution surges!'), 1200); }
   }
@@ -5021,7 +5045,7 @@ function spawnStormChasers() { const p = G.player, def = ALIEN.stormchaser; if (
 function thunderStep(W, dt) { const p = G.player; W.k = (W.k || 0) - dt; if (W.flash > 0) W.flash -= dt; if (W.k > 0 || !p) return; W.k = 0.9 + Math.random() * 1.2;
   const chasers = G.creatures.filter(e => e.alive && e.def.conduct && !e.ug && d2(e, p) < 2600 * 2600), hit = chasers.length && Math.random() < 0.3 ? pick(chasers) : null, a = Math.random() * 6.283, d = 300 + Math.random() * 1500, x = hit ? hit.x : p.x + Math.cos(a) * d, y = hit ? hit.y : p.y + Math.sin(a) * d;
   addBolt(x + (Math.random() - 0.5) * 200, y - 900, x, y, 6, '#dfe8ff'); W.flash = 0.18; if (p.ug) return; for (const e of G.creatures) if (e.alive && !e.ug && (e.x - x) ** 2 + (e.y - y) ** 2 < (90 + e.r) ** 2 && !e.inCave) zap(e, 26 + e.maxhp * 0.05, null); }
-function endThunder() { for (const e of G.creatures) if (e.stormBorn && e.alive && e !== G.player) { e.alive = false; e.hp = 0; } G.creatures = G.creatures.filter(e => !e.stormBorn || e === G.player); banner('⛈️ The Storm Chasers ride the last of the storm away…', '#9fe3ff'); }
+function endThunder() { if (G.player && G.player.alive && G.mode !== 'tutorial') { solProg().thunder = (solProg().thunder || 0) + 1; persist(); } for (const e of G.creatures) if (e.stormBorn && e.alive && e !== G.player) { e.alive = false; e.hp = 0; } G.creatures = G.creatures.filter(e => !e.stormBorn || e === G.player); banner('⛈️ The Storm Chasers ride the last of the storm away…', '#9fe3ff'); }
 function drawThunderOverlay(W, fade) { ctx.fillStyle = `rgba(16,24,48,${0.38 * fade})`; ctx.fillRect(0, 0, VW, VH); ctx.strokeStyle = 'rgba(190,210,240,.45)'; ctx.lineWidth = 1.3; for (let i = 0; i < 120; i++) { const x = (i * 157.3 + G.t * 120) % VW, y = (i * 83.1 + G.t * 900 * (0.8 + (i % 5) * 0.1)) % VH; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 22); ctx.stroke(); }
   if (W.flash > 0) { ctx.fillStyle = `rgba(230,240,255,${W.flash * 2.5})`; ctx.fillRect(0, 0, VW, VH); } }
 // =====================================================================
@@ -6139,6 +6163,7 @@ function trialModal(id) {
   modal(a.name, `<div style="color:${E.col};font-weight:800;margin-bottom:6px">ELDER GOD · ${PLANETS[a.planet].full}</div><div style="font-size:13px;color:#ccc;margin-bottom:8px">${a.lore}</div><div style="font-size:13px;margin-bottom:8px">Abilities (keys 1-5): ${abs}<br>Warps the world into <b>${WARP_NAME[a.warp]}</b> as it moves.</div>${rows}`,
     ready && !owns(id) ? [['Awaken', () => buy(a, () => {}, 'all trials completed')], ['Later', null]] : [['Close', null]]);
 }
+function godTrialsSoon() { modal('⚡ God Trials: coming soon', `<div style="text-align:left;line-height:1.5">The old Elder Trials are gone. In their place, the <b style="color:#ffd25a">gods of Solkar</b> are coming: huge, legendary creatures you will earn by passing a set of trials on the planet itself, such as surviving its deadliest weather, growing its rarest creatures into Elders and hunting in every biome.<br><br><span style="color:#9fe3ff">Keep growing your creatures and collecting DNA, Ancient DNA and Unknown DNA. They will count towards the God Trials when they arrive.</span></div>`, [['Can\'t wait', null]]); }
 function eldersOverview() {
   const rows = ELDERS.map(E => { const own = owns(E.id), d = trialsDone(E.id), n = ELDER_TRIALS[E.id].length; return `<div style="display:flex;justify-content:space-between;gap:8px;margin:5px 0;text-align:left"><span style="color:${E.col};font-weight:800">${E.name}</span><span>${own ? '<b style="color:#7dffb2">AWAKENED</b>' : d + '/' + n + ' trials'}</span></div>`; }).join('');
   modal('Elder God Trials', `<div style="font-size:13px;color:#ccc;margin-bottom:8px">Elder Gods are earned, never bought. Each demands hard trials: boss hunts, sacrifices at the altar, Alpha conquests and rare creatures. Open the <b>Elder Gods</b> tab in the Lab for details.</div>${rows}`, [['Open Lab', () => { labTab = 'elder'; labPage = 0; const lb = $('bLab'); if (lb) lb.click(); }], ['Close', null]]);
@@ -9327,6 +9352,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '2.0', date: '2026-11-14', title: 'Prices, requirements and the God Trials', items: [
+    'Every creature now has its own price in DNA (and Ancient DNA for the bigger ones; the Storm Chaser also needs Unknown DNA), set by its rarity, size and power',
+    'Creatures now have unlock requirements, such as growing a creature into an Adult or Elder, unlocking a related creature, defeating creatures or surviving a Thunderstorm. They show on each creature in the lab',
+    'The Elder Trials have been removed. The God Trials, for the gods of Solkar, are coming soon',
+  ] },
   { v: '1.9', date: '2026-11-14', title: 'The scent of blood', items: [
     'Predators can smell wounded prey (bleeding or badly hurt) from far away and come for it; as a predator you get a 🩸 scent pointer to the nearest wounded prey',
     'The Sand Tyrant has been completely redrawn: one muscular body from snout to tail, sunlit and shaded, scaly skin, rows of boulder plates, huge striding legs, a rocky brow, teeth and real bull horns',
@@ -9417,7 +9447,7 @@ function renderAdPromo(withReward) {
   const box = document.getElementById('adBox'); if (!box) return;
   const rewardBtn = withReward && G && G.earned && G.earned.dna > 0 ? `<button class="btn small gold" id="adReward">▶ Watch an ad: double your ${G.earned.dna} DNA</button>` : '';
   if (ADS.ready) { box.innerHTML = rewardBtn ? `<div style="margin-top:8px">${rewardBtn}</div>` : ''; }
-  else { const picks = [['Unlock exclusive creatures with codes', 'Codes', () => { showScreen('menu'); redeemDialog(); }], ['Earn an Elder God through its trials', 'Elder Trials', () => { showScreen('menu'); eldersOverview(); }], ['Get DNA packs and premium creatures', 'Store', () => { storeFrom = 'menu'; showScreen('store'); renderStore(); }]];
+  else { const picks = [['Unlock exclusive creatures with codes', 'Codes', () => { showScreen('menu'); redeemDialog(); }], ['God Trials: the gods of Solkar (coming soon)', 'God Trials', () => { showScreen('menu'); godTrialsSoon(); }], ['Get DNA packs and premium creatures', 'Store', () => { storeFrom = 'menu'; showScreen('store'); renderStore(); }]];
     const pk = picks[ADS.deaths % picks.length];
     box.innerHTML = `<div style="margin:10px auto 0;max-width:420px;padding:8px 12px;border:1px dashed #5a46a0;border-radius:12px;font-size:13px;color:#cfc4ef">${pk[0]} <button class="btn small" id="adPromo" style="margin-left:6px">${pk[1]}</button></div>`;
     $('adPromo').onclick = pk[2]; return; }
@@ -9613,7 +9643,7 @@ function renderLab() {
     c.appendChild(info);
     const b = document.createElement('button'); b.className = 'btn';
     if (own) { b.textContent = save.equipped === a.id ? 'Equipped · Skins' : 'Equip'; b.className += ' green'; b.onclick = () => { save.equipped = a.id; persist(); renderLab(); skinPicker(a); }; }
-    else if (a.cost && (a.cost.dna != null || a.cost.adna != null || a.cost.mdna != null || a.cost.shards) && !a.cost.usd && !a.cost.tokens) { b.textContent = costText(a); if (a.cost.adna) b.className += ' gold'; if (a.cost.mdna) b.style.cssText = 'background:linear-gradient(#7a2a9a,#4a1060);border-color:#e05cff;color:#fff'; b.disabled = !canAfford(a); b.onclick = () => buy(a, () => { save.dna -= a.cost.dna || 0; save.adna -= a.cost.adna || 0; save.mdna -= a.cost.mdna || 0; if (a.cost.shards) save.shards[a.cost.shards.b] -= a.cost.shards.n; }); if (a.cost.shards) { const sh = document.createElement('div'); sh.className = 'st'; sh.style.color = '#ffb3a0'; sh.textContent = 'You have ' + shardCount(a.cost.shards.b) + ' / ' + a.cost.shards.n + ' ' + BOSS_INFO[a.cost.shards.b].short + ' Soul Shards'; c.appendChild(sh); } }
+    else if (a.cost && (a.cost.dna != null || a.cost.adna != null || a.cost.mdna != null || a.cost.shards) && !a.cost.usd && !a.cost.tokens) { b.textContent = costText(a); if (a.cost.adna) b.className += ' gold'; if (a.cost.mdna) b.style.cssText = 'background:linear-gradient(#7a2a9a,#4a1060);border-color:#e05cff;color:#fff'; b.disabled = !canAfford(a) || !reqsMet(a); if (!reqsMet(a)) { b.textContent = '🔒 ' + costText(a); b.title = (SOL_REQ[a.id] || []).map(reqText).join(' · '); } if (SOL_REQ[a.id]) { const rq = document.createElement('div'); rq.className = 'st'; rq.innerHTML = reqsHTML(a); c.appendChild(rq); } b.onclick = () => buy(a, () => { save.dna -= a.cost.dna || 0; save.adna -= a.cost.adna || 0; save.mdna -= a.cost.mdna || 0; if (a.cost.shards) save.shards[a.cost.shards.b] -= a.cost.shards.n; }); if (a.cost.shards) { const sh = document.createElement('div'); sh.className = 'st'; sh.style.color = '#ffb3a0'; sh.textContent = 'You have ' + shardCount(a.cost.shards.b) + ' / ' + a.cost.shards.n + ' ' + BOSS_INFO[a.cost.shards.b].short + ' Soul Shards'; c.appendChild(sh); } }
     else if (a.kind === 'exclusive') { b.textContent = 'Code only'; b.className += ' gold'; b.onclick = redeemDialog; }
     else if (a.kind === 'elder') { const rd = trialsReady(a.id), dn = trialsDone(a.id), tn = ELDER_TRIALS[a.id].length; b.textContent = rd ? 'Awaken' : `Trials ${dn}/${tn}`; b.className += rd ? ' green' : ' gold'; b.onclick = () => trialModal(a.id); }
     else if (a.kind === 'premium') { b.textContent = a.cost.usd; b.className += ' gold'; b.onclick = () => premiumBuy(a); }
@@ -9678,7 +9708,7 @@ function modal(title, html, btns) {
 }
 
 if ('serviceWorker' in navigator && serverHosted()) navigator.serviceWorker.register('/sw.js').catch(() => {});
-chatInit(); $('bTrials').onclick = () => eldersOverview(); $('bCodes').onclick = redeemDialog; renderNews(); if (CHANGELOG[0] && save.seenVer !== CHANGELOG[0].v && save.tutorialDone) setTimeout(showChangelog, 900); else if (!save.seenVer && CHANGELOG[0]) { save.seenVer = CHANGELOG[0].v; persist(); }
+chatInit(); $('bTrials').onclick = () => godTrialsSoon(); $('bCodes').onclick = redeemDialog; renderNews(); if (CHANGELOG[0] && save.seenVer !== CHANGELOG[0].v && save.tutorialDone) setTimeout(showChangelog, 900); else if (!save.seenVer && CHANGELOG[0]) { save.seenVer = CHANGELOG[0].v; persist(); }
 refreshMenu();
 cloudInit();
 requestAnimationFrame(t => { last = t; running = true; loop(t); });
