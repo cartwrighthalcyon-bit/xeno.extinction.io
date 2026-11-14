@@ -4096,7 +4096,7 @@ function spawnFood(r = Math.random) {
   if (G.under && r() < 0.1) return spawnUnderFood(r);
   const ev = G.event && r() < 0.05;
   let x = r() * WORLD, y = r() * WORLD; const fpid = biomeAt(x, y); let type = pickFoodType(r, fpid);
-  if (G.sol) { for (let k = 0; k < 6 && (inObstacle(x, y, 10) || (solDist(x, y) > G.sol.heart && solDist(x, y) < G.sol.ringIn && r() < 0.55)); k++) { x = r() * WORLD; y = r() * WORLD; } const [ft, fk] = solFood(x, y, r); G.food.push({ x, y, r: 7 + r() * 4, type: ft, kind: fk, v: (r() * 1000) | 0, xp: foodKindXp(ft, fk), ph: r() * 6, pid: fpid }); return; }
+  if (G.sol) { const [fx0, fy0, ft, fk] = solFoodSpot(r); x = fx0; y = fy0; G.food.push({ x, y, r: 7 + r() * 4, type: ft, kind: fk, v: (r() * 1000) | 0, xp: foodKindXp(ft, fk), ph: r() * 6, pid: fpid }); return; }
   const rich = G.zones.filter(z => z.k === 'oasis' || z.k === 'grove' || z.k === 'kelp' || z.k === 'scrap');
   if (rich.length && r() < 0.22) { const z = rich[(r() * rich.length) | 0], a = r() * 6.28, d = r() * z.r * 0.8; x = z.x + Math.cos(a) * d; y = z.y + Math.sin(a) * d; type = z.k === 'scrap' ? 'metal' : 'plant'; }
   for (let k = 0; k < 6 && inObstacle(x, y, 10); k++) { x = r() * WORLD; y = r() * WORLD; }
@@ -4104,7 +4104,7 @@ function spawnFood(r = Math.random) {
   G.food.push({ x, y, r: ev ? 11 : 7 + r() * 4, type, kind, v: (r() * 1000) | 0, xp: ev ? 6 : foodKindXp(type, kind), token: ev, ph: r() * 6, pid: fpid });
 }
 function spawnWild(natives, fixedLvl = 0) {
-  if (natives) natives = natives.filter(n => !n.stormOnly && n.kind !== 'exclusive'); // storm creatures only come with the storm
+  if (natives) natives = rareGate(natives.filter(n => !n.stormOnly && n.kind !== 'exclusive')); // storm creatures only come with the storm; gods and legendaries are one-of-a-kind and rare
   if (!natives || !natives.length) return; // this planet has no creatures right now
   const weights = natives.map(n => (n.behavior === 'grazer' ? 3 : n.behavior === 'territorial' ? 1.5 : 1.2) * RARITY[n.rarity || 'common'].w);
   let tot = weights.reduce((a, b) => a + b, 0), r = Math.random() * tot, def = natives[0];
@@ -4504,6 +4504,7 @@ function buildSolkar(wr) {
   { const c0 = CNT; CNT = Math.min(CNT, 34); buildProps('dune', wr); buildEnv('dune', wr); CNT = c0; }
   // keep shelter scarce in the Sand Pit and none on the lava
   G.cover = G.cover.filter(c => { const d = solDist(c.x, c.y); return d > g.ringOut ? true : d < g.heart ? false : wr() < 0.12; });
+  moreCover(wr); // bushes to hide in around the oases, springs and groves
   { let n = 0; G.caves = G.caves.filter(c => c.sol || (solDist(c.x, c.y) > g.ringOut + 100 && n++ < Math.min(40, Math.round(4 * CNT / 12.46 + 4)))); }
   G.traps = (G.traps || []).filter(t => solDist(t.x, t.y) > g.ringOut && wr() < 0.35);
   const lavaHit = (x, y, r) => G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + r);
@@ -5947,6 +5948,62 @@ function drawDuneMammoth(e) { const F = quadFrame(e), { r, a, at, t, mv } = F, l
   if (e.screechT > 0 && !e.preview) { e.screechT -= 1 / 60; const k = 1 - e.screechT / 0.8; ctx.strokeStyle = `rgba(255,240,210,${0.7 * (1 - k)})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(e.x, e.y, r + (420 + r * 2) * k, 0, 7); ctx.stroke(); }
   return true; }
 { const b = drawSolSky; drawSolSky = function (vx0, vy0, vx1, vy1) { const r0 = b(vx0, vy0, vx1, vy1); drawEchoSense(vx0, vy0, vx1, vy1); return r0; }; }
+// =====================================================================
+//  SURVIVAL: rare gods and legendaries, food where it really grows, hiding places, and wild animals that try to stay alive
+// =====================================================================
+// ---- food grows where it naturally would: plants by water, in groves, brush and grass; bugs in brush, grass and under rocks; bones by skeletons; minerals on bare rock
+const SOL_FOOD_AT = { oasis: [['plant', 'fruit', 3], ['plant', 'leaf', 3], ['plant', 'seeds', 1], ['meat', 'insect', 2]], spring: [['plant', 'leaf', 3], ['plant', 'mushroom', 1], ['meat', 'insect', 2], ['rock', 'crystal', 1]], mud: [['meat', 'insect', 3], ['plant', 'root', 2], ['plant', 'mushroom', 1]],
+  brush: [['plant', 'seeds', 3], ['plant', 'leaf', 2], ['plant', 'cactus', 1], ['meat', 'insect', 3]], deadgrass: [['plant', 'seeds', 4], ['meat', 'insect', 3]], rebirth: [['plant', 'fruit', 4], ['plant', 'leaf', 2], ['plant', 'mushroom', 1], ['meat', 'insect', 1]],
+  shardmeadow: [['rock', 'glass', 2], ['rock', 'crystal', 1], ['plant', 'sunlight', 1], ['meat', 'insect', 1]], rock: [['meat', 'insect', 3], ['rock', 'rock', 2], ['rock', 'ore', 1], ['plant', 'root', 1]], skull: [['meat', 'bone', 4], ['meat', 'carrion', 1], ['meat', 'insect', 1]] };
+function pickW(list, r) { let t = list.reduce((s, x) => s + x[2], 0) * r(); for (const x of list) { t -= x[2]; if (t <= 0) return x; } return list[0]; }
+function solFoodSpot(r) { const roll = r(), O = G.obstacles, Z = G.zones;
+  const okAt = (x, y) => x > 120 && y > 120 && x < WORLD - 120 && y < WORLD - 120 && !inObstacle(x, y, 10) && !G.lava.some(l => (x - l.x) ** 2 + (y - l.y) ** 2 < (l.r + 30) ** 2) && !Z.some(z => (z.k === 'tar' || z.k === 'quicksand') && (x - z.x) ** 2 + (y - z.y) ** 2 < z.r * z.r);
+  for (let k = 0; k < 6; k++) {
+    if (roll < 0.55 && Z.length) { const z = Z[(r() * Z.length) | 0]; if (z.fake || !SOL_FOOD_AT[z.k]) continue; const q = r() * 6.283, d = (z.k === 'oasis' ? z.r * (0.62 + r() * 0.45) : z.k === 'spring' ? z.r * (1.1 + r() * 1.6) : Math.sqrt(r()) * z.r), x = z.x + Math.cos(q) * d, y = z.y + Math.sin(q) * d; if (!okAt(x, y)) continue; const [t, kd] = pickW(SOL_FOOD_AT[z.k], r); return [x, y, t, kd]; } // around a feature that feeds things
+    if (roll < 0.75 && O.length) { const o = O[(r() * O.length) | 0], kd = o.k === 'skull' ? 'skull' : (o.k === 'boulder' || o.k === 'mesa' || o.k === 'monolith' || o.k === 'rtree') ? 'rock' : null; if (!kd) continue; const q = r() * 6.283, d = o.r + 12 + r() * 60, x = o.x + Math.cos(q) * d, y = o.y + Math.sin(q) * d; if (!okAt(x, y)) continue; const [t, f] = pickW(SOL_FOOD_AT[o.k === 'rtree' ? 'rebirth' : kd], r); return [x, y, t, f]; } // under rocks and by skeletons
+    const x = r() * WORLD, y = r() * WORLD; if (!okAt(x, y)) continue; const reg = solRegion(x, y); if (reg === 'pit' && r() < 0.7) continue; // the bare Sand Pit has little to eat
+    const [t, f] = solFood(x, y, r); return [x, y, t, f]; }
+  const x = r() * WORLD, y = r() * WORLD, [t, f] = solFood(x, y, r); return [x, y, t, f]; }
+// ---- gods and legendary creatures: only one of each in the world, and very rarely
+function rareGate(natives) { if (!G.sol) return natives; const wild = c => c.alive && !c.isPlayer && !c.remote && !c.isBot, godUp = G.creatures.some(c => wild(c) && c.def.god);
+  return natives.filter(n => n.god ? (!godUp && Math.random() < 0.01) : n.rarity === 'legendary' ? (!G.creatures.some(c => wild(c) && c.def.id === n.id) && Math.random() < 0.1) : true); }
+// ---- rock crevices: a small creature that keeps still against a big rock or a skeleton is hidden from hunters
+function tuckStep(e, dt) { if (!G.sol || e.ug || (e.air || 0) > 0.5) { e.tucked = false; return; } if ((e.tuckK = (e.tuckK || 0) - dt) > 0) return; e.tuckK = 0.3;
+  const was = e.tucked; e.tucked = false; if (e.def.size >= 22 || !(e.stillT > 0.8) || e.cast) return;
+  for (const o of sgNear(G.obstacles, G.ogrid, e.x, e.y)) { if (!['boulder', 'mesa', 'monolith', 'skull', 'rtree', 'meteor', 'spire'].includes(o.k) || o.r < e.r * 1.6) continue; if ((e.x - o.x) ** 2 + (e.y - o.y) ** 2 < (o.r + e.r + 16) ** 2) { e.tucked = true; break; } }
+  if (e.tucked && !was && e === G.player) floatText(e.x, e.y - e.r, 'hidden in a rock crevice', '#d8c8a8'); }
+// ---- wild animals try to stay alive: watch for hunters and run for cover, keep with the herd, drink, rest in the shade at midday, and sleep off a big meal
+function isHunter(o) { return o.def.diet && DIETS[o.def.diet] && DIETS[o.def.diet].eats.includes('meat') && (o.def.behavior === 'predator' || o.ai === 'predator'); }
+function hidingSpot(e, from) { let best = null, bd = 900 * 900; // a bush to hide in, or a crevice for something small
+  for (const c of G.cover) { const dd = (c.x - e.x) ** 2 + (c.y - e.y) ** 2; if (dd < bd && (!from || (c.x - from.x) ** 2 + (c.y - from.y) ** 2 > dd * 0.6)) { bd = dd; best = { x: c.x, y: c.y }; } }
+  if (e.def.size < 22) for (const o of sgNear(G.obstacles, G.ogrid, e.x, e.y)) { if (!['boulder', 'mesa', 'monolith', 'skull', 'rtree'].includes(o.k)) continue; const q = Math.atan2(e.y - o.y, e.x - o.x), x = o.x + Math.cos(q) * (o.r + e.r + 6), y = o.y + Math.sin(q) * (o.r + e.r + 6), dd = (x - e.x) ** 2 + (y - e.y) ** 2; if (dd < bd) { bd = dd; best = { x, y }; } }
+  return best; }
+function survHunters() { if (G._hT !== G.t) { G._hT = G.t; G._hunters = G.creatures.filter(o => o.alive && isHunter(o)); } return G._hunters; }
+function survSpots() { if (!G._sv || G._sv.t < G.t - 10) G._sv = { t: G.t, water: G.zones.filter(z => !z.fake && (z.k === 'oasis' || z.k === 'spring')), shade: (G.sol.shade || []).concat(G.obstacles.filter(o => o.k === 'rtree' || o.k === 'mesa')) }; return G._sv; }
+function survNearest(list, e, R) { let best = null, bd = R * R; for (const z of list) { const dd = (z.x - e.x) ** 2 + (z.y - e.y) ** 2; if (dd < bd) { bd = dd; best = z; } } return best; }
+function survivalThink(e) { const S = e.surv || (e.surv = { mode: null, t: 0 }), pred = !!isHunter(e), dayK = ((G.t + 40) % (DAY_LEN + NIGHT_LEN)) / DAY_LEN;
+  if (!pred && e.def.behavior !== 'territorial') { // prey stay alert
+    let threat = null, td = 1e18; const R = 520 + e.r * 5; for (const o of survHunters()) { if (o === e || !o.alive || !!o.ug !== !!e.ug || o.def.size < e.def.size * 0.6 || allied(o, e) || !visibleTo(o) && d2(o, e) > 200 * 200) continue; const dd = d2(o, e); if (dd < R * R && dd < td) { td = dd; threat = o; } }
+    if (threat) { const h = hidingSpot(e, threat); if (h && Math.hypot(h.x - e.x, h.y - e.y) < 900) { S.mode = 'hide'; S.x = h.x; S.y = h.y; S.t = 8 + Math.random() * 6; S.from = threat; return; } e.fleeTarget = threat; S.mode = null; return; } } // run for cover, or just run
+  if (S.mode) return;
+  if (pred && e.digest > 0 && !e.target) { S.mode = 'rest'; S.t = 8 + Math.random() * 8; return; } // sleep off a big meal
+  if (!e.target && !e.fleeTarget && Math.random() < 0.25) { const water = !e.def.lavaDweller && survNearest(survSpots().water, e, 2600);
+    if (water && Math.random() < 0.4) { const q = Math.atan2(e.y - water.y, e.x - water.x), d = water.k === 'oasis' ? water.r * 0.66 : water.r * 1.1; S.mode = 'drink'; S.x = water.x + Math.cos(q) * d; S.y = water.y + Math.sin(q) * d; S.t = 14 + Math.random() * 8; return; } // walk to the water's edge to drink
+    if (dayK > 0.32 && dayK < 0.72 && !e.def.lavaDweller) { const sh = survNearest(survSpots().shade, e, 1800); if (sh) { const q = Math.random() * 6.283; S.mode = 'shade'; S.x = sh.x + Math.cos(q) * sh.r * 0.6; S.y = sh.y + Math.sin(q) * sh.r * 0.6; S.t = 12 + Math.random() * 10; return; } } // rest in the shade through the heat of the day
+    if (e.def.behavior === 'grazer') { let n = 0, cx = 0, cy = 0; for (const o of G.creatures) if (o !== e && o.alive && o.def.id === e.def.id && d2(o, e) < 2200 * 2200) { n++; cx += o.x; cy += o.y; } if (n) { cx /= n; cy /= n; if ((cx - e.x) ** 2 + (cy - e.y) ** 2 > 420 * 420) { S.mode = 'herd'; S.x = cx; S.y = cy; S.t = 6; } } } } } // stay with the herd
+function survivalStep(e, dt) { if (!G.sol || e.isPlayer || e.isBot || e.remote || e.ug || e.inStomach || e.carriedBy || e.def.leviathan || e.def.floater || e.def.vinepit) return 1;
+  if ((e.svK = (e.svK || 0) - dt) <= 0) { e.svK = 0.8 + Math.random() * 0.6; const p = G.player; if (!p || d2(e, p) < 4200 * 4200) survivalThink(e); } // only animals near enough to matter need to think
+  const S = e.surv; if (!S || !S.mode) return 1; S.t -= dt; if (S.t <= 0 || (e.target && S.mode !== 'hide')) { S.mode = null; return 1; }
+  if (S.mode === 'rest') { e.vx *= 0.5; e.vy *= 0.5; return 0.15; }
+  const dx = S.x - e.x, dy = S.y - e.y, d = Math.hypot(dx, dy) || 1, arrive = S.mode === 'herd' ? 260 : 30;
+  if (d > arrive) { const v = (e.spd || 100) * (S.mode === 'hide' ? 1.15 : 0.55) * dt; e.x += dx / d * v; e.y += dy / d * v; e.ang = Math.atan2(dy, dx); return 0; } // head there
+  if (S.mode === 'herd') { S.mode = null; return 1; }
+  if (S.mode === 'drink') { e.drinking = true; } e.vx = e.vy = 0; return 0; } // then keep still: drinking, resting, or hiding
+// ---- more bushes to hide in: around oases, springs and the Rebirth groves
+function moreCover(wr) { const tpl = G.cover.find(c => c.k) || { k: 'shrub', pid: 'dune' }, Z = G.zones.filter(z => !z.fake && (z.k === 'oasis' || z.k === 'spring' || z.k === 'rebirth' || z.k === 'brush'));
+  for (const z of Z) { const n = z.k === 'brush' ? 2 : z.k === 'rebirth' ? 4 : 3; for (let i = 0; i < n; i++) { const r = 55 + wr() * 40, q = wr() * 6.283, d = z.k === 'oasis' ? z.r * (0.75 + wr() * 0.5) : z.k === 'spring' ? z.r * 1.7 + wr() * 120 : Math.sqrt(wr()) * z.r * 0.8, x = z.x + Math.cos(q) * d, y = z.y + Math.sin(q) * d;
+      if (G.obstacles.some(o => Math.hypot(o.x - x, o.y - y) < o.r + r + 20) || G.cover.some(c => Math.hypot(c.x - x, c.y - y) < c.r + r + 30) || G.lava.some(l => Math.hypot(l.x - x, l.y - y) < l.r + r + 60)) continue;
+      G.cover.push({ pid: tpl.pid || 'dune', x, y, r, k: tpl.k, b: Array.from({ length: 7 }, () => [wr() * 6.283, wr() * r * 0.55, r * (0.35 + wr() * 0.3), wr()]) }); } } }
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -7660,7 +7717,7 @@ function shiftForm(e, pid) {
   return true;
 }
 function cycleForm(e) { const f = e.def.forms; if (!f) return; const cur = e.form || e.def.planet, i = f.indexOf(cur); shiftForm(e, f[(i + 1) % f.length]); }
-function visibleTo(target) { return !(target.fx.invis > 0 || target.fx.burrow > 0 || target.mimicHide); }
+function visibleTo(target) { return !(target.fx.invis > 0 || target.fx.burrow > 0 || target.mimicHide || target.tucked); }
 function has(e, p) { return e.def.passives && e.def.passives.includes(p); }
 function allied(a, b) { if (!a || !b) return false; return a === b || a.owner === b || b.owner === a || (!!a.owner && a.owner === b.owner) || (G && G.sol && a.def && b.def && a.def.id === b.def.id && !a.isBot && !b.isBot && !a.tutPrey && !b.tutPrey); } // on Solkar a herd never fights its own kind
 function knock(o, fromX, fromY, power) { if (has(o, 'heavy') || o.remote || immune(o, 'knockback')) return; const d = Math.hypot(o.x - fromX, o.y - fromY) || 1; o.vx += (o.x - fromX) / d * power; o.vy += (o.y - fromY) / d * power; }
@@ -8107,7 +8164,7 @@ function update(dt) {
     if (e.fx.slow > 0) sp *= 0.45;
     if (e.fx.stun > 0) sp = 0;
     if (e.fx.burrow > 0) sp *= 0.7;
-    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.harp) e.harp.t -= dt; reelStep(e, dt); stormStep(e, dt); sp *= glideStep(e, dt); sp *= lurkerStep(e, dt); sp *= tyrantStep(e, dt); burrowStep(e, dt); scentStep(e, dt); grassStep(e, dt); latchStep(e, dt); if (e.legT > 0) e.legT -= dt; if (e.def.fireproof) { if (e.fx.burn > 0 && e.def.heatMeter) e.heat = Math.min(100, (e.heat || 0) + 4); e.fx.burn = 0; } auraStep(e, dt); zoomStep(e, dt); heatStep(e, dt); sp *= leviStep(e, dt); sp *= vineStep(e, dt); rattleStep(e, dt); solarStep(e, dt); trapStep(e, dt); djinnStep(e, dt); golemStep(e, dt); cactusStep(e); beetleStep(e, dt); titanStep(e, dt); sp *= stormRider(e); sp *= carryStep(e, dt); sp *= o2Step(e, dt); if (e.def.jet && (e.air || 0) > 0.5) sp *= 1.6; if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
+    if (G.sol) { sp *= staminaStep(e, dt); if (e.def.lavaSwimmer && e.inLava) sp *= 1.4; if (e.def.landSlow && !e.inLava && !e.ug) sp *= 0.25; if (e.bastionT > 0) { e.bastionT -= dt; sp *= 0.12; e.fx.shield = Math.max(e.fx.shield || 0, 0.2); } if (e.def.hopper && e.lvl >= 2) sp *= 0.3 + 0.7 * Math.max(0, Math.sin(G.t * 5 + e.id)); if (e.swipeT > 0) e.swipeT -= dt; if (e.floatT > 0) { e.floatT -= dt; if (e.floatT <= 0 && e === G.player) floatText(e.x, e.y - e.r, 'your float runs out', '#e8d8b8'); } if (e.digest > 0) { e.digest -= dt; e.hp = Math.min(e.maxhp, e.hp + e.maxhp * 0.02 * dt); } e.stillT = Math.hypot(e.vx, e.vy) < 25 ? (e.stillT || 0) + dt : 0; if (e.vacT > 0) { updateVacuum(e, dt); sp *= 0.15; } sleepyStep(e, dt); flightStep(e, dt, moves(stageDef(e)).fly); perchRest(e, dt); if (e.harp) e.harp.t -= dt; reelStep(e, dt); stormStep(e, dt); sp *= glideStep(e, dt); sp *= lurkerStep(e, dt); sp *= tyrantStep(e, dt); burrowStep(e, dt); scentStep(e, dt); grassStep(e, dt); latchStep(e, dt); if (e.legT > 0) e.legT -= dt; if (e.def.fireproof) { if (e.fx.burn > 0 && e.def.heatMeter) e.heat = Math.min(100, (e.heat || 0) + 4); e.fx.burn = 0; } auraStep(e, dt); zoomStep(e, dt); heatStep(e, dt); sp *= leviStep(e, dt); sp *= vineStep(e, dt); rattleStep(e, dt); solarStep(e, dt); trapStep(e, dt); djinnStep(e, dt); golemStep(e, dt); tuckStep(e, dt); sp *= survivalStep(e, dt); cactusStep(e); beetleStep(e, dt); titanStep(e, dt); sp *= stormRider(e); sp *= carryStep(e, dt); sp *= o2Step(e, dt); if (e.def.jet && (e.air || 0) > 0.5) sp *= 1.6; if (e.rollT > 0) { e.rollT -= dt; sp *= 2.3; } if (e.def.sleepy && !e.isPlayer && !e.target && (G.t + e.id * 7) % 60 < 35) sp = 0; if (e.crippled > 0) { e.crippled -= dt; sp *= 0.5; } }
     if (e.fx.invis > 0) sp *= 1.15;
     if (e.fx.dash > 0) sp *= 3;
     // planet hazards
@@ -10642,6 +10699,12 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '3.0', date: '2026-11-14', title: 'Survival', items: [
+    'Gods and legendary creatures are now one of a kind: only one god can roam Solkar at a time, only one of each legendary species, and both are extremely rare to meet',
+    'Food grows where it really would: fruit and leaves around oases and springs, seeds and bugs in brush and dead grass, fruit under the Rebirth Trees, bugs under rocks, bones by skeletons. The bare Sand Pit has little to eat',
+    'More places to hide: bushes around oases, springs and groves, and small creatures that keep still against a big rock or skeleton hide in its crevices',
+    'Wild animals now try to survive: prey watch for hunters and run for cover, herds stick together, animals walk to the water to drink and rest in the shade through the heat of the day, and hunters sleep off a big meal',
+  ] },
   { v: '2.9', date: '2026-11-14', title: 'The God Trials open', items: [
     'God Trials are open: pass every trial for the Sand Leviathan or the Sandstorm Titan to earn it for free (menu → God Trials)',
     'Scorchwing Bat: Screech stuns every enemy its size or smaller, and its echolocation hears the footsteps and roars of creatures nearby, even in the dark',
