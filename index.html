@@ -6132,7 +6132,7 @@ function drawFlameBall(x, y, r, a, t, br, seed) { ctx.save(); ctx.globalComposit
   ctx.restore(); ctx.save(); for (let k = 0; k < 5; k++) { const life = (t * 0.6 + k / 5) % 1, q = a + Math.PI + Math.sin(k * 2.1) * 0.5, d = r * (1.3 + life * 1.6); ctx.fillStyle = `rgba(80,70,64,${0.18 * (1 - life)})`; ctx.beginPath(); ctx.arc(x + Math.cos(q) * d, y + Math.sin(q) * d, r * (0.3 + life * 0.5), 0, 7); ctx.fill(); } ctx.restore(); } // smoke
 function drawSolvaris(e) { const F = quadFrame(e), { r, a, at, t } = F, lvl = e.lvl || 1, night = isNight() && !e.preview, br = night ? 0.6 : 1, ca = Math.cos(a), sa = Math.sin(a);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(e.x, e.y, r * (2.6 + (night ? 0 : 0.9)), '255,210,120', 0.32 * br); ctx.restore(); // it always lights the ground around it, brightest by day
-  if (lvl === 1) { drawFlameBall(e.x, e.y, r * 1.15, a, t, br, e.id * 7 + 1); if (!e.preview && Math.random() < 0.5) G.parts.push({ x: e.x, y: e.y, vx: (Math.random() - 0.5) * 80, vy: (Math.random() - 0.5) * 80, life: 0.6, c: '#ffd060', s: 2 + Math.random() * 3 }); return true; }
+  if (lvl === 1) { drawWisp(e, e.x, e.y, r * 1.1, t, br); return true; } // the baby is a will-o'-the-wisp
   if (lvl === 2) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const Rn = mulberry32(e.id * 3); for (let k = 0; k < 70; k++) { const arm = k % 3, u = (k / 70 + t * 0.18) % 1, q = arm * 2.094 + u * 7 + t * 2.4, d = r * (0.25 + u * 1.15), x = e.x - ca * r * 0.25 + Math.cos(q) * d, y = e.y - sa * r * 0.25 + Math.sin(q) * d; glowAt(x, y, r * (0.18 - u * 0.1), u < 0.5 ? '255,245,210' : '255,190,90', (1 - u) * 0.6 * br); } ctx.restore(); // three spiral arms of light
     drawGodFigure(e, r * 0.72, a, t, br, 0.75, true); return true; } // a djinn of light rising out of its vortex
   if (lvl >= 4) { const n = lvl >= 5 ? 9 : 6; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < n; k++) { const q = t * 0.7 + k / n * 6.283, d = r * (1.55 + 0.12 * Math.sin(t * 2 + k)), x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d * 0.92; glowAt(x, y, r * 0.42, '255,220,140', 0.45 * br); glowAt(x, y, r * 0.16, '255,255,245', 1); ctx.strokeStyle = `rgba(255,250,220,${0.5 * br})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - r * 0.28, y); ctx.lineTo(x + r * 0.28, y); ctx.moveTo(x, y - r * 0.2); ctx.lineTo(x, y + r * 0.2); ctx.stroke(); } ctx.restore(); } // orbs of light with lens glints
@@ -6143,7 +6143,7 @@ function drawSolvaris(e) { const F = quadFrame(e), { r, a, at, t } = F, lvl = e.
   if (e.laserT > 0 && !e.preview) { const L = e.laserL || 800, W = 26 + r * 0.3, x1 = e.x + ca * L, y1 = e.y + sa * L; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,200,90,${e.laserT * 0.8})`; ctx.lineWidth = W * 2.4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,240,${Math.min(1, e.laserT * 2.5)})`; ctx.lineWidth = W * 0.6; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
   return true; }
 // ---- the god's body: golden skin and a body of light, seen from above: hair of light streaming back from a haloed head, broad shoulders, muscled arms with real hands, and a robe of light flowing behind
-function drawGodFigure(e, r, a, t, br, solid, djinnForm) { const ca = Math.cos(a), sa = Math.sin(a), A = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
+function drawGodFigureOld(e, r, a, t, br, solid, djinnForm) { const ca = Math.cos(a), sa = Math.sin(a), A = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const s0 = (k / 6 - 0.5) * 0.7, pts = []; for (let j = 0; j <= 10; j++) { const u = j / 10; pts.push(A(-0.15 - u * (djinnForm ? 1.6 : 1.9), s0 * (1 + u * 0.8) + Math.sin(t * 2.2 - u * 4 + k) * 0.12 * u)); } // ribbons of the robe of light, rippling behind it
     const L = [], Rr = []; for (let j = 0; j <= 10; j++) { const u = j / 10, p0 = pts[Math.max(0, j - 1)], p1 = pts[Math.min(10, j + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], m = Math.hypot(dx, dy) || 1, w = r * (0.09 - u * 0.075); L.push([pts[j][0] - dy / m * w, pts[j][1] + dx / m * w]); Rr.push([pts[j][0] + dy / m * w, pts[j][1] - dx / m * w]); }
     const g = ctx.createLinearGradient(...pts[0], ...pts[10]); g.addColorStop(0, `rgba(255,236,170,${0.42 * br})`); g.addColorStop(0.5, `rgba(255,196,110,${0.22 * br})`); g.addColorStop(1, 'rgba(255,160,70,0)'); ctx.fillStyle = g; ctx.beginPath(); L.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); for (let j = 10; j >= 0; j--) ctx.lineTo(...Rr[j]); ctx.closePath(); ctx.fill(); } ctx.restore();
@@ -6183,6 +6183,57 @@ function drawDjinn(e) { const F = quadFrame(e), { r, a, at, t } = F, solid = e.s
   ctx.strokeStyle = `rgba(90,62,34,${0.6 * al})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(...A(0.5, 0)); ctx.lineTo(...A(0.1, 0)); ctx.stroke(); // the crest ridge
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const sd of [-1, 1]) { const [x, y] = A(0.5, sd * 0.065); glowAt(x, y, r * 0.12, lvl >= 4 ? '120,240,255' : '255,190,80', 0.9); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(x, y, r * 0.04, r * 0.018, a + sd * 0.5, 0, 7); ctx.fill(); } ctx.restore(); // slanted burning eyes
   return true; }
+
+// =====================================================================
+//  v3.3: Solvaris after real sun-god art (Helios, Sol Invictus, Surya, Ra):
+//  a youthful radiant figure with a radiate crown and an aureole, flowing hair of light, real muscled arms,
+//  and a baby form that is a will-o'-the-wisp, a soft floating ball of light
+// =====================================================================
+function drawWisp(e, x, y, r, t, br) { const bob = Math.sin(t * 2.2) * r * 0.12, fl = 0.85 + 0.15 * Math.sin(t * 13) * Math.sin(t * 7.3), a = e.ang || 0; y += bob; // flickers like a candle, bobs as it floats
+  ctx.fillStyle = 'rgba(30,20,10,.12)'; ctx.beginPath(); ctx.ellipse(x + r * 0.2, y - bob + r * 0.9, r * 0.55, r * 0.25, 0, 0, 7); ctx.fill(); // its faint shadow on the ground below
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 14; k++) { const u = k / 14, q = a + Math.PI + Math.sin(t * 3 + u * 6) * 0.35 * u, d = r * (0.3 + u * 1.9); glowAt(x + Math.cos(q) * d, y + Math.sin(q) * d, r * (0.55 - u * 0.4), '255,236,190', (1 - u) * 0.35 * br); } // a wispy tail trailing behind
+  glowAt(x, y, r * 2.4, '255,226,160', 0.22 * br * fl); glowAt(x, y, r * 1.2, '255,240,200', 0.55 * fl); glowAt(x, y, r * 0.75, '230,240,255', 0.5 * fl); glowAt(x, y, r * 0.42, '255,255,255', 1); // a pale white heart in a soft golden halo
+  for (let k = 0; k < 5; k++) { const q = t * (1.2 + k * 0.3) + k * 1.3, d = r * (1.1 + 0.3 * Math.sin(t * 2 + k)); glowAt(x + Math.cos(q) * d, y + Math.sin(q) * d * 0.8, r * 0.14, '255,250,225', 0.8 * br); } // motes of light drifting round it
+  ctx.restore(); }
+function drawGodFigure(e, r, a, t, br, solid, djinnForm) { const ca = Math.cos(a), sa = Math.sin(a), A = (f, s) => [e.x + ca * r * f - sa * r * s, e.y + sa * r * f + ca * r * s];
+  const skin = (x0, y0, x1, y1) => { const g = ctx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, `rgba(255,234,190,${solid})`); g.addColorStop(0.5, `rgba(226,176,104,${solid})`); g.addColorStop(1, `rgba(168,116,52,${solid})`); return g; };
+  // ---- the robe (a chlamys of light) flowing behind
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 7; k++) { const s0 = (k / 6 - 0.5) * 0.7, pts = []; for (let j = 0; j <= 10; j++) { const u = j / 10; pts.push(A(-0.15 - u * (djinnForm ? 1.6 : 1.9), s0 * (1 + u * 0.8) + Math.sin(t * 2.2 - u * 4 + k) * 0.12 * u)); }
+    const L = [], Rr = []; for (let j = 0; j <= 10; j++) { const u = j / 10, p0 = pts[Math.max(0, j - 1)], p1 = pts[Math.min(10, j + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], m = Math.hypot(dx, dy) || 1, w = r * (0.09 - u * 0.075); L.push([pts[j][0] - dy / m * w, pts[j][1] + dx / m * w]); Rr.push([pts[j][0] + dy / m * w, pts[j][1] - dx / m * w]); }
+    const g = ctx.createLinearGradient(...pts[0], ...pts[10]); g.addColorStop(0, `rgba(255,236,170,${0.38 * br})`); g.addColorStop(0.5, `rgba(255,196,110,${0.2 * br})`); g.addColorStop(1, 'rgba(255,160,70,0)'); ctx.fillStyle = g; ctx.beginPath(); L.forEach((q, i) => i ? ctx.lineTo(...q) : ctx.moveTo(...q)); for (let j = 10; j >= 0; j--) ctx.lineTo(...Rr[j]); ctx.closePath(); ctx.fill(); } ctx.restore();
+  // ---- the aureole: a great disc of light behind the head and shoulders
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(...A(0.3, 0), r * 0.7, '255,214,130', 0.2 * br); ctx.restore();
+  // ---- a muscled limb: a rounded, tapering shape with light along its top edge
+  const limb = (p0, p1, w0, w1) => { const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, mx = p0[0] + dx * 0.4, my = p0[1] + dy * 0.4, wb = Math.max(w0, w1) * 1.15; // a rounded muscle, widest a little nearer the thicker end
+    const fill = skin(p0[0] + nx * wb, p0[1] + ny * wb, p0[0] - nx * wb, p0[1] - ny * wb); ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.moveTo(p0[0] + nx * w0, p0[1] + ny * w0); ctx.quadraticCurveTo(mx + nx * wb * 1.1, my + ny * wb * 1.1, p1[0] + nx * w1, p1[1] + ny * w1); ctx.lineTo(p1[0] - nx * w1, p1[1] - ny * w1); ctx.quadraticCurveTo(mx - nx * wb * 1.1, my - ny * wb * 1.1, p0[0] - nx * w0, p0[1] - ny * w0); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(p0[0], p0[1], w0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(p1[0], p1[1], w1, 0, 7); ctx.fill(); // rounded joints
+    ctx.strokeStyle = `rgba(255,250,225,${0.4 * solid})`; ctx.lineWidth = Math.max(1, w0 * 0.25); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(p0[0] + nx * w0 * 0.5, p0[1] + ny * w0 * 0.5); ctx.quadraticCurveTo(mx + nx * wb * 0.7, my + ny * wb * 0.7, p1[0] + nx * w1 * 0.4, p1[1] + ny * w1 * 0.4); ctx.stroke(); }; // light catching the top of the muscle
+  // ---- arms: relaxed at its sides, elbows bent a little, open palms held forward and full of light
+  for (const sd of [-1, 1]) { const sw = Math.sin(t * 1.3 + (sd > 0 ? 0 : Math.PI)) * 0.06, sh = A(0.1, sd * 0.42), el = A(-0.08 + sw, sd * 0.62), wr = A(0.2 + sw * 1.6, sd * 0.7);
+    limb(sh, el, r * 0.12, r * 0.085); limb(el, wr, r * 0.085, r * 0.055); // upper arm (deltoid and bicep), then the forearm tapering to the wrist
+    const q = Math.atan2(wr[1] - el[1], wr[0] - el[0]), hx = wr[0] + Math.cos(q) * r * 0.07, hy = wr[1] + Math.sin(q) * r * 0.07;
+    ctx.fillStyle = skin(hx - 4, hy - 4, hx + 4, hy + 4); ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.075, r * 0.06, q, 0, 7); ctx.fill(); // the palm
+    ctx.strokeStyle = `rgba(214,160,88,${solid})`; ctx.lineCap = 'round'; ctx.lineWidth = r * 0.028; for (let f = 0; f < 4; f++) { const s1 = (f - 1.5) * 0.026, b = q + (f - 1.5) * 0.12, x0 = hx + Math.cos(q) * r * 0.06 - Math.sin(q) * r * s1, y0 = hy + Math.sin(q) * r * 0.06 + Math.cos(q) * r * s1, L1 = r * (0.07 - Math.abs(f - 1.5) * 0.01); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(x0 + Math.cos(b) * L1, y0 + Math.sin(b) * L1, x0 + Math.cos(b - sd * 0.3) * L1 * 1.5, y0 + Math.sin(b - sd * 0.3) * L1 * 1.5); ctx.stroke(); } // four slightly curled fingers
+    const tq = q - sd * 1.0; ctx.beginPath(); ctx.moveTo(hx - Math.sin(q) * r * 0.04 * -sd, hy + Math.cos(q) * r * 0.04 * -sd); ctx.lineTo(hx + Math.cos(tq) * r * 0.09, hy + Math.sin(tq) * r * 0.09); ctx.stroke(); // the thumb, angled inward
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(hx + Math.cos(q) * r * 0.05, hy + Math.sin(q) * r * 0.05, r * 0.2, '255,240,190', 0.55 * br); ctx.restore(); } // light pooled in its palms
+  // ---- the torso: chest and back muscles over a narrower waist
+  const tg = ctx.createRadialGradient(...A(0.15, -0.15), r * 0.05, ...A(0, 0), r * 0.6); tg.addColorStop(0, `rgba(255,238,196,${solid})`); tg.addColorStop(0.55, `rgba(228,178,100,${solid})`); tg.addColorStop(1, `rgba(166,114,50,${solid})`); ctx.fillStyle = tg;
+  ctx.beginPath(); ctx.ellipse(...A(-0.22, 0), r * 0.2, r * 0.25, a, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(...A(0.06, 0), r * 0.26, r * 0.4, a, 0, 7); ctx.fill(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(...A(0.11, sd * 0.4), r * 0.13, r * 0.11, a, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = `rgba(140,92,38,${0.4 * solid})`; ctx.lineWidth = Math.max(1, r * 0.018); ctx.beginPath(); ctx.moveTo(...A(0.2, 0)); ctx.lineTo(...A(-0.36, 0)); ctx.stroke(); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(...A(0.15, sd * 0.08)); ctx.quadraticCurveTo(...A(0.04, sd * 0.3), ...A(0.17, sd * 0.42)); ctx.stroke(); } // spine and shoulder blades
+  const [cx, cy] = A(0.02, 0); ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(cx, cy, r * 0.3, '255,220,130', 0.35 * br); glowAt(cx, cy, r * 0.09, '255,255,245', 0.7); ctx.restore(); // its heart shines through
+  // ---- hair of light: long, flowing locks streaming back over the shoulders, white-gold and glowing
+  const [hx, hy] = A(0.4, 0); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const Rh = mulberry32(e.id * 5 + 11);
+  for (let k = 0; k < 22; k++) { const s0 = (Rh() - 0.5) * 0.28, len = 0.55 + Rh() * 0.45, ph = Rh() * 6, w = r * (0.02 + Rh() * 0.022), pts = []; for (let j = 0; j <= 8; j++) { const u = j / 8; pts.push(A(0.44 - u * len, s0 * (1 + u * 2.2) + Math.sin(t * 2.6 - u * 4.5 + ph) * 0.07 * u)); }
+    const g = ctx.createLinearGradient(...pts[0], ...pts[8]); g.addColorStop(0, `rgba(255,236,180,${0.42 * br})`); g.addColorStop(0.6, `rgba(255,196,100,${0.22 * br})`); g.addColorStop(1, 'rgba(255,170,70,0)'); ctx.strokeStyle = g; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke(); }
+  ctx.restore();
+  // ---- the head, its crown of hair, and a radiate crown of narrowing sun-rays (as in the old art of Helios and Sol)
+  const hg = ctx.createRadialGradient(hx + ca * r * 0.04, hy + sa * r * 0.04, r * 0.02, hx, hy, r * 0.16); hg.addColorStop(0, `rgba(255,250,228,${solid})`); hg.addColorStop(0.6, `rgba(255,224,150,${solid})`); hg.addColorStop(1, `rgba(220,166,80,${solid})`); ctx.fillStyle = hg; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.16, r * 0.135, a, 0, 7); ctx.fill(); // its hair seen from above, gleaming
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = `rgba(255,240,180,${0.8 * br})`; ctx.lineWidth = r * 0.025; ctx.beginPath(); ctx.ellipse(hx, hy, r * 0.17, r * 0.145, a, 0, 7); ctx.stroke(); // the gold circlet
+  for (let k = 0; k < 9; k++) { const q = a + (k / 8 - 0.5) * 3.0, ix = hx + Math.cos(q) * r * 0.17, iy = hy + Math.sin(q) * r * 0.145, L = r * (0.13 + (k % 2 ? 0.04 : 0.1) * (1 - Math.abs(k / 8 - 0.5) * 1.2)) * (0.95 + 0.05 * Math.sin(t * 4 + k)), w = r * 0.022, px = -Math.sin(q), py = Math.cos(q); // each ray narrowing to a point
+    const g = ctx.createLinearGradient(ix, iy, ix + Math.cos(q) * L, iy + Math.sin(q) * L); g.addColorStop(0, `rgba(255,236,160,${br})`); g.addColorStop(1, `rgba(255,255,240,${0.2 * br})`); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(ix + px * w, iy + py * w); ctx.lineTo(ix + Math.cos(q) * L, iy + Math.sin(q) * L); ctx.lineTo(ix - px * w, iy - py * w); ctx.closePath(); ctx.fill(); }
+  ctx.restore(); }
 
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
@@ -10880,6 +10931,12 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '3.3', date: '2026-11-14', title: 'Solvaris, after the real sun gods', items: [
+    'Solvaris now follows real sun-god art (Helios, Sol Invictus, Surya): a radiate crown of narrowing sun-rays, a gold circlet and an aureole of light.',
+    'Long flowing hair of light streams back over its shoulders.',
+    'Fixed arms: rounded, muscled upper arms and forearms, relaxed at its sides, with real palms, curled fingers, thumbs and light pooled in its hands.',
+    'Baby Solvaris is now a will-o\'-the-wisp: a soft, flickering, floating ball of light with a wispy tail and drifting motes.',
+  ] },
   { v: '3.2', date: '2026-11-14', title: 'Realistic Solvaris and Djinn', items: [
     'Solvaris redrawn: a real turbulent fireball with a white-hot core and smoke, a djinn of light rising from a three-armed vortex, and a golden god with real arms, hands, a halo, hair and crown of light.',
     'Elder Solvaris has orbs of light with lens glints, plus god rays that dim at night.',
