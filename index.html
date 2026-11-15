@@ -57,6 +57,7 @@ input[type=text]{background:#140f22;border:2px solid #5a46a0;color:#fff;border-r
 #abBtn{position:absolute;right:22px;bottom:26px;width:96px;height:96px;border-radius:50%;border:3px solid #9fe3ff;background:radial-gradient(circle,#2d5a7a,#13283a);color:#fff;font-weight:900;font-size:13px;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;padding:6px}
 #abBtn.cd,#ultBtn.cd,#formBtn.cd{filter:grayscale(1) brightness(.6)}
 #chatBox{position:absolute;left:10px;bottom:120px;width:min(380px,70vw);pointer-events:auto;font-size:13px;color:#fff;text-shadow:0 1px 2px #000}#chatLog div{background:rgba(10,6,20,.55);border-radius:6px;padding:2px 6px;margin-top:2px;word-wrap:break-word}#chatForm{gap:4px;margin-top:4px}#chatIn{flex:1;background:#140f22;border:2px solid #5a46a0;color:#fff;border-radius:8px;padding:6px 8px;font-size:14px}#chatQuick{display:none;flex-wrap:wrap;gap:4px;margin-top:4px}#chatForm[style*=flex]+#chatQuick{display:flex}#chatQuick .btn{font-size:11px;padding:4px 7px}#chatBtn{margin-top:4px;font-size:16px;padding:4px 9px}
+#atkBtn{position:absolute;right:212px;bottom:150px;width:78px;height:78px;border-radius:50%;border:3px solid #ff8a7a;background:radial-gradient(circle,#7a2418,#2a0c08);color:#fff;font-weight:900;font-size:12px;pointer-events:auto;display:none;align-items:center;justify-content:center;text-align:center;line-height:1.1;touch-action:none}#atkBtn.on{filter:brightness(1.4)}@media(pointer:coarse){#hud.on #atkBtn{display:flex}}
 #xBtn{position:absolute;right:205px;bottom:70px;width:64px;height:64px;border-radius:50%;border:3px solid #9fe3ff;background:radial-gradient(circle,#18304a,#0a1420);color:#fff;font-weight:800;font-size:10px;line-height:1.15;pointer-events:auto;display:none}#xBtn.cd{filter:grayscale(1) brightness(.7)}
 #bodyBtn{position:absolute;right:120px;bottom:132px;width:74px;height:74px;border-radius:50%;border:3px solid #ffcf8a;background:radial-gradient(circle,#4a3010,#1c1206);color:#fff;font-weight:800;font-size:10px;line-height:1.15;pointer-events:auto;display:none}#bodyBtn.cd{filter:grayscale(1) brightness(.6)}@media(max-width:700px){#bodyBtn{right:96px;bottom:118px;width:60px;height:60px;font-size:9px}}
 #elderBar{position:absolute;right:130px;bottom:24px;display:none;gap:6px;pointer-events:auto}#elderBar .eab{width:64px;height:64px;border-radius:50%;border:3px solid #ff4fd8;background:radial-gradient(circle,#3a1a4a,#140a1c);color:#fff;font-weight:800;font-size:9.5px;line-height:1.1;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}#elderBar .eab small{font-size:12px;color:#ffd25a}#elderBar .eab.cd{filter:grayscale(1) brightness(.55)}@media(max-width:700px){#elderBar{right:8px;bottom:128px}#elderBar .eab{width:50px;height:50px;font-size:8px}}
@@ -89,6 +90,7 @@ input[type=text]{background:#140f22;border:2px solid #5a46a0;color:#fff;border-r
   <div id="elderBar"></div>
   <button id="bodyBtn">BODY</button>
   <button id="xBtn">ZOOM</button>
+  <button id="atkBtn">⚔<br>ATTACK</button>
   <div id="tut"></div>
 </div>
 
@@ -7676,19 +7678,23 @@ const keys = {};
 let joy = null, mouse = null, usingMouse = false;
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.toLowerCase() === 'm' && !e.repeat && G && G.sol && !G.over && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) BIGMAP = !BIGMAP; if (G && !G.over && G.player && e.key.toLowerCase() === 'r' && !e.repeat && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) castBody(G.player); if (G && !G.over && G.player && G.player.elder && /^[1-5]$/.test(e.key) && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') { castElder(G.player, +e.key - 1); e.preventDefault(); } if ((e.key === ' ' || e.key.toLowerCase() === 'e') && G && !G.over) { useAbility(G.player); e.preventDefault(); } if (e.key.toLowerCase() === 'f' && G && !G.over && G.player.def.forms) cycleForm(G.player); if (e.key.toLowerCase() === 'q' && G && !G.over) useAbility(G.player, true); });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'x' && !e.repeat && G && !G.over && G.player && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) playerStrike(G.player); });
+addEventListener('blur', () => { atkHold.mouse = atkHold.btn = false; });
 cv.addEventListener('pointerdown', e => {
   if (G && G.sol && !G.over) { if (BIGMAP) { BIGMAP = false; return; } const ms = Math.min(150, VW * 0.3); if (e.clientX > VW - ms - 20 && e.clientY < ms + 70 && e.clientY > 40) { BIGMAP = true; return; } }
-  if (e.pointerType === 'mouse') { usingMouse = true; mouse = { x: e.clientX, y: e.clientY }; return; }
+  if (e.pointerType === 'mouse') { usingMouse = true; mouse = { x: e.clientX, y: e.clientY }; if (e.button === 0 && G && !G.over) { atkHold.mouse = true; playerStrike(G.player); } return; }
   joy = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
 });
 cv.addEventListener('pointermove', e => {
   if (e.pointerType === 'mouse') { mouse = { x: e.clientX, y: e.clientY }; usingMouse = true; return; }
   if (joy && joy.id === e.pointerId) { joy.x = e.clientX; joy.y = e.clientY; }
 });
-const endJoy = e => { if (joy && joy.id === e.pointerId) joy = null; };
+const endJoy = e => { if (e.pointerType === 'mouse') atkHold.mouse = false; if (joy && joy.id === e.pointerId) joy = null; };
+addEventListener('pointerup', e => { if (e.pointerType === 'mouse') atkHold.mouse = false; });
 cv.addEventListener('pointerup', endJoy); cv.addEventListener('pointercancel', endJoy);
 $('formBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) cycleForm(G.player); });
 $('bodyBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) castBody(G.player); });
+{ const ab = $('atkBtn'); ab.addEventListener('pointerdown', e => { e.stopPropagation(); atkHold.btn = true; ab.classList.add('on'); if (G && !G.over) playerStrike(G.player); }); const up = () => { atkHold.btn = false; ab.classList.remove('on'); }; ab.addEventListener('pointerup', up); ab.addEventListener('pointercancel', up); ab.addEventListener('pointerleave', up); }
 $('xBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) castExtra(G.player); });
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'z' && !e.repeat && G && !G.over && G.player && G.player.def.extra4 && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) castExtra(G.player); });
 $('abBtn').addEventListener('pointerdown', e => { e.stopPropagation(); if (G && !G.over) useAbility(G.player); });
@@ -8406,7 +8412,7 @@ function update(dt) {
       if (e.runK > 0.5 && !(e.air > 0.5) && !(e.alt > 0.3) && !e.minion && (e.dustT = (e.dustT || 0) - dt) <= 0) { e.dustT = 0.07; const ca = Math.cos(e.ang), sa = Math.sin(e.ang), sd = (Math.random() - 0.5) * e.r * 0.9;
         G.parts.push({ puff: true, x: e.x - ca * e.r * 0.8 - sa * sd, y: e.y - sa * e.r * 0.8 + ca * sd, vx: -ca * 40 + rand(-20, 20), vy: -sa * 40 + rand(-20, 20), life: 0.55, max: 0.55, s: e.r * 0.28, c: e.biome === 'ice' ? '#eef6ff' : e.biome === 'water' ? '#cfefff' : '#cdb894' }); } }
     if (e.def.immune && e.def.immune.length) for (const k of e.def.immune) { const F = IMM_FX[k]; if (F) for (const q of F) if (e.fx[q] > 0) e.fx[q] = 0; }
-    if (!jammed(e)) { e.cdAb -= dt; e.cdUlt -= dt; } e.cdBite -= dt; if (e.hitFlash > 0) e.hitFlash -= dt;
+    if (!jammed(e)) { e.cdAb -= dt; e.cdUlt -= dt; } e.cdBite -= dt; if (e.hitFlash > 0) e.hitFlash -= dt; if (e.atkAnim > 0) e.atkAnim -= dt; if (e.cdSwing > 0) e.cdSwing -= dt; if (e === G.player) { e.atkWin = (e.atkWin || 0) - dt; if (attackHeld()) playerStrike(e); }
     if (e.cast) { e.cast.t += dt; if (e.cast.t >= e.cast.d) e.cast = null; }
     if (e.elder) elderTick(e, dt);
     if (e.cdBody > 0) e.cdBody -= dt;
@@ -8565,11 +8571,34 @@ function update(dt) {
   if (G.net) G.net.tick(dt);
   updateAbBtnCd();
 }
+// =====================================================================
+//  Click to attack: you only bite or strike when you attack (left click, X, or the ⚔ button), aimed where you face,
+//  so you never hurt your own kind or your friends just by brushing past them
+// =====================================================================
+const atkHold = { mouse: false, btn: false };
+function attackHeld() { return atkHold.mouse || atkHold.btn || !!keys.x; }
+function friendOf(a, b) { return allied(a, b) || (a === G.player && b.def && a.def && b.def.id === a.def.id && b.lastHit !== a && b.target !== a) || (b.isPlayer && b.remote && b.friend); } // your own kind, your pack and your friends are safe unless they turn on you
+function atkStyle(e) { const d = e.def; if (d.divine) return 'light'; if (['carnivore', 'carrion', 'scavenger', 'scavomni', 'blood', 'crystalmeat'].includes(d.diet)) return (e.atkN = (e.atkN || 0) + 1) % 3 === 0 ? 'claw' : 'bite'; if (d.diet === 'insectivore') return 'bite'; return e.r > 40 ? 'slam' : 'bite'; }
+function startAtkAnim(e, ang) { e.atkAnim = 0.28; e.atkA = ang; e.atkS = atkStyle(e); }
+function playerStrike(p) { if (!p || !p.alive || G.dead || p.inStomach || (p.fx.stun || 0) > 0) return; p.atkWin = 0.3; if ((p.cdBite || 0) > 0 || (p.cdSwing || 0) > 0) return;
+  const reach = p.r * 0.45, cone = 1.25; let best = null, bd = 1e18; // aim at the closest foe in front of you
+  for (const o of G.creatures) { if (o === p || !o.alive || o.inStomach || !!o.ug !== !!p.ug || friendOf(p, o) || o.carriedBy === p) continue; const dx = o.x - p.x, dy = o.y - p.y, dd = dx * dx + dy * dy, R = p.r + o.r + reach; if (dd > R * R) continue; let da = Math.abs(Math.atan2(dy, dx) - p.ang); if (da > Math.PI) da = 2 * Math.PI - da; if (da > cone && dd > (p.r + o.r) ** 2) continue; if (dd < bd) { bd = dd; best = o; } }
+  if (best) { tryBite(p, best); if ((p.cdBite || 0) > 0) return; }
+  startAtkAnim(p, p.ang); p.cdSwing = 0.32; SND('bite', p.x, p.y, 0.25); } // a swing at the air
+function drawAttackFx(e) { if (!(e.atkAnim > 0)) return; const k = 1 - e.atkAnim / 0.28, a = e.atkA, r = e.r, ca = Math.cos(a), sa = Math.sin(a), fx = e.x + ca * r * (1.05 + 0.25 * Math.sin(k * Math.PI)), fy = e.y + sa * r * (1.05 + 0.25 * Math.sin(k * Math.PI)), al = Math.sin(k * Math.PI);
+  ctx.save(); ctx.lineCap = 'round'; ctx.shadowColor = e.atkS === 'light' ? 'rgba(255,200,80,.9)' : 'rgba(0,0,0,.7)'; ctx.shadowBlur = Math.max(3, r * 0.12);
+  if (e.atkS === 'bite') { const open = Math.max(0, 1 - k * 1.8) * 0.9 + 0.08; ctx.strokeStyle = `rgba(255,255,255,${0.85 * al})`; ctx.lineWidth = Math.max(2, r * 0.07); for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(fx - ca * r * 0.1, fy - sa * r * 0.1, r * 0.5, a + sd * open - 0.5 * sd, a + sd * open + 0.35 * sd, sd < 0); ctx.stroke(); } // jaws snapping shut
+    ctx.fillStyle = `rgba(255,255,255,${0.9 * al})`; for (const sd of [-1, 1]) for (let i = -1; i <= 1; i++) { const q = a + sd * open + i * 0.2, tx = fx - ca * r * 0.1 + Math.cos(q) * r * 0.5, ty = fy - sa * r * 0.1 + Math.sin(q) * r * 0.5; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(tx - Math.cos(q - sd * 1.4) * r * 0.1, ty - Math.sin(q - sd * 1.4) * r * 0.1); ctx.lineTo(tx - Math.cos(q) * r * 0.08, ty - Math.sin(q) * r * 0.08); ctx.fill(); } } // teeth
+  else if (e.atkS === 'claw' || e.atkS === 'light') { const col = e.atkS === 'light' ? '255,206,90' : '255,255,255'; ctx.lineWidth = Math.max(2, r * 0.05); for (let i = -1; i <= 1; i++) { const q0 = a - 0.9 + k * 1.8, R = r * (0.55 + i * 0.12); ctx.strokeStyle = `rgba(${col},${0.85 * al})`; ctx.beginPath(); ctx.arc(e.x + ca * r * 0.5, e.y + sa * r * 0.5, R + r * 0.3, q0 - 0.9, q0); ctx.stroke(); } } // three claw (or light) streaks sweeping across
+  else { ctx.strokeStyle = `rgba(255,240,210,${0.8 * al})`; ctx.lineWidth = Math.max(2, r * 0.06); ctx.beginPath(); ctx.arc(fx, fy, r * (0.2 + k * 0.6), 0, 7); ctx.stroke(); for (let i = 0; i < 6; i++) { const q = a + (i - 2.5) * 0.35; ctx.beginPath(); ctx.moveTo(fx + Math.cos(q) * r * 0.3, fy + Math.sin(q) * r * 0.3); ctx.lineTo(fx + Math.cos(q) * r * (0.45 + k * 0.4), fy + Math.sin(q) * r * (0.45 + k * 0.4)); ctx.stroke(); } } // a ram or slam: an impact burst
+  ctx.restore(); }
 function tryBite(a, b) {
   if (a.carriedBy === b || b.carriedBy === a || a.carry === b || b.carry === a) return; // a hawk doesn't chew what it's carrying
   if (a.cdBite > 0 || a.fx.stun > 0 || !a.alive || !b.alive) return;
   let wants = false;
   if (allied(a, b) || a.decoy) return;
+  if (a === G.player && !(a.atkWin > 0)) return; // the player only hurts things when attacking
+  if (a === G.player && friendOf(a, b)) return;
   if (a.isPlayer || a.isBot || a.minion) wants = true;
   else if (a.target === b || a.lastHit === b) wants = true;
   else if (a.ai === 'predator' && b.lvl <= a.lvl && b.def !== a.def) wants = true;
@@ -8577,7 +8606,7 @@ function tryBite(a, b) {
   if (!wants) return;
   if (a.remote) return;
   if (!canReach(a, b)) { if (a === G.player && Math.random() < 0.05) floatText(b.x, b.y - b.r, 'OUT OF REACH', '#ffcf8a'); return; }
-  a.cdBite = has(a, 'extralimbs') ? 0.36 : 0.55;
+  a.cdBite = has(a, 'extralimbs') ? 0.36 : 0.55; startAtkAnim(a, Math.atan2(b.y - a.y, b.x - a.x));
   if (a === G.player || b === G.player) SND(b === G.player ? 'hurt' : 'bite', a.x, a.y); else SND('bite', a.x, a.y, 0.45);
   let dmg = a.dmg * (a.fx.power > 0 ? a.fx.power : 1) * (0.8 + Math.random() * 0.4);
   if (b.trappedT > G.t && has(a, 'trapper')) { dmg *= 1.5; if (a === G.player) floatText(b.x, b.y - b.r - 12, 'TRAP KILL BONUS', '#ffcf8a'); }
@@ -8649,7 +8678,7 @@ const TUT = [
     start(T) { T.eat = 0; }, done(T) { return T.eat >= 5; }, target: p => nearestOf(G.food.filter(f => canEat(p, f)), p) },
   { text: p => `<b>Use your skill.</b> Tap the round button (or press Space) to use <b>${AB[curAbility(p)].name}</b>: ${AB[curAbility(p)].desc}` + (p.def.ult ? ` Your apex alien also has an <b>Ultimate</b>: the gold button (or Q).` : ''),
     start(T) { T.used = false; }, done(T) { return T.used; } },
-  { text: () => `<b>Hunt!</b> Bump into this small creature to bite it. Keep biting until it is defeated.`,
+  { text: () => `<b>Hunt!</b> Get close to this small creature and attack it: left click, press X, or hold the ⚔ ATTACK button. Keep attacking until it is defeated.`,
     start(T, p) {
       const d = ALIENS.filter(a => a.planet === 'dune' && a.behavior === 'grazer' && a.kind !== 'basic')[0] || ALIEN[DEFAULT_ID];
       const a = p.ang; const prey = newEntity(d, clamp(p.x + Math.cos(a) * 260, 100, WORLD - 100), clamp(p.y + Math.sin(a) * 260, 100, WORLD - 100), 1, { ai: 'grazer' });
@@ -9544,7 +9573,7 @@ function renderSettings() {
 }
 function showHelp() {
   modal('How to play', `<div style="text-align:left;font-size:14px;line-height:1.45">
-  <b>Move</b> with WASD, arrow keys or the mouse; on phones, drag anywhere. <b>Skill</b>: Space or the round button. <b>Ultimate</b> (apex aliens): Q or the gold button.<br>
+  <b>Move</b> with WASD, arrow keys or the mouse; on phones, drag anywhere. <b>Attack</b>: left click (hold to keep attacking), X, or the red ⚔ button on phones. You never hurt your own kind or friends unless they attack you. <b>Skill</b>: Space or the round button. <b>Ultimate</b> (apex aliens): Q or the gold button.<br>
   <b>Grow</b> by eating food your diet allows, and by defeating smaller creatures. Bigger creatures beat smaller ones, so pick your fights.<br>
   <b>Terrain</b>: caves hide and shelter you; cover patches hide you until you attack; climbers can perch on rocks and trees; swimmers are fast in water; fliers cross hazards.<br>
   <b>Currencies</b>: <span style="color:#7dffb2">DNA</span> from everything, <span style="color:#ffcf5a">Ancient DNA</span> from fossils and bosses, <span style="color:#e05cff">Unknown DNA</span> from Alphas and Mutant Abominations.<br>
@@ -10442,11 +10471,15 @@ function render() {
     if (e.runK > 0.35) { const ca = Math.cos(e.ang), sa = Math.sin(e.ang); ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 * e.runK).toFixed(2) + ')'; ctx.lineWidth = Math.max(1.5, e.r * 0.05); ctx.lineCap = 'round';
       for (let i = -2; i <= 2; i++) { const o = i * e.r * 0.42, j = ((e.animT || 0) * 7 + i * 0.37) % 1, b0 = e.r * (1.05 + j * 0.6), L2 = e.r * (0.5 + 0.35 * (1 - Math.abs(i) / 3)); ctx.beginPath(); ctx.moveTo(e.x - ca * b0 - sa * o, e.y - sa * b0 + ca * o); ctx.lineTo(e.x - ca * (b0 + L2) - sa * o, e.y - sa * (b0 + L2) + ca * o); ctx.stroke(); } ctx.restore(); }
     if (e.elder) drawElderAura(e);
-    if (G.sol) { drawTongue(e); if (drawMimic(e)) continue; drawDecoUnder(e); }
+    const lgK = e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / 0.28) * Math.PI) * e.r * (e.atkS === 'slam' ? 0.4 : 0.28) : 0, lgx = lgK ? Math.cos(e.atkA) * lgK : 0, lgy = lgK ? Math.sin(e.atkA) * lgK : 0; e.x += lgx; e.y += lgy; // lunge
+    let mim = false; try { if (G.sol) { drawTongue(e); mim = drawMimic(e); if (!mim) drawDecoUnder(e); } } finally { if (mim) { e.x -= lgx; e.y -= lgy; } }
+    if (mim) continue;
     drawAlien(CL || ctx, e.form ? formDef(e.def, e.form) : stageDef(e), e.x, e.y, e.r * shK, e.ang, e.animT || G.t, { run: e.runK || 0, crawl: e.crawlK || 0, turn: e.turnK || 0, mvK: e.mvK || 0, odo: e.odo || 0, trail: e.trail && e.trail.length > 2 ? localTrail(e) : null, air: e.def.openWingsClimb && (e.perch || e.climbT > 0) ? 1 : e.air, lod: e.r * zoom, self: e === p, cast: e.cast, form: inForm(e) ? G.dis.id : null, apex: e.boss, lvl: e.minion ? Math.max(1, e.lvl - 1) : e.lvl, moving: Math.hypot(e.vx, e.vy) > 20, phase: e.phase, alpha, elev: elevOf(e), worldBoss: !!e.worldBoss, titan: !!e.titan, env: e.biome, adapted: e.biome ? resists(e, e.biome) : true, fx: e.fx, ab: e.def.ability, abK: AB[e.def.ability] ? 1 - e.cdAb / AB[e.def.ability].cd : 1, shadow: !CL, aura: e.hitFlash > 0 ? '#ff2a2a' : (e.fx.slow > 0 ? '#9fe3ff' : null) });
     if (G.sol) drawDecoOver(e);
+    e.x -= lgx; e.y -= lgy;
   }
   if (CL) lit3dEnd(zoom);
+  for (const e of list) if (e.alive && e.atkAnim > 0) drawAttackFx(e); // attack effects on top
   if (G.sol && !p.ug) drawGrass(vx0, vy0, vx1, vy1, p, false); // tall grass over everything that walks through it
   if (G.bolts && !p.ug) drawBolts();
   if (G.novas) drawNovas();
@@ -10961,6 +10994,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '3.9', date: '2026-11-14', title: 'Click to attack', items: [
+    'You now attack only when you choose to: left click (hold to keep attacking), press X, or hold the ⚔ ATTACK button on touch screens. Bumping into creatures no longer bites them.',
+    'Attacks aim at the closest foe in front of you, and never hit your own kind, your pack or your friends, unless they attack you first.',
+    'New attack animations for every creature: a lunge toward the target, then snapping jaws with teeth, three sweeping claw streaks, an impact burst for rams and slams, or streaks of light for gods. Swinging at nothing still animates.',
+  ] },
   { v: '3.8', date: '2026-11-14', title: 'Solvaris walks and flies', items: [
     'From Adult on, Solvaris walks on its feet: its legs stride in gold sandals, and its arms hang straight at its sides with flat hands, swinging gently as it walks.',
     'New Flight skill (Z) for Adult and Elder: it spreads its wings of light and rises into the sky, out of reach of ground hunters. Press again to land.',
