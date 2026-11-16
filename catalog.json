@@ -149,6 +149,16 @@
    "id": "solvaris",
    "name": "Solvaris, the God of Light",
    "cents": 1299
+  },
+  {
+   "id": "nyxara",
+   "name": "Nyxara, the Goddess of Darkness",
+   "cents": 1299
+  },
+  {
+   "id": "sahrun",
+   "name": "Sahrun, the God of Sand",
+   "cents": 1199
   }
  ],
  "codes": {
