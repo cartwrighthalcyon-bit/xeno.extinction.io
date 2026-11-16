@@ -6176,7 +6176,7 @@ function drawSolvaris(e) { const F = quadFrame(e), { r, a, at, t } = F, lvl = e.
   if (lvl >= 4) { const n = lvl >= 5 ? 9 : 6; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < n; k++) { const q = t * 0.7 + k / n * 6.283, d = r * (1.55 + 0.12 * Math.sin(t * 2 + k)), x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d * 0.92; glowAt(x, y, r * 0.42, '255,220,140', 0.45 * br); glowAt(x, y, r * 0.16, '255,255,245', 1); ctx.strokeStyle = `rgba(255,250,220,${0.5 * br})`; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x - r * 0.28, y); ctx.lineTo(x + r * 0.28, y); ctx.moveTo(x, y - r * 0.2); ctx.lineTo(x, y + r * 0.2); ctx.stroke(); } ctx.restore(); } // orbs of light with lens glints
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 24; k++) { const q = k / 24 * 6.283 + t * 0.1, L = r * (1.25 + 0.35 * Math.sin(t * 2.3 + k * 1.7)), g = ctx.createLinearGradient(e.x, e.y, e.x + Math.cos(q) * L, e.y + Math.sin(q) * L); g.addColorStop(0, `rgba(255,240,190,${0.3 * br})`); g.addColorStop(1, 'rgba(255,220,150,0)'); ctx.strokeStyle = g; ctx.lineWidth = r * 0.05; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(q) * L, e.y + Math.sin(q) * L); ctx.stroke(); } ctx.restore(); // god rays
   { const air = e.preview ? 0 : clamp(e.air || 0, 0, 1); if (air > 0.05) { ctx.fillStyle = `rgba(30,20,10,${0.25 * air})`; ctx.beginPath(); ctx.ellipse(e.x + r * 0.9 * air, e.y + r * 1.2 * air, r * 1.2, r * 0.7, a, 0, 7); ctx.fill(); } // its shadow on the ground far below
-    const k = 1 + 0.15 * air; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); drawGodFigure(e, r, a, t, br, 1, false); ctx.restore(); }
+    const k = 1; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); drawGodFigure(e, r, a, t, br, 1, false); ctx.restore(); }
   if (e.screenT > 0 && !e.preview) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; const R1 = r * 1.7; for (let k = 0; k < 12; k++) { const q = k / 12 * 6.283 + t * 0.4; ctx.strokeStyle = `rgba(255,240,190,${0.35 + 0.25 * Math.sin(t * 6 + k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, R1, q, q + 0.45); ctx.stroke(); } glowAt(e.x, e.y, R1, '255,240,200', 0.18); ctx.restore(); } // a screen of light panels
   if (e.mantraT > 0 && !e.preview) for (let k = 0; k < 3; k++) { const p = (t * 0.7 + k / 3) % 1; ctx.strokeStyle = `rgba(255,240,180,${0.5 * (1 - p)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(e.x, e.y, r * (0.4 + p * 1.6), 0, 7); ctx.stroke(); }
   if (e.laserT > 0 && !e.preview) { const L = e.laserL || 800, W = 26 + r * 0.3, x1 = e.x + ca * L, y1 = e.y + sa * L; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round'; ctx.strokeStyle = `rgba(255,200,90,${e.laserT * 0.8})`; ctx.lineWidth = W * 2.4; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x1, y1); ctx.stroke(); ctx.strokeStyle = `rgba(255,255,240,${Math.min(1, e.laserT * 2.5)})`; ctx.lineWidth = W * 0.6; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); }
@@ -6715,7 +6715,7 @@ function drawNyxara(e) { const F = quadFrame(e), { r, a, t } = F, lvl = e.lvl ||
   if (lvl >= 5) { const [hx, hy] = [e.x + Math.cos(a) * r * 0.25, e.y + Math.sin(a) * r * 0.25]; ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(hx, hy, r * 1.3, '200,180,255', 0.5); for (let k = 0; k < 16; k++) { const q = k / 16 * 6.283 + t * 0.2, L = r * (1.0 + 0.25 * Math.sin(t * 3 + k * 2)); ctx.strokeStyle = 'rgba(220,200,255,.35)'; ctx.lineWidth = r * 0.03; ctx.beginPath(); ctx.moveTo(hx + Math.cos(q) * r * 0.5, hy + Math.sin(q) * r * 0.5); ctx.lineTo(hx + Math.cos(q) * L * 0.8, hy + Math.sin(q) * L * 0.8); ctx.stroke(); } ctx.restore(); ctx.fillStyle = '#05020a'; ctx.beginPath(); ctx.arc(hx, hy, r * 0.48, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(230,215,255,.9)'; ctx.lineWidth = Math.max(1.5, r * 0.02); ctx.stroke(); } // Ascended: a black sun with a burning corona behind her
   if (lvl >= 4) { const n = lvl >= 5 ? 7 : 5; for (let k = 0; k < n; k++) { const q = -t * 0.6 + k / n * 6.283, d = r * (1.6 + 0.12 * Math.sin(t * 2 + k)), x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d * 0.92, R0 = r * 0.12; ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, R0 * 2.2, '140,90,255', 0.45); ctx.restore(); ctx.fillStyle = '#06030c'; ctx.beginPath(); ctx.arc(x, y, R0, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(150,120,230,.6)'; ctx.lineWidth = 1; ctx.stroke(); ctx.fillStyle = 'rgba(235,225,255,.95)'; ctx.beginPath(); ctx.arc(x, y, R0, q + 2.0, q + 4.3); ctx.arc(x - Math.cos(q + 3.14) * R0 * 0.35, y - Math.sin(q + 3.14) * R0 * 0.35, R0 * 0.85, q + 4.3, q + 2.0, true); ctx.fill(); } } // dark moons circling her, each with a thin crescent of light
   { const air = e.preview ? 0 : clamp(e.air || 0, 0, 1); if (air > 0.05) { ctx.fillStyle = `rgba(10,4,20,${0.3 * air})`; ctx.beginPath(); ctx.ellipse(e.x + r * 0.9 * air, e.y + r * 1.2 * air, r * 1.2, r * 0.7, a, 0, 7); ctx.fill(); }
-    const k = 1 + 0.15 * air; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); drawDarkFigure(e, r, a, t, br, 1, false); ctx.restore(); }
+    const k = 1; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); drawDarkFigure(e, r, a, t, br, 1, false); ctx.restore(); }
   if (!e.preview && Math.random() < 0.3) G.parts.push({ x: e.x + (Math.random() - 0.5) * r, y: e.y + (Math.random() - 0.5) * r, vx: (Math.random() - 0.5) * 20, vy: -20, life: 1, c: 'rgba(30,16,60,.6)', s: 4 }); // wisps of shadow rising off her
   return true; }
 // ---------- 6. Drawing the God of Sand through his forms
@@ -6858,7 +6858,7 @@ function drawNyxara(e) { const F = quadFrame(e), { r, a, t } = F, lvl = e.lvl ||
   if (lvl >= 5) { const hx = e.x - Math.cos(a) * r * 0.75, hy = e.y - Math.sin(a) * r * 0.75; ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(hx, hy, r * 1.2, '200,180,255', 0.45); for (let k = 0; k < 18; k++) { const q = k / 18 * 6.283 + t * 0.15, L = r * (0.85 + 0.2 * Math.sin(t * 3 + k * 2)); ctx.strokeStyle = 'rgba(220,200,255,.35)'; ctx.lineWidth = r * 0.025; ctx.beginPath(); ctx.moveTo(hx + Math.cos(q) * r * 0.5, hy + Math.sin(q) * r * 0.5); ctx.lineTo(hx + Math.cos(q) * L, hy + Math.sin(q) * L); ctx.stroke(); } ctx.restore(); ctx.fillStyle = '#05020a'; ctx.beginPath(); ctx.arc(hx, hy, r * 0.4, 0, 7); ctx.fill(); ctx.strokeStyle = 'rgba(230,215,255,.9)'; ctx.lineWidth = Math.max(1.5, r * 0.02); ctx.stroke(); } // Ascended: a black sun rising behind her
   if (lvl >= 4) { const n = lvl >= 5 ? 7 : 5; for (let k = 0; k < n; k++) { const q = -t * 0.6 + k / n * 6.283, d = r * (1.55 + 0.12 * Math.sin(t * 2 + k)), x = e.x + Math.cos(q) * d, y = e.y + Math.sin(q) * d * 0.92, R0 = r * 0.12; ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, R0 * 2.2, '140,90,255', 0.45); ctx.restore(); ctx.fillStyle = '#06030c'; ctx.beginPath(); ctx.arc(x, y, R0, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(235,225,255,.95)'; ctx.beginPath(); ctx.arc(x, y, R0, q + 2.0, q + 4.3); ctx.arc(x - Math.cos(q + 3.14) * R0 * 0.35, y - Math.sin(q + 3.14) * R0 * 0.35, R0 * 0.85, q + 4.3, q + 2.0, true); ctx.fill(); } } // dark moons with thin crescents
   { const air = e.preview ? 0 : clamp(e.air || 0, 0, 1); if (air > 0.05) { ctx.fillStyle = `rgba(10,4,20,${0.3 * air})`; ctx.beginPath(); ctx.ellipse(e.x + r * 0.9 * air, e.y + r * 1.2 * air, r * 1.0, r * 0.5, a, 0, 7); ctx.fill(); }
-    const k = 1 + 0.15 * air; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); drawNyxFigure(e, r * 1.1, a, t, br, 1, false); ctx.restore(); }
+    const k = 1; ctx.save(); ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); drawNyxFigure(e, r * 1.1, a, t, br, 1, false); ctx.restore(); }
   if (!e.preview && Math.random() < 0.3) G.parts.push({ x: e.x + (Math.random() - 0.5) * r, y: e.y + (Math.random() - 0.5) * r, vx: (Math.random() - 0.5) * 20, vy: -20, life: 1, c: 'rgba(30,16,60,.6)', s: 4 });
   return true; }
 // ---------- Sahrun: a striding colossus of layered sandstone, broad and heavy, with an hourglass heart, a crest of stone plates and a crown of desert glass
@@ -6952,7 +6952,7 @@ function rhyCrystal(x, y, q, L, w) { const g = ctx.createLinearGradient(x, y, x 
 function drawRhyniax(e) { const F = quadFrame(e), { r, a, at, t, mv } = F, ca = Math.cos(a), sa = Math.sin(a), air = e.preview ? 0 : clamp(e.air || 0, 0, 1), lvl = e.lvl || 1, atk = e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / 0.28) * Math.PI) : 0;
   const alpha = e.camo ? 0.38 : 1; ctx.save(); ctx.globalAlpha = alpha;
   ctx.fillStyle = `rgba(20,14,8,${0.28 * (1 - air * 0.4)})`; ctx.beginPath(); ctx.ellipse(e.x + r * (0.15 + air * 0.9), e.y + r * (0.2 + air * 1.2), r * 1.2, r * 0.5, a, 0, 7); ctx.fill(); // its shadow, far below when it flies
-  if (air > 0.05) { const k = 1 + 0.12 * air; ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); }
+  if (air > 0.05) { const k = 1; ctx.translate(e.x, e.y); ctx.scale(k, k); ctx.translate(-e.x, -e.y); }
   // four long dragonfly wings, held out flat at rest, a shimmering blur in flight
   const flying = air > 0.3, beat = flying ? Math.sin(t * 40) : 0;
   for (const [f0, back, L] of [[0.22, -0.18, 1.25], [0.04, 0.12, 1.15]]) for (const sd of [-1, 1]) { const ghosts = flying ? 3 : 1;
@@ -7079,6 +7079,16 @@ function drawCaveLurker3(e) { const day = !isNight() && !e.ug && !e.preview; ret
   headExtra: (F, hf, hr) => { const { r, at } = F; ctx.strokeStyle = 'rgba(220,220,230,.55)'; ctx.lineWidth = 1; for (const sd of [-1, 1]) for (let k = 0; k < 3; k++) { const b0 = at(hf + hr * 0.75, sd * hr * 0.2); ctx.beginPath(); ctx.moveTo(...b0); ctx.lineTo(...at(hf + hr * 0.95 + k * 0.03, sd * (hr * 0.9 + k * 0.05))); ctx.stroke(); } } }); } // whiskers
 NEW_LOOK.cavelurker = drawCaveLurker3;
 
+// ---- reach between the sky and the ground: a skill reaches a flyer only if it makes sense (spit, beams, sound, magic, grabs), never a ground slam or a charge;
+//      a flyer's own unique skills can reach the ground
+const SKY_REACH = new Set(['winddive', 'grab', 'hover', 'godflight', 'soar', 'flyup', 'lightlaser', 'lightlances', 'shadowbolt', 'lifedrain', 'shadowchains', 'eclipse', 'eclipseshroud', 'blackhole', 'sandsoftime', 'sandstorm', 'sandblast', 'solarflare', 'flare', 'sapshot', 'batscreech', 'shatterscreech', 'stormcaller', 'webshot', 'spit', 'acidspit', 'harpoon']);
+function skillReach(a) { if (!a) return false; if (SKY_REACH.has(a) || SKY_REACH.has((AB[a] || {}).as)) return true; const k = skillKind(a); return k === 'breath' || k === 'roar' || k === 'spin' && /storm|tornado|cyclone|whirl/i.test((AB[a] || {}).name || a); }
+const withReach = (a, fn) => { const p0 = G && G._skill; if (G) G._skill = { a, ok: skillReach(a) }; try { return fn(); } finally { if (G) G._skill = p0; } };
+{ const base = useAbility; useAbility = function (e, ult = false) { if (!G) return base(e, ult); return withReach(ult ? e.def.ult : curAbility(e), () => base(e, ult)); }; }
+{ const base = castBody; castBody = function (e) { if (!G) return base(e); return withReach(e.body && e.body.ab, () => base(e)); }; }
+{ const base = castExtra; castExtra = function (e) { if (!G) return base(e); return withReach(e.def.extra4, () => base(e)); }; }
+{ const base = hurt; hurt = function (t, amt, src) { if (G && G.sol && src && src.def && src !== t && t.alive && aloft(src) !== aloft(t) && !G._reach && !(G._skill ? G._skill.ok || aloft(src) : false)) { if (t === G.player && aloft(t) && Math.random() < 0.15) floatText(t.x, t.y - t.r, 'out of reach up here', '#9fe3ff'); return; } return base(t, amt, src); }; } // the sky and the ground can't reach each other except by skills that make sense
+for (const nm of ['lanceStep', 'sapStep', 'holeStep', 'carryStep', 'godWorldStep', 'divineStep']) { const base = window[nm]; if (typeof base !== 'function') continue; window[nm] = function (...A) { const p0 = G && G._reach; if (G) G._reach = true; try { return base.apply(this, A); } finally { if (G) G._reach = p0; } }; } // magic, thrown spears, sap, black holes and dropped prey all reach
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -9356,6 +9366,7 @@ function update(dt) {
     }
   }
   // projectiles
+  G._reach = true; // projectiles fly: they can reach the sky
   for (let i = G.proj.length - 1; i >= 0; i--) {
     const q = G.proj[i]; q.x += q.vx * dt; q.y += q.vy * dt; q.life -= dt;
     let hit = false;
@@ -9363,6 +9374,7 @@ function update(dt) {
     if (!hit && inObstacle(q.x, q.y, -6)) hit = true;
     if (hit || q.life <= 0) G.proj.splice(i, 1);
   }
+  G._reach = false;
   // fossils (ancient DNA)
   for (const f of G.fossils) if (f.hp > 0 && p.alive && d2(f, p) < (f.r + p.r) ** 2 && p.cdBite <= 0) {
     p.cdBite = 0.6; f.hp -= f.egg ? Math.max(1, p.lvl) : 1; burst(f.x, f.y, f.egg ? '#9fe3ff' : '#d9c79a', 8); sfx(220, 0.05);
@@ -9415,7 +9427,9 @@ function drawAttackFx(e) { if (!(e.atkAnim > 0)) return; const k = 1 - e.atkAnim
   else if (e.atkS === 'claw' || e.atkS === 'light') { const col = e.atkS === 'light' ? '255,206,90' : '255,255,255'; ctx.lineWidth = Math.max(2, r * 0.05); for (let i = -1; i <= 1; i++) { const q0 = a - 0.9 + k * 1.8, R = r * (0.55 + i * 0.12); ctx.strokeStyle = `rgba(${col},${0.85 * al})`; ctx.beginPath(); ctx.arc(e.x + ca * r * 0.5, e.y + sa * r * 0.5, R + r * 0.3, q0 - 0.9, q0); ctx.stroke(); } } // three claw (or light) streaks sweeping across
   else { ctx.strokeStyle = `rgba(255,240,210,${0.8 * al})`; ctx.lineWidth = Math.max(2, r * 0.06); ctx.beginPath(); ctx.arc(fx, fy, r * (0.2 + k * 0.6), 0, 7); ctx.stroke(); for (let i = 0; i < 6; i++) { const q = a + (i - 2.5) * 0.35; ctx.beginPath(); ctx.moveTo(fx + Math.cos(q) * r * 0.3, fy + Math.sin(q) * r * 0.3); ctx.lineTo(fx + Math.cos(q) * r * (0.45 + k * 0.4), fy + Math.sin(q) * r * (0.45 + k * 0.4)); ctx.stroke(); } } // a ram or slam: an impact burst
   ctx.restore(); }
+function aloft(e) { return (e.air || 0) > 0.5 && !e.carriedBy; }
 function tryBite(a, b) {
+  if (G && G.sol && aloft(a) !== aloft(b)) return; // claws and jaws can't reach between the sky and the ground
   if (a.carriedBy === b || b.carriedBy === a || a.carry === b || b.carry === a) return; // a hawk doesn't chew what it's carrying
   if (a.cdBite > 0 || a.fx.stun > 0 || !a.alive || !b.alive) return;
   let wants = false;
@@ -11296,11 +11310,12 @@ function render() {
       for (let i = -2; i <= 2; i++) { const o = i * e.r * 0.42, j = ((e.animT || 0) * 7 + i * 0.37) % 1, b0 = e.r * (1.05 + j * 0.6), L2 = e.r * (0.5 + 0.35 * (1 - Math.abs(i) / 3)); ctx.beginPath(); ctx.moveTo(e.x - ca * b0 - sa * o, e.y - sa * b0 + ca * o); ctx.lineTo(e.x - ca * (b0 + L2) - sa * o, e.y - sa * (b0 + L2) + ca * o); ctx.stroke(); } ctx.restore(); }
     if (e.elder) drawElderAura(e);
     const lgK = e.atkAnim > 0 ? Math.sin((1 - e.atkAnim / 0.28) * Math.PI) * e.r * (e.atkS === 'slam' ? 0.4 : 0.28) : 0, lgx = lgK ? Math.cos(e.atkA) * lgK : 0, lgy = lgK ? Math.sin(e.atkA) * lgK : 0; e.x += lgx; e.y += lgy; // lunge
-    let mim = false; try { if (G.sol) { drawTongue(e); mim = drawMimic(e); if (!mim) drawDecoUnder(e); } } finally { if (mim) { e.x -= lgx; e.y -= lgy; } }
+    const airS = 1 - 0.24 * clamp(e.air || 0, 0, 1), airC = airS < 0.995 ? [...new Set([ctx, CL].filter(Boolean))] : []; for (const c of airC) { c.save(); c.translate(e.x, e.y); c.scale(airS, airS); c.translate(-e.x, -e.y); } // a creature in the air looks smaller from up here
+    let mim = false; try { if (G.sol) { drawTongue(e); mim = drawMimic(e); if (!mim) drawDecoUnder(e); } } finally { if (mim) { e.x -= lgx; e.y -= lgy; for (const c of airC) c.restore(); } }
     if (mim) continue;
     drawAlien(CL || ctx, e.form ? formDef(e.def, e.form) : stageDef(e), e.x, e.y, e.r * shK, e.ang, e.animT || (e.gc != null ? e.gc : G.t), { run: e.runK || 0, crawl: e.crawlK || 0, turn: e.turnK || 0, mvK: e.mvK || 0, odo: e.odo || 0, trail: e.trail && e.trail.length > 2 ? localTrail(e) : null, air: e.def.openWingsClimb && (e.perch || e.climbT > 0) ? 1 : e.air, lod: e.r * zoom, self: e === p, cast: e.cast, form: inForm(e) ? G.dis.id : null, apex: e.boss, lvl: e.minion ? Math.max(1, e.lvl - 1) : e.lvl, moving: Math.hypot(e.vx, e.vy) > 20, phase: e.phase, alpha, elev: elevOf(e), worldBoss: !!e.worldBoss, titan: !!e.titan, env: e.biome, adapted: e.biome ? resists(e, e.biome) : true, fx: e.fx, ab: e.def.ability, abK: AB[e.def.ability] ? 1 - e.cdAb / AB[e.def.ability].cd : 1, shadow: !CL, aura: e.hitFlash > 0 ? '#ff2a2a' : (e.fx.slow > 0 ? '#9fe3ff' : null) });
     if (G.sol) drawDecoOver(e);
-    e.x -= lgx; e.y -= lgy;
+    e.x -= lgx; e.y -= lgy; for (const c of airC) c.restore();
   }
   if (CL) lit3dEnd(zoom);
   for (const e of list) if (e.alive && e.atkAnim > 0) drawAttackFx(e); // attack effects on top
@@ -11818,6 +11833,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '4.6', date: '2026-11-16', title: 'The sky and the ground', items: [
+    'Flying creatures now look smaller while they are up in the air, far above the ground, with their shadow below them.',
+    'In the air, a flyer can only bite and claw other flyers; on the ground, a creature can only bite and claw other grounded creatures.',
+    'To reach across, you need a skill that makes sense: spits, beams, spears and bolts, screeches and roars, storms and divine magic reach the sky, and a flyer\'s own skills (Wind Dive, Grab, Sap Shot and the like) reach the ground. Slams, stomps, charges and digging never hit a creature in the air.',
+  ] },
   { v: '4.5', date: '2026-11-16', title: 'Vorthrax in detail', items: [
     'Vorthrax\'s legs are now properly jointed (femur, tibia and foot) with spines and hooked claws, and step in a real insect gait.',
     'Its pincers are now real scorpion claws: a jointed arm, a heavy ridged hand and two curved, serrated fingers that snap shut when it strikes.',
