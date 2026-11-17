@@ -7760,6 +7760,18 @@ function qsExitStep(e, dt) { const U = G.under; if (!U || !U.qexits || !e.ug || 
     ctx.strokeStyle = 'rgba(200,160,100,.7)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = can ? '#ffe7a8' : 'rgba(232,200,144,.6)'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(can ? '▲ up through the quicksand' : '▲ quicksand (sand-swimmers only)', q.x, q.y - q.r - 10); } }; }
 
+// =====================================================================
+//  v4.14: black stone bridges, and lava creatures dive under them to swim across
+// =====================================================================
+drawBridges = function (vx0, vy0, vx1, vy1) { const g = G.sol; if (!g || !g.bridges) return;
+  for (const b of g.bridges) { const reach = b.len + 200; if (b.x + reach < vx0 || b.x - reach > vx1 || b.y + reach < vy0 || b.y - reach > vy1) continue; const { st, L } = bridgeStones(b), W = b.w; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.beginPath(); ctx.rect(-L / 2, -W / 2, L, W); ctx.clip();
+    for (const s of st) { const pts = s.sh.map((k, i) => { const q = s.rot + i * 1.047; return [s.x + Math.cos(q) * s.s * k * 1.1, s.y + Math.sin(q) * s.s * k * 1.1]; }); const gg = ctx.createLinearGradient(s.x - s.s, s.y - s.s, s.x + s.s, s.y + s.s); gg.addColorStop(0, '#3e3a44'); gg.addColorStop(0.5, '#24212a'); gg.addColorStop(1, '#121016'); ctx.fillStyle = gg; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(80,76,88,.5)'; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = 'rgba(170,165,180,.22)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...pts[3]); ctx.lineTo(...pts[4]); ctx.lineTo(...pts[5]); ctx.stroke(); }
+    ctx.restore(); } }; // black basalt stones, fitted edge to edge
+function underBridge(e) { return !!(e && G.sol && !e.ug && (e.def.lavaDweller || e.def.lavaSwimmer) && e.inLava && !(e.air > 0.5) && onBridge(e.x, e.y)); }
+{ const base = castPose; castPose = function (e) { const cp = base(e); if (!underBridge(e)) return cp; return Object.assign(cp || { dx: 0, dy: 0, sl: 1, sw: 1, rot: 0 }, { alpha: 0.28 }); }; } // under the bridge it is only a dim shape beneath the stone
+{ const base = poseXf; poseXf = function (c, e, s, cp) { base(c, e, s, cp); if (cp && cp.alpha != null) c.globalAlpha *= cp.alpha; }; }
+{ const base = staminaStep; staminaStep = function (e, dt) { const r = base(e, dt); try { if (underBridge(e)) { if (!e._ub && e === G.player) floatText(e.x, e.y - e.r, 'diving under the bridge', '#ffb070'); e._ub = true; if (Math.random() < dt * 6) G.parts.push({ x: e.x + (Math.random() - 0.5) * e.r * 2, y: e.y + (Math.random() - 0.5) * e.r * 2, vx: 0, vy: -20, life: 0.6, c: '#ffb040', s: 3 + Math.random() * 3 }); } else e._ub = false; } catch (err) {} return r; }; } // lava bubbling up through the cracks where it swims
+
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -12505,6 +12517,10 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '4.14', date: '2026-11-17', title: 'Black stone bridges', items: [
+    'The rock bridges over the Burning Canyon are now black basalt stones.',
+    'Lava creatures dive under the bridges to swim across the canyon. Beneath the stone they are only a dim shape, with lava bubbling up around them.',
+  ] },
   { v: '4.13', date: '2026-11-17', title: 'Grey stone and true darkness', items: [
     'The rock bridges are now plain grey stones fitted edge to edge, with nothing dark between them.',
     'Underground, crystals, fungi and glowing plants still shine, but their light no longer pushes back the dark unless your creature can see in the dark: night-adapted, keen-sighted and cave-dwelling creatures, and the gods.',
