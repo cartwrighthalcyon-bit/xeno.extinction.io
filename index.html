@@ -7731,6 +7731,35 @@ function drawNightTemple(T, t) { const x = T.x, y = T.y, r = T.r, R = mulberry32
 function grottoFood() { const Gr = G.under && G.under.grotto; if (!Gr) return; let n = 0; for (const f of G.food) if (f.ug && f.grotto) n++; for (let i = n; i < 90; i++) { const a = Math.random() * 6.283, d = Math.random() < 0.3 ? Gr.Ri * (0.3 + Math.random() * 0.6) : Gr.R1 + 300 + Math.random() * (Gr.R * 0.9 - Gr.R1 - 300), x = Gr.x + Math.cos(a) * d, y = Gr.y + Math.sin(a) * d, kind = ['moonpetal', 'glowpod', 'mushroom', 'moonpetal', 'leaf'][(Math.random() * 5) | 0]; G.food.push({ x, y, r: 9, type: 'plant', kind, v: (Math.random() * 1000) | 0, xp: foodKindXp('plant', kind), ph: Math.random() * 6, pid: 'dune', ug: true, grotto: true }); } }
 { const base = godWorldStep; godWorldStep = function (dt) { const r = base(dt); try { if (G && G.sol && G.under && G._grT !== G.t) { G._grT = G.t; G._grF = (G._grF || 0) - dt; if (G._grF <= 0) { G._grF = 8; grottoFood(); } } } catch (err) {} return r; }; }
 
+// =====================================================================
+//  v4.13: grey stone bridges, glows underground that don't light the dark for everyone, and quicksand exits only sand-swimmers can use
+// =====================================================================
+// ---------- 1. Bridges: just the grey stones, nothing dark around or between them
+drawBridges = function (vx0, vy0, vx1, vy1) { const g = G.sol; if (!g || !g.bridges) return;
+  for (const b of g.bridges) { const reach = b.len + 200; if (b.x + reach < vx0 || b.x - reach > vx1 || b.y + reach < vy0 || b.y - reach > vy1) continue; const { st, L } = bridgeStones(b), W = b.w; ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.a); ctx.beginPath(); ctx.rect(-L / 2, -W / 2, L, W); ctx.clip();
+    for (const s of st) { const pts = s.sh.map((k, i) => { const q = s.rot + i * 1.047; return [s.x + Math.cos(q) * s.s * k * 1.1, s.y + Math.sin(q) * s.s * k * 1.1]; }); const gg = ctx.createLinearGradient(s.x - s.s, s.y - s.s, s.x + s.s, s.y + s.s); gg.addColorStop(0, '#a8a4ac'); gg.addColorStop(0.5, '#8a8690'); gg.addColorStop(1, '#6c6872'); ctx.fillStyle = gg; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(90,86,96,.6)'; ctx.lineWidth = 2; ctx.stroke(); ctx.strokeStyle = 'rgba(230,226,236,.35)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(...pts[3]); ctx.lineTo(...pts[4]); ctx.lineTo(...pts[5]); ctx.stroke(); }
+    ctx.restore(); } }; // grey stone columns, fitted edge to edge
+// ---------- 2. Underground glows: crystals, fungi and glowing plants still shine, but only creatures that see in the dark get their light
+function seesInDark(p) { return hasAd(p, 'night') || !!p.def.keenSight || !!p.def.nightVision || !!p.def.divine || ugNative(p.def); }
+{ const base = caveLights; caveLights = function (p, ug, vx0, vy0, vx1, vy1) { const L = base(p, ug, vx0, vy0, vx1, vy1).filter(l => Number.isFinite(l.x) && Number.isFinite(l.y) && Number.isFinite(l.r) && Number.isFinite(l.k)); if (!ug || seesInDark(p)) return L;
+  return L.map((l, i) => i === 0 || (l.r === 380 && l.k === 1) ? l : { x: l.x, y: l.y, r: Math.min(l.r, 60), k: l.k }); }; } // to the rest, each glow is just a point of light in the dark
+// ---------- 3. Ways out: the caves are the main way in and out; only sand-swimmers can climb up through quicksand
+function canQsExit(e) { return !!e.def.qsSwim || hasAd(e, 'sand') || hasAd(e, 'burrow') || e.def.id === 'sandleviathan' || e.def.id === 'qslurker'; }
+function buildQsExits() { const U = G.under; if (!U || !G.sol) return; U.qexits = []; const near = (x, y) => { let best = null, bd = 4500 * 4500; const cx = Math.floor(x / U.cell), cy = Math.floor(y / U.cell), n = Math.ceil(4500 / U.cell);
+    for (let gx = cx - n; gx <= cx + n; gx++) for (let gy = cy - n; gy <= cy + n; gy++) for (const o of U.grid.get(gx + gy * 4096) || []) { if (o.maxR || o.deep) continue; let px, py; if (o.R) { const dx = x - o.x, dy = y - o.y, d = Math.hypot(dx, dy) || 1, lim = o.R * 0.6; px = o.x + dx / d * Math.min(d, lim); py = o.y + dy / d * Math.min(d, lim); } else { const vx = o.x2 - o.x1, vy = o.y2 - o.y1, L2 = vx * vx + vy * vy || 1, u = clamp(((x - o.x1) * vx + (y - o.y1) * vy) / L2, 0.1, 0.9); px = o.x1 + vx * u; py = o.y1 + vy * u; } const dd = (px - x) ** 2 + (py - y) ** 2; if (dd < bd) { bd = dd; best = [px, py]; } } return best; };
+  for (const z of G.zones) { if (z.k !== 'quicksand' || z.fake) continue; const p = near(z.x, z.y); if (p) U.qexits.push({ x: p[0], y: p[1], z, r: 80 }); } }
+{ const base = buildUnder; buildUnder = function (wr) { const r = base(wr); try { buildQsExits(); } catch (err) { console.warn(err); } return r; }; }
+function qsExitStep(e, dt) { const U = G.under; if (!U || !U.qexits || !e.ug || e.fx.burrow > 0) { e.qsT = 0; return; } let q = null; for (const x of U.qexits) if ((e.x - x.x) ** 2 + (e.y - x.y) ** 2 < x.r * x.r) { q = x; break; } if (!q) { e.qsT = 0; return; }
+  if (!canQsExit(e)) { if (e === G.player && !(e.qsMsgT > 0)) { floatText(e.x, e.y - e.r, 'only sand-swimmers can climb up through the quicksand', '#e8c890'); e.qsMsgT = 4; } e.qsMsgT = (e.qsMsgT || 0) - dt; return; }
+  e.qsT = (e.qsT || 0) + dt; if (e.qsT < 0.9) return; e.qsT = 0; const z = q.z, a = Math.random() * 6.283; e.ug = false; e.x = z.x + Math.cos(a) * (z.r + e.r + 30); e.y = z.y + Math.sin(a) * (z.r + e.r + 30); e.vx = e.vy = 0; e.target = null; e.onLedge = null; e.inCave = null; e.nook = null;
+  if (e === G.player) { G.ugFade = 1; banner('You swam up through the quicksand to the SURFACE', '#e8c890'); } }
+{ const base = staminaStep; staminaStep = function (e, dt) { const r = base(e, dt); try { qsExitStep(e, dt); } catch (err) {} return r; }; }
+{ const base = drawUnderground; drawUnderground = function (vx0, vy0, vx1, vy1) { base(vx0, vy0, vx1, vy1); const U = G.under; if (!U || !U.qexits) return; const t = G.t, P = G.player, can = P && canQsExit(P);
+  for (const q of U.qexits) { if (q.x + 200 < vx0 || q.x - 200 > vx1 || q.y + 200 < vy0 || q.y - 200 > vy1) continue; const g = ctx.createRadialGradient(q.x, q.y, 5, q.x, q.y, q.r * 1.6); g.addColorStop(0, 'rgba(220,180,110,.75)'); g.addColorStop(1, 'rgba(220,180,110,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(q.x, q.y, q.r * 1.6, 0, 7); ctx.fill(); // a heap of sand that keeps pouring down from above
+    ctx.fillStyle = 'rgba(240,210,150,.7)'; for (let i = 0; i < 14; i++) { const u = ((t * 0.9 + i * 0.137) % 1), a = i * 2.4, d = q.r * 0.5 * (1 - u); ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * d, q.y + Math.sin(a) * d - (1 - u) * 20, 2.5, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(200,160,100,.7)'; ctx.lineWidth = 3; ctx.setLineDash([10, 8]); ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = can ? '#ffe7a8' : 'rgba(232,200,144,.6)'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillText(can ? '▲ up through the quicksand' : '▲ quicksand (sand-swimmers only)', q.x, q.y - q.r - 10); } }; }
+
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -11992,7 +12021,7 @@ function render() {
   if (G.sol) { drawSolSky(vx0, vy0, vx1, vy1); drawDust(vx0, vy0, vx1, vy1); }
   for (const c of G.cover) if (c.x + c.r > vx0 && c.x - c.r < vx1 && c.y + c.r > vy0 && c.y - c.r < vy1) drawCover(c, p.inCover === c);
   for (const c of G.caves) { const cr = c.R * (G.sol && c.sol ? 1.6 : 1) + 40; if (c.x + cr > vx0 && c.x - cr < vx1 && c.y + cr > vy0 && c.y - cr < vy1) drawCaveRoof(c, p.inCave === c || (!!p.inCave && p.inCave.parent === c)); }
-  if (G.sol && p.inCave && p.inCave.x != null && !p.ug) { const c = p.inCave.parent || p.inCave, L = caveLights(p, false, vx0, vy0, vx1, vy1); L.push({ x: c.x + Math.cos(c.ent) * c.R, y: c.y + Math.sin(c.ent) * c.R, r: c.R * 0.9, k: 0.95 }); drawLightMask(p, L, 0.85, () => caveRoofPath(c, 1.0)); } // inside a cave it is dark, except by the entrance and the glowing crystals
+  if (G.sol && p.inCave && p.inCave.x != null && p.inCave.ent != null && !p.ug) { const c = p.inCave.parent || p.inCave, L = caveLights(p, false, vx0, vy0, vx1, vy1); L.push({ x: c.x + Math.cos(c.ent) * c.R, y: c.y + Math.sin(c.ent) * c.R, r: c.R * 0.9, k: 0.95 }); drawLightMask(p, L, 0.85, () => caveRoofPath(c, 1.0)); } // inside a cave it is dark, except by the entrance and the glowing crystals
   drawDisasterWorld(vx0, vy0, vx1, vy1);
     drawNight(p); if (G.sol) { drawSolOverlay(p); drawMigrationArrow(p); drawFlashOverlay(); drawStomachOverlay(p); }
   } else drawUnderDark(p);
@@ -12476,6 +12505,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '4.13', date: '2026-11-17', title: 'Grey stone and true darkness', items: [
+    'The rock bridges are now plain grey stones fitted edge to edge, with nothing dark between them.',
+    'Underground, crystals, fungi and glowing plants still shine, but their light no longer pushes back the dark unless your creature can see in the dark: night-adapted, keen-sighted and cave-dwelling creatures, and the gods.',
+    'The caves are the main way in and out of the underground. Patches of sand pour down from the quicksand above. Only sand-swimmers, sand-adapted creatures and burrowers can climb up through them to the surface.',
+  ] },
   { v: '4.12', date: '2026-11-17', title: 'The Deep Below', items: [
     'The underground tunnels are much wider now.',
     'Rock ledges rise along the tunnels and around the caverns. Climbers can scramble up and flyers can land on them, and up there nothing on the floor below can reach you.',
