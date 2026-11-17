@@ -1439,7 +1439,7 @@ Object.assign(AB, {
   crystallatch: Object.assign({}, AB.leech, { name: 'Crystal Latch', as: 'leech', desc: 'Latches on and drinks, healing itself; its crystal glows brighter as it feeds.' }),
   mudslam:     Object.assign({}, AB.shield, { name: 'Mud Slam', as: 'shield', cd: 9, desc: 'Slams the ground with both muddy fists: everything around it is hurt, stunned and slowed by mud.' }),
   harden:      Object.assign({}, AB.shield, { name: 'Harden', as: 'shield', desc: 'Lets its outer mud bake hard for a moment, shielding it from damage.' }),
-  doublesting: Object.assign({}, AB.shield, { name: 'Double Sting', as: 'shield', cd: 7, desc: 'Strikes with both tails at once: one poisons, the other stuns.' }),
+  doublesting: Object.assign({}, AB.shield, { name: 'Poison Spray', as: 'shield', cd: 7, desc: 'Sprays venom from both tail tips at once at the creature in front of it: one spray poisons, the other stuns.' }),
   quillvolley: Object.assign({}, AB.quilllaunch, { name: 'Quill Volley', desc: 'Fires a volley of sun-charged quills at everything in front of it.' }),
   divepeck:    Object.assign({}, AB.talondive, { name: 'Dive Peck', as: 'talondive', desc: 'Drops out of the sky beak-first onto prey below.' }),
   saltspray:   Object.assign({}, AB.shield, { name: 'Salt Spray', as: 'shield', cd: 9, desc: 'Blasts salt crystals forward: creatures in front are blinded and slowed.' }),
@@ -1474,7 +1474,7 @@ Object.assign(AB, {
   deathlock:   Object.assign({}, AB.shield, { name: 'Death Lock', as: 'shield', cd: 9, desc: 'Grabs prey in its jaws. Swing your mouse around to thrash it: the faster you swing, the more it hurts and bleeds. Then it is flung away.' }),
   troar:       Object.assign({}, AB.shield, { name: 'Roar', as: 'shield', cd: 11, desc: 'A terrible roar: everything nearby is slowed and stunned, and smaller creatures flee and let go of anything they hold.' }),
   rampage:     Object.assign({}, AB.shield, { name: 'Rampage', as: 'shield', cd: 6, desc: 'Builds up as it takes damage. When full: turns black, moves faster, hits harder and takes less damage for 10s.' }),
-  lwhip:       Object.assign({}, AB.shield, { name: 'Lightning Whip', as: 'shield', cd: 5, desc: 'Cracks its crystal tail like a whip of lightning at the creature in front of it; the lightning jumps to one more.' }),
+  lwhip:       Object.assign({}, AB.shield, { name: 'Lightning Bolt', as: 'shield', cd: 5, desc: 'Fires a bolt of lightning from its crystal tail at the creature in front of it; the lightning jumps to one more.' }),
   screech:     Object.assign({}, AB.shield, { name: 'Sonic Screech', as: 'shield', cd: 12, desc: 'Both heads screech at once: the sound waves crack shells and armour all around it for 10s and stun.' }),
   stormbring:  Object.assign({}, AB.shield, { name: 'Storm Bringer', as: 'shield', cd: 30, desc: 'Brings a small thunderstorm (the size Noyclah\'s used to be) that follows it for 12s, striking anything hostile underneath with lightning.' }),
   harpoon:     Object.assign({}, AB.shield, { name: 'Harpoon Tongue', as: 'shield', cd: 6, desc: 'Shoots a venom harpoon from its tongue that hits hard, stuns, and reels the prey in.' }),
@@ -1794,7 +1794,7 @@ const DESERT_ROSTER = [
     'A lumbering heap of wet mud and stones that forms when an oasis dries up. In mud or water it heals; if it stays dry too long it cracks and crumbles. It cannot drown. Skills: Mud Slam stuns and slows everything around it; Harden.'],
   ['twintail', 'Twin-Tail Scorpion', 'rare', 26, 'doublesting', ['burrow', 'Burrow', 'its armoured body', 1], 'carnivore', 'predator', ['heat', 'armor'], 'The Sand Pit, under the giant skeletons', false,
     { sp: 'emperorscorpion', hue: 30, sat: 40, lig: 40, hue2: 25, twintail: true },
-    'A scorpion with two tails: one stinger glows green with poison, the other blue and stunning. Double Sting hits with both at once. Skills: Double Sting and Burrow.'],
+    'A scorpion with two tails: one stinger glows green with poison, the other blue and stunning. Poison Spray sprays venom from both at once. Skills: Poison Spray and Burrow.'],
   ['sunspine', 'Sunspine Hedgehog', 'common', 9, 'quillvolley', ['curl', 'Curl Up', 'its quills', 1], 'insectivore', 'skittish', ['heat', 'spines'], 'The scrub of the Outskirts', false,
     { sp: 'europeanhedgehog', hue: 30, sat: 40, lig: 45, hue2: 30, sunspine: true },
     'A tiny hedgehog whose quills soak up sunlight all day and glow gold at night. It even gets a little food from the sun. It fires its glowing quills at anything that bothers it. Skills: Quill Volley and Curl Up.'],
@@ -1857,7 +1857,7 @@ const DESERT_ROSTER = [
     'A large, T. rex-like tyrant with skin like boulders, two bull horns and a tail ending in a spiked rock mace. It transforms as it grows, its boulder plates getting bigger and heavier. It cannot be blinded, shard rain bounces off it and most stuns barely slow it down. Taking damage builds its rage until it can go on a Rampage, when it turns black with glowing cracks, moves faster and hits harder. It locks prey in its jaws with a Death Lock and thrashes it around, and its Roar stuns and scatters smaller creatures.'],
   ['stormchaser', 'Storm Chaser', 'epic', 46, 'lwhip', ['screech', 'Sonic Screech', 'its two throats', 2], 'crystalmeat', 'predator', ['heat'], 'The sky above Solkar, only during extremely rare thunderstorms', false,
     { sp: 'europeanrabbit', hue: 220, sat: 30, lig: 34, hue2: 190, storm: true },
-    'A creature of the storm with the body of a manta ray, two wyvern heads on long necks and a tail of glowing crystal. It is large while young and becomes massive as an adult. It only appears during extremely rare thunderstorms, riding the clouds. It flies for a minute at a time and then glides to rest its wings. It conducts electricity: lightning does not hurt it but charges it up, fuelling its next attacks. Both heads bite. It eats crystals and meat, and the heat cannot touch it. It cracks the air with a Lightning Whip from its crystal tail, brings a small thunderstorm that follows it, and lets out a Sonic Screech that breaks shells and armour.'],
+    'A creature of the storm with the body of a manta ray, two wyvern heads on long necks and a tail of glowing crystal. It is large while young and becomes massive as an adult. It only appears during extremely rare thunderstorms, riding the clouds. It flies for a minute at a time and then glides to rest its wings. It conducts electricity: lightning does not hurt it but charges it up, fuelling its next attacks. Both heads bite. It eats crystals and meat, and the heat cannot touch it. It fires a Lightning Bolt from its crystal tail, brings a small thunderstorm that follows it, and lets out a Sonic Screech that breaks shells and armour.'],
   ['spireconch', 'Spire Conch', 'epic', 66, 'harpoon', ['shellhide', 'Shell Hide', 'its spired shell', 2], 'carrion', 'territorial', ['armor'], 'The open sand of the Sand Pit, around the giant skeletons', false,
     { sp: 'europeanrabbit', hue: 30, sat: 30, lig: 55, hue2: 28, conch: true },
     'A ginormous land cone snail with rows of spires on its shell. Babies hatch with no shell at all, soft and pale, and grow it as they age. It is slow and creeps along low to the ground, but it is a real tank, and its slow metabolism lets it go a long time without food. It is a scavenger that can smell dead creatures from far away. It shoots a venom harpoon from its tongue that stuns prey and reels it in, hides inside its shell when attacked, and can vacuum up small and tiny prey in one gulp to digest.'],
@@ -5764,7 +5764,7 @@ function drawMudGolem(e) { const F = quadFrame(e), { r, a, at, t, mv } = F, dry 
   return true; }
 // ---- Twin-Tail Scorpion: two stinging tails, one poisoned, one stunning
 function doubleSting(e) { const fx = Math.cos(e.ang), fy = Math.sin(e.ang); let best = null, bd = (e.r * 2.2) ** 2; for (const o of G.creatures) { if (o === e || !o.alive || allied(o, e) || !!o.ug !== !!e.ug) continue; const dx = o.x - e.x, dy = o.y - e.y, dd = dx * dx + dy * dy; if (dd < (Math.sqrt(bd) + o.r) ** 2 && dx * fx + dy * fy > 0 && dd < bd + o.r * o.r) { bd = dd; best = o; } }
-  e.stingT = 0.5; if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing to sting', '#ffcf8a'); return; } hurt(best, e.dmg * 0.8, e); hurt(best, e.dmg * 0.8, e); best.poisonT = Math.max(best.poisonT || 0, 5); best.fx.stun = Math.max(best.fx.stun || 0, 1.4); if (e === G.player) floatText(best.x, best.y - best.r, 'DOUBLE STING!', '#b0ff6a'); }
+  e.stingT = 0.5; if (!best) { if (e === G.player) floatText(e.x, e.y - e.r, 'nothing to spray', '#ffcf8a'); return; } hurt(best, e.dmg * 0.8, e); hurt(best, e.dmg * 0.8, e); best.poisonT = Math.max(best.poisonT || 0, 5); best.fx.stun = Math.max(best.fx.stun || 0, 1.4); if (e === G.player) floatText(best.x, best.y - best.r, 'DOUBLE STING!', '#b0ff6a'); }
 function drawTwinTail(e) { const F = quadFrame(e), { r, a, at, t, mv } = F, st = e.stingT > 0 ? 1 : 0; if (e.stingT > 0) e.stingT -= 1 / 60;
   ctx.fillStyle = 'rgba(20,10,6,.25)'; ctx.beginPath(); ctx.ellipse(...at(-0.2, 0.12), r * 1.0, r * 0.6, a, 0, 7); ctx.fill();
   bugLegs(at, r, a, t, mv, [[0.2, 0.05], [0.05, -0.1], [-0.12, -0.22], [-0.3, -0.38]], '#6a4a2a', 0.055, 0.9);
@@ -12386,6 +12386,10 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '4.11', date: '2026-11-17', title: 'Skills named for what they do', items: [
+    "The Twin-Tail Scorpion's Double Sting is now Poison Spray, since it sprays venom from both tails.",
+    "The Stormchaser's Lightning Whip is now Lightning Bolt, since it fires a bolt of lightning.",
+  ] },
   { v: '4.10', date: '2026-11-17', title: 'Deeper tunnels', items: [
     'The underground tunnels have been rebuilt: jagged rock walls, boulders fallen against them, roots pushing through, pebbles, cracks and still pools on the floor, and clumps of glowing fungi that light the way through the dark.',
     'The caverns below are now ringed by rough rock walls, with glowing fungi of their own.',
@@ -12580,7 +12584,7 @@ const CHANGELOG = [ // newest first
     'The Dunemouse and the Storm Chaser look more realistic',
   ] },
   { v: '1.7', date: '2026-11-14', title: 'Storm Chasers', items: [
-    'New creature: the Storm Chaser, an epic manta ray of the storm with two wyvern heads and a crystal tail. It is large while young and massive as an adult, and only appears during extremely rare thunderstorms. It glides after a minute of flying, turns lightning into fuel for its attacks, bites with both heads, eats crystals and meat, and the heat cannot touch it. Skills: Lightning Whip, Storm Bringer and Sonic Screech, which breaks shells and armour',
+    'New creature: the Storm Chaser, an epic manta ray of the storm with two wyvern heads and a crystal tail. It is large while young and massive as an adult, and only appears during extremely rare thunderstorms. It glides after a minute of flying, turns lightning into fuel for its attacks, bites with both heads, eats crystals and meat, and the heat cannot touch it. Skills: Lightning Bolt, Storm Bringer and Sonic Screech, which breaks shells and armour',
     'New weather: the extremely rare THUNDERSTORM, with lightning strikes all around',
     'The Spire Conch now looks like a cluster of rock spires when it holds still, and its Harpoon Tongue drags medium and smaller creatures all the way to its mouth',
     'The lab, the collection and the workshop now draw every creature exactly as it looks in the game',
