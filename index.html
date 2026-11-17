@@ -8122,6 +8122,36 @@ function drawOverseer(x, y, t) { const C = G.core, alive = !!(C && C.alive), L =
   return base(e); }; }
 { const base = recalc; recalc = function (e) { const ratio = e.maxhp > 1 ? e.hp / e.maxhp : 1, r = base(e); if (e.overseer) { e.maxhp = CORE_HP; e.hp = Math.max(1, ratio * CORE_HP); e.r = CORE_R; } else if (e.coreDrone) { e.maxhp = 90; e.hp = Math.max(1, ratio * 90); e.r = 26; } return r; }; }
 
+// =====================================================================
+//  v4.19: boss trophies. Every boss you defeat drops a trophy part, and the rarest creatures (the gods and the
+//  legendaries) now need trophies as well as their other costs.
+// =====================================================================
+const BOSS_TROPHY = { alpha: ['Alpha Heart', '❤️‍🔥', 'any Alpha boss'], mutant: ['Mutant Gland', '🧪', 'any Mutant boss'], world: ['Titan Crown', '👑', 'a World Boss in its lair'], overseer: ['Overseer Core', '🔴', 'the Overseer in the robot lair'] };
+function trophyKind(t) { if (t.overseer) return 'overseer'; if (t.alphaBoss) return 'alpha'; if (t.mutantBoss) return 'mutant'; if (t.worldBoss || t.boss) return 'world'; return null; }
+{ const base = partName; partName = function (id) { if (typeof id === 'string' && id.startsWith('boss:')) { const T = BOSS_TROPHY[id.slice(5)]; return T ? T[0] : id; } return base(id); }; }
+// a boss always drops its trophy: a big golden drop to walk over
+{ const base = kill; kill = function (t, src) { const was = t && t.alive, k = was ? trophyKind(t) : null, r = base(t, src);
+  if (was && k && t && !t.alive && G && G.sol && G.mode !== 'tutorial' && (src === G.player || (src && src.owner === G.player) || (t.contrib && t.contrib.you > 0))) { G.drops = G.drops || []; G.drops.push({ x: t.x, y: t.y, id: 'boss:' + k, t0: G.t + 60, god: true, trophy: true, ug: !!t.ug }); { const msg = () => banner('🏆 ' + BOSS_TROPHY[k][1] + ' Boss trophy dropped: ' + BOSS_TROPHY[k][0] + '! Walk over it to put it in your Bag', '#ffd25a'); if (k === 'overseer') setTimeout(msg, 4000); else msg(); } } return r; }; }
+// trophies the rarest creatures need
+const TROPHY_REQ = { nyxara: { alpha: 2, overseer: 1 }, sahrun: { alpha: 2, world: 1 }, solvaris: { alpha: 2, world: 1, mutant: 1 }, sandleviathan: { alpha: 1, mutant: 1 }, sandtitan: { alpha: 1, world: 1 },
+  dunemammoth: { alpha: 1, world: 1 }, sandkraken: { alpha: 1, mutant: 1 }, djinn: { alpha: 1, overseer: 1 }, phoenix: { alpha: 1, world: 1 } };
+for (const id in TROPHY_REQ) if (GOD_TRIALS[id]) for (const k in TROPHY_REQ[id]) GOD_TRIALS[id].push({ t: 'parts', id: 'boss:' + k, n: TROPHY_REQ[id][k] });
+{ const base = reqText; reqText = function (q) { if (q.t === 'parts' && String(q.id).startsWith('boss:')) { const T = BOSS_TROPHY[q.id.slice(5)]; return 'Bring ' + q.n + ' × ' + T[1] + ' ' + T[0] + ' (boss trophy from ' + T[2] + '; used up when you claim)'; } return base(q); }; }
+function trophyNeed(id) { const R = !GOD_TRIALS[id] && TROPHY_REQ[id]; if (!R) return null; const C = cparts(); return Object.keys(R).map(k => ({ k, n: R[k], have: C['boss:' + k] || 0 })); }
+// the legendaries you buy with DNA also need their trophies, spent when you unlock them
+{ const base = buy; buy = function (a, pay, price, ok) { const N = a && trophyNeed(a.id); if (!N) return base(a, pay, price, ok);
+  if (N.some(q => q.have < q.n)) return modal('Boss trophies needed', `<div style="text-align:left;line-height:1.6">${a.name} is one of Solkar's rarest creatures. As well as its price, it needs boss trophies:<br>` + N.map(q => { const T = BOSS_TROPHY[q.k]; return `<div style="margin:4px 0;color:${q.have >= q.n ? '#7dffb2' : '#ffb0a0'}">${T[1]} <b>${T[0]}</b> ${Math.min(q.have, q.n)}/${q.n} <span style="color:#aaa">(from ${T[2]})</span></div>`; }).join('') + '<div style="color:#aaa;font-size:12px;margin-top:6px">Defeat a boss and walk over the golden trophy it drops.</div></div>', [['OK', null]]);
+  return base(a, () => { pay(); const C = cparts(); for (const q of N) C['boss:' + q.k] -= q.n; persist(); }, price, ok); }; }
+// the Bag shows your trophies
+{ const base = renderBag; renderBag = function () { base(); const el = $('bagBody'); if (!el) return; const C = cparts(), ks = Object.keys(BOSS_TROPHY); const box = document.createElement('div');
+  box.innerHTML = '<h3 style="margin:14px 0 4px">🏆 Boss trophies</h3><div class="sub">Dropped by bosses. The gods and legendaries need them.</div>' + ks.map(k => { const T = BOSS_TROPHY[k], n = C['boss:' + k] || 0; return `<div class="pill" style="display:flex;gap:10px;align-items:center;border-radius:12px;margin:5px 0;padding:8px 12px;text-align:left;opacity:${n ? 1 : 0.55}"><span style="font-size:20px">${T[1]}</span><span style="flex:1"><b>${T[0]}</b><br><span style="font-size:11px;color:#aaa">from ${T[2]}</span></span><b style="color:#ffd25a">×${n}</b></div>`; }).join(''); el.appendChild(box); }; }
+// trophies glow bigger than ordinary parts, and a drop shows on the layer it fell on (surface or underground)
+{ const base = drawDrops; drawDrops = function () { const t = G.t, P = G.player, ug = !!(P && P.ug), all = G.drops || [], here = all.filter(d => !!d.ug === ug);
+  for (const d of here) if (d.trophy) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(d.x, d.y, 90, '255,210,90', 0.45 + 0.2 * Math.sin(t * 3)); ctx.restore(); ctx.font = '34px system-ui'; ctx.textAlign = 'center'; ctx.fillText(BOSS_TROPHY[d.id.slice(5)][1], d.x, d.y - 26 + Math.sin(t * 3) * 4); }
+  G.drops = here; try { return base(); } finally { G.drops = all; } }; }
+{ const base = drawUnderground; drawUnderground = function (a, b, c, d) { const r = base(a, b, c, d); if (G.player && G.player.ug && G.drops && G.drops.length) drawDrops(); return r; }; }
+{ const base = kill; kill = function (t, src) { const n = G && G.drops ? G.drops.length : 0, r = base(t, src); if (G && G.drops && t && t.ug) for (let i = n; i < G.drops.length; i++) if (G.drops[i].ug == null) G.drops[i].ug = true; return r; }; } // parts dropped underground stay underground
+
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -12867,6 +12897,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '4.19', date: '2026-11-17', title: 'Boss trophies', items: [
+    'Every boss now drops a golden trophy when you defeat it: an Alpha Heart from Alpha bosses, a Mutant Gland from Mutant bosses, a Titan Crown from World Bosses and an Overseer Core from the Overseer.',
+    'Solkar\'s rarest creatures need trophies. The gods and god-trial legendaries list them in their trials, and the Dune Mammoth, Sand Kraken, Dustdevil Djinn and Phoenix need them as well as their DNA price. Trophies are used up when you claim or unlock the creature.',
+    'Your trophies are listed in the Bag.',
+  ] },
   { v: '4.18', date: '2026-11-17', title: 'The Overseer', items: [
     'At the heart of the robot lair stands THE OVERSEER: a great mainframe with a mechanical red eye, eight blinking server towers and cables running out to every rack and robot pod. It controls the Iron Maw and all its rogue machines.',
     'Machines are welcome. Anything else that enters the lair is seen at once: the alarms howl, the Overseer fires its eye laser, and the Iron Maw\'s turrets shoot intruders inside its walls.',
