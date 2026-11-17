@@ -8041,6 +8041,87 @@ elevStep = function (e, dt) { const B = G.sol && G.sol.mbase, E = B && B.elev; i
     drawElevator(B.elev, t, false); } return base(c, inside); }; } // inside the mountain: a steel hall round the great elevator
 { const base = caveLights; caveLights = function (p, ug, vx0, vy0, vx1, vy1) { const L = base(p, ug, vx0, vy0, vx1, vy1), M = G.sol && G.sol.mbase && G.sol.mbase.mount; if (!ug && M && M.x + M.R > vx0 && M.x - M.R < vx1 && M.y + M.R > vy0 && M.y - M.R < vy1) L.push({ x: M.x, y: M.y, r: M.R * 0.95, k: 0.85 }); return L; }; } // floodlit inside
 
+// =====================================================================
+//  v4.18: THE OVERSEER, the machine mind at the heart of the robot lair. It controls the Iron Maw and its rogue machines:
+//  it welcomes machines, but an intruder in the lair sets off the alarm, wakes the base turrets, draws its laser and,
+//  once it is hurt, calls out hunter drones from the robot pods. Destroy it and the Iron Maw goes dark until it reboots.
+// =====================================================================
+const CORE_HP = 3600, CORE_R = 170, CORE_REBOOT = 600;
+function coreLair() { return G.under && G.under.lair; }
+function isCore(e) { return e && e.overseer; }
+function coreHostile(p) { const C = G.core; return !!(C && C.alive && p && p.alive && !allied(C, p) && !(p.def && p.def.machine)); }
+function spawnCore() { const L = coreLair(); if (!L || G.net || !ALIEN.lens) return null; const e = newEntity(ALIEN.lens, L.x, L.y, 3, { ai: 'predator', name: 'The Overseer' });
+  if (!e) return null; e.overseer = true; e.ug = true; e.maxhp = e.hp = CORE_HP; e.r = CORE_R; e.dmg = 20; e.cdAb = e.cdUlt = e.cdBody = 1e9; e.lucky = true; e.home = null; G.core = e; G.coreDrones = []; G.creatures.push(e); return e; }
+// it never moves, never eats, never uses a creature's skills
+{ const base = staminaStep; staminaStep = function (e, dt) { const k = base(e, dt);
+  if (e.overseer) { const L = coreLair(); if (L) { e.x = L.x; e.y = L.y; } e.vx = e.vy = 0; e.r = CORE_R; e.ug = true; e.food = e.water = 100; e.cdAb = e.cdUlt = e.cdBody = 1e9; e.cdBite = 1; e.inCave = null; return 0; }
+  if (e.coreDrone) { e.food = e.water = 100; e.cdAb = e.cdUlt = e.cdBody = 1e9; e.cdBite = 1; e.ug = true; return 0; }
+  return k; }; }
+// only a real attack hurts it: stray bites from wandering cave creatures barely scratch the plating
+{ const base = hurt; hurt = function (t, amt, src) { if (t && t.overseer) { if (!src || (src !== G.player && !(src.isBot) && !(src.owner === G.player))) amt *= 0.08; if (src === G.player && !coreHostile(src)) return; if (amt > 0) { G.coreAggroT = 30; t.hitFlash = 0.12; } }
+  return base(t, amt, src); }; }
+{ const base = kill; kill = function (t, src) { const r = base(t, src); if (t && t.overseer && !t.alive) coreDown(t); return r; }; }
+function coreDown(t) { G.coreDeadAt = G.t; G.coreAggroT = 0; G.alarmT = 0; for (const d of G.coreDrones || []) if (d.alive) { d.alive = false; d.hp = 0; burst(d.x, d.y, '#ff6a4a', 10); }
+  G.coreDrones = []; burst(t.x, t.y, '#ff4a2a', 60); burst(t.x, t.y, '#ffd0a0', 40);
+  for (let i = 0; i < 30; i++) G.orbs.push({ ug: true, x: t.x + rand(-260, 260), y: t.y + rand(-260, 260), v: 1, type: 'dna', ph: Math.random() * 6, life: 60 });
+  G.orbs.push({ ug: true, x: t.x, y: t.y, v: 1, type: 'adna', ph: 0 }); G.orbs.push({ ug: true, x: t.x + 60, y: t.y, v: 1, type: 'mdna', ph: 0, life: 60 });
+  if (G.player && G.player.ug && Math.hypot(G.player.x - t.x, G.player.y - t.y) < 4000) banner('💥 THE OVERSEER IS OFFLINE. The Iron Maw goes dark: its turrets, alarms and drones fall silent until it reboots', '#ffcf5a'); sfx(180, 0.8); }
+// the machine mind's own step, once a frame
+function coreStep(dt) { const L = coreLair(), P = G.player, B = G.sol && G.sol.mbase; if (!L) return;
+  if (B && B.hatches && !L._hx) { L._hx = 1; for (const h of B.hatches) { const d = Math.hypot(h.ux - L.x, h.uy - L.y); if (d < 520) { const a = d > 1 ? Math.atan2(h.uy - L.y, h.ux - L.x) : Math.random() * 6.283; h.ux = L.x + Math.cos(a) * 560; h.uy = L.y + Math.sin(a) * 560; } } } // no hatch under the mainframe
+  if (G.net) return;
+  if (!G.core || (!G.core.alive && G.coreDeadAt == null)) { if (!G.core || G.coreDeadAt == null) spawnCore(); }
+  if (G.core && !G.core.alive && G.coreDeadAt != null && G.t - G.coreDeadAt > CORE_REBOOT) { G.coreDeadAt = null; spawnCore(); if (P && P.ug && Math.hypot(P.x - L.x, P.y - L.y) < L.R * 1.5) banner('🔴 The Overseer has rebooted. The Iron Maw wakes again', '#ff6a5a'); }
+  const C = G.core; if (!C || !C.alive) { G.alarmT = Math.min(G.alarmT || 0, 0); return; }
+  if (G.creatures.indexOf(C) < 0) G.creatures.push(C); C.x = L.x; C.y = L.y;
+  const inLair = P && P.alive && P.ug && Math.hypot(P.x - L.x, P.y - L.y) < L.R * 0.95, hostile = inLair && coreHostile(P);
+  if (P && P.alive && inLair && !hostile && !G._coreHi) { G._coreHi = 1; banner('🔴 THE OVERSEER: "Welcome home, little machine. Bring me scrap, and the Forges will make you more."', '#ff9a8a'); }
+  if (hostile) { if (!(G.coreAggroT > 0)) banner('🚨 THE OVERSEER has seen you. The Iron Maw\'s alarms are howling: the machine mind controls every turret and drone here', '#ff5a4a'); G.coreAggroT = 30; }
+  if (G.coreAggroT > 0) { G.coreAggroT -= dt; G.alarmT = Math.max(G.alarmT || 0, 2); }
+  const angry = G.coreAggroT > 0 && P && P.alive && coreHostile(P), hurtK = 1 - C.hp / C.maxhp, ph2 = C.hp < C.maxhp * 0.6;
+  C.beamT = Math.max(0, (C.beamT || 0) - dt); C.coreCd = (C.coreCd || 0) - dt;
+  if (angry && P.ug && Math.hypot(P.x - C.x, P.y - C.y) < 1700 && C.coreCd <= 0) { C.coreCd = ph2 ? 1.3 : 2.1; C.beamT = 0.3; C.beamTo = { x: P.x, y: P.y }; const p0 = G._reach; G._reach = true; try { hurt(P, 12 + 10 * hurtK, C); } finally { G._reach = p0; } sfx(900, 0.08); } // its eye fires a laser
+  // hunter drones: once it is hurt, it calls them out of the robot pods
+  const D = G.coreDrones = (G.coreDrones || []).filter(d => d.alive); C.droneCd = (C.droneCd || 0) - dt;
+  if (angry && ph2 && D.length < (C.hp < C.maxhp * 0.3 ? 6 : 4) && C.droneCd <= 0) { C.droneCd = 6; const pods = (L.deco || []).filter(o => o.k === 'pod'), o = pods.length ? pick(pods) : L, d = newEntity(ALIEN.lens, o.x, o.y, 1, { ai: 'predator', name: 'Hunter drone' });
+    if (d) { d.coreDrone = C; d.minion = true; d.ug = true; d.maxhp = d.hp = 90; d.r = 26; d.seed = Math.random() * 100; d.zapCd = 1; G.creatures.push(d); D.push(d); burst(o.x, o.y, '#ff6a4a', 12); if (D.length === 1) banner('🤖 The Overseer opens its pods: hunter drones are coming for you', '#ff7a5a'); } }
+  for (const d of D) { const tgt = angry && P.ug ? P : C, rr = tgt === C ? C.r + 220 : P.r + 170, a = d.seed + G.t * (tgt === C ? 0.5 : 1.4), hx = tgt.x + Math.cos(a) * rr, hy = tgt.y + Math.sin(a) * rr; d.x += (hx - d.x) * Math.min(1, dt * 3); d.y += (hy - d.y) * Math.min(1, dt * 3); d.vx = d.vy = 0; d.ang = Math.atan2(tgt.y - d.y, tgt.x - d.x); d.r = 26;
+    d.zapCd -= dt; d.zap = null; if (tgt === P && (P.x - d.x) ** 2 + (P.y - d.y) ** 2 < 520 * 520) { d.zap = P; if (d.zapCd <= 0) { d.zapCd = 0.8; const p0 = G._reach; G._reach = true; try { hurt(P, 5, d); } finally { G._reach = p0; } } } }
+  // and up above, it turns the Iron Maw's turrets on any intruder inside the walls
+  if (angry && B && B.towers && !P.ug && Math.hypot(P.x - B.x, P.y - B.y) < B.R + 400) { B.tBeams = B.tBeams || []; for (const T of B.towers) { if ((P.x - T.x) ** 2 + (P.y - T.y) ** 2 > 1500 * 1500) continue; B.tBeams.push([T, P]); T.ccd = (T.ccd || 0) - dt; if (T.ccd <= 0) { T.ccd = 1.4; const p0 = G._reach; G._reach = true; try { hurt(P, 8, C); } finally { G._reach = p0; } } } }
+}
+{ const base = godWorldStep; godWorldStep = function (dt) { const r = base(dt); try { if (G && G.sol && G.under && G._coT !== G.t) { G._coT = G.t; coreStep(dt); } } catch (err) { console.warn(err); } return r; }; }
+// ---------- the look: a great mainframe in the middle of the hall, its cables running out to every rack and pod it controls
+function drawOverseer(x, y, t) { const C = G.core, alive = !!(C && C.alive), L = coreLair(), P = G.player, la = P ? Math.atan2(P.y - y, P.x - x) : 0, angry = alive && G.coreAggroT > 0, dmg = alive ? 1 - C.hp / C.maxhp : 1, glow = angry ? '255,40,30' : '255,90,60';
+  if (L && L.deco) for (const o of L.deco) { if (o.k !== 'rack' && o.k !== 'pod') continue; const a = Math.atan2(o.y - y, o.x - x), d = Math.hypot(o.x - x, o.y - y), sx = x + Math.cos(a) * 300, sy = y + Math.sin(a) * 300, ex = x + Math.cos(a) * (d - 110), ey = y + Math.sin(a) * (d - 110);
+    ctx.strokeStyle = '#121418'; ctx.lineWidth = 26; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.strokeStyle = '#2a2e36'; ctx.lineWidth = 14; ctx.stroke();
+    if (alive) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 3; k++) { const u = ((t * (angry ? 0.9 : 0.35) + k / 3 + o.seed % 7 * 0.1) % 1), px = sx + (ex - sx) * u, py = sy + (ey - sy) * u; glowAt(px, py, 30, glow, 0.8); } ctx.restore(); } } // data pulses running out along every cable
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.arc(x + 20, y + 30, 330, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1c1e24'; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k * 0.785 + 0.39; ctx.lineTo(x + Math.cos(q) * 330, y + Math.sin(q) * 330); } ctx.closePath(); ctx.fill(); // an octagonal platform
+  ctx.lineWidth = 16; for (let k = 0; k < 16; k++) { ctx.strokeStyle = k % 2 ? '#e8b428' : '#1a1a1a'; ctx.beginPath(); ctx.arc(x, y, 300, k * 0.3927, (k + 1) * 0.3927); ctx.stroke(); } // hazard ring
+  for (let k = 0; k < 8; k++) { const q = k * 0.785 + 0.39 + 0.39, tx = x + Math.cos(q) * 235, ty = y + Math.sin(q) * 235; ctx.save(); ctx.translate(tx, ty); ctx.rotate(q); ctx.fillStyle = '#2a2e36'; ctx.fillRect(-34, -50, 68, 100); ctx.fillStyle = '#3e434c'; ctx.fillRect(-28, -44, 56, 88);
+    for (let j = 0; j < 6; j++) for (let i = 0; i < 3; i++) { const on = alive && Math.sin(t * (angry ? 14 : 5) + k * 3 + j * 1.7 + i * 2.3) > 0; ctx.fillStyle = on ? (angry ? '#ff3a2a' : (i === 1 ? '#7dffb2' : '#ff6a4a')) : '#1a1c20'; ctx.fillRect(-20 + i * 16, -36 + j * 13, 8, 5); } ctx.restore(); } // eight server towers, blinking
+  if (alive) for (let i = 0; i < 3; i++) { ctx.strokeStyle = `rgba(${glow},${0.55 - i * 0.12})`; ctx.lineWidth = 8 - i * 2; const sp = (0.4 + i * 0.3) * (angry ? 2.2 : 1) * (i % 2 ? -1 : 1); ctx.beginPath(); ctx.arc(x, y, 160 + i * 22, t * sp, t * sp + 4.2); ctx.stroke(); } // holo rings
+  const hg = ctx.createRadialGradient(x - 50, y - 60, 20, x, y, 165); hg.addColorStop(0, '#9aa0aa'); hg.addColorStop(0.6, '#4a4e58'); hg.addColorStop(1, '#1e2026'); ctx.fillStyle = hg; ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k * 0.785; ctx.lineTo(x + Math.cos(q) * 150, y + Math.sin(q) * 150); } ctx.closePath(); ctx.fill(); // armoured dome
+  ctx.strokeStyle = '#2a2e36'; ctx.lineWidth = 4; for (let k = 0; k < 8; k++) { const q = k * 0.785; ctx.beginPath(); ctx.moveTo(x + Math.cos(q) * 105, y + Math.sin(q) * 105); ctx.lineTo(x + Math.cos(q) * 150, y + Math.sin(q) * 150); ctx.stroke(); }
+  if (alive) { lensEye(x, y, 92, la, t, '#ff4a3a', 1.4); if (angry) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; glowAt(x, y, 360, '255,30,20', 0.3 + 0.15 * Math.sin(t * 8)); ctx.restore(); } }
+  else { ctx.fillStyle = '#0c0d10'; ctx.beginPath(); ctx.arc(x, y, 92, 0, 7); ctx.fill(); ctx.strokeStyle = '#3a3e46'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x - 60, y - 40); ctx.lineTo(x + 10, y + 5); ctx.lineTo(x + 50, y - 20); ctx.moveTo(x + 10, y + 5); ctx.lineTo(x - 10, y + 70); ctx.stroke(); } // a dark, cracked lens while it reboots
+  for (let k = 0; k < 4; k++) { const q = t * 0.25 + k * 1.571, sx = x + Math.cos(q) * 205, sy = y + Math.sin(q) * 205; ctx.fillStyle = 'rgba(20,10,10,.85)'; ctx.fillRect(sx - 34, sy - 22, 68, 44); ctx.strokeStyle = `rgba(${glow},.8)`; ctx.lineWidth = 2; ctx.strokeRect(sx - 34, sy - 22, 68, 44);
+    if (alive) { ctx.fillStyle = `rgba(${glow},.85)`; for (let j = 0; j < 5; j++) { const w = 10 + ((Math.sin(t * 3 + j * 2 + k) + 1) * 22); ctx.fillRect(sx - 28, sy - 16 + j * 7, w, 3); } } } // floating screens of scrolling code
+  if (alive && dmg > 0.4) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let k = 0; k < 4; k++) if (Math.sin(t * 13 + k * 5) > 0.6) glowAt(x + Math.cos(k * 2.1 + t) * 130, y + Math.sin(k * 2.1 + t) * 130, 40, '255,220,120', 0.9); ctx.restore(); } // sparks once it is badly hurt
+  ctx.fillStyle = angry ? '#ff7a6a' : '#ffb0a0'; ctx.font = 'bold 18px system-ui'; ctx.textAlign = 'center'; ctx.fillText(alive ? (angry ? '⚠ THE OVERSEER — INTRUDER' : 'THE OVERSEER') : 'THE OVERSEER — rebooting ' + Math.max(0, Math.ceil((CORE_REBOOT - (G.t - (G.coreDeadAt || G.t))) / 60)) + ' min', x, y - 350); }
+{ const base = drawLairDeco; drawLairDeco = function (o, t, L) { if (o.k === 'ai') return; return base(o, t, L); }; }
+{ const base = drawUnderground; drawUnderground = function (vx0, vy0, vx1, vy1) { const r = base(vx0, vy0, vx1, vy1); const L = coreLair(); if (L && L.x + 420 > vx0 && L.x - 420 < vx1 && L.y + 420 > vy0 && L.y - 420 < vy1) drawOverseer(L.x, L.y, G.t); return r; }; } // drawn over the lair's corridors and belts
+// the core entity itself draws only its laser; hunter drones get their own look
+{ const base = drawMimic; drawMimic = function (e) { const t = G.t;
+  if (e.overseer) { if (e.beamT > 0 && e.beamTo) { const tx = G.player && G.player.alive ? G.player.x : e.beamTo.x, ty = G.player && G.player.alive ? G.player.y : e.beamTo.y; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(255,40,30,.9)'; ctx.lineWidth = 18; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(tx, ty); ctx.stroke(); ctx.strokeStyle = 'rgba(255,240,220,.95)'; ctx.lineWidth = 5; ctx.stroke(); glowAt(tx, ty, 80, '255,60,40', 0.8); ctx.restore(); } return true; }
+  if (e.coreDrone) { const r = e.r, a = e.ang || 0, hov = Math.sin(t * 6 + e.id) * 3; if (e.zap) { ctx.strokeStyle = 'rgba(255,90,60,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.zap.x + Math.sin(t * 40) * 8, e.zap.y + Math.cos(t * 37) * 8); ctx.stroke(); }
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(e.x + 8, e.y + 18, r, r * 0.6, 0, 0, 7); ctx.fill();
+    for (let k = 0; k < 4; k++) { const q = a + 0.785 + k * 1.571, px = e.x + Math.cos(q) * r * 1.3, py = e.y - hov + Math.sin(q) * r * 1.3; ctx.strokeStyle = '#3a3e46'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(e.x, e.y - hov); ctx.lineTo(px, py); ctx.stroke(); ctx.strokeStyle = 'rgba(200,210,220,.5)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px, py, r * 0.55, t * 30 + k, t * 30 + k + 2); ctx.stroke(); } // four rotors
+    ctx.fillStyle = '#2a2e36'; ctx.beginPath(); for (let k = 0; k < 6; k++) { const q = a + k * 1.047; ctx.lineTo(e.x + Math.cos(q) * r, e.y - hov + Math.sin(q) * r); } ctx.closePath(); ctx.fill(); lensEye(e.x, e.y - hov, r * 0.62, a, t, '#ff4a3a', 1); return true; }
+  return base(e); }; }
+{ const base = recalc; recalc = function (e) { const ratio = e.maxhp > 1 ? e.hp / e.maxhp : 1, r = base(e); if (e.overseer) { e.maxhp = CORE_HP; e.hp = Math.max(1, ratio * CORE_HP); e.r = CORE_R; } else if (e.coreDrone) { e.maxhp = 90; e.hp = Math.max(1, ratio * 90); e.r = 26; } return r; }; }
+
 { const b = drawNeedsHUD; drawNeedsHUD = function (p, x, y, w) { const h = b(p, x, y, w); if (h) drawO2HUD(p, x + w + 4, y, h); return h; }; }
 // ---- realistic birds seen from above: real feathers (primaries, secondaries, coverts), banded tails and proper heads
 function birdFeather(at, a, f, s, df, ds, len, wid, fill, edge, ew) { // one feather rooted at body point (f, s), pointing along (df, ds) in the body frame
@@ -12786,6 +12867,11 @@ function walletHTML() {
 //  CHANGELOG: newest first. Add an entry here with every update; players see it once on the main page.
 // =====================================================================
 const CHANGELOG = [ // newest first
+  { v: '4.18', date: '2026-11-17', title: 'The Overseer', items: [
+    'At the heart of the robot lair stands THE OVERSEER: a great mainframe with a mechanical red eye, eight blinking server towers and cables running out to every rack and robot pod. It controls the Iron Maw and all its rogue machines.',
+    'Machines are welcome. Anything else that enters the lair is seen at once: the alarms howl, the Overseer fires its eye laser, and the Iron Maw\'s turrets shoot intruders inside its walls.',
+    'Hurt it and it opens its robot pods to send out hunter drones. Destroy it for a huge DNA drop, and the whole base goes dark until it reboots ten minutes later.',
+  ] },
   { v: '4.17', date: '2026-11-17', title: 'Machines that look like machines', items: [
     'Lens now has camera eyes: steel housings, bolts, dark glass lenses and glowing apertures. Its tentacles and claws are jointed steel arms with hydraulic pistons, and the Tri-Lens Warden shows its three eyes set in a triangle.',
     'The Eye Forges have a mechanical eye in an armoured mount, and four tool arms (a gripper, a welding torch, a drill and a circular saw) that ride a rail round the hall wall. When you are upgraded, all four turn on you.',
